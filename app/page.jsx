@@ -63,14 +63,17 @@ function Hero() {
     x = useRef(0);
   useEffect(() => {
     if (paused) return;
-    let id = setInterval(() => set((i) => (i + 1) % 4), 5200);
-    return () => clearInterval(id);
-  }, [paused]);
+    let id = setTimeout(() => set((i) => (i + 1) % slides.length), 5200);
+    return () => clearTimeout(id);
+  }, [paused,k]);
   return (
+    <>
     <main
       className="ready"
       tabIndex={0}
       onKeyDown={(e) => {
+        if (e.key === "ArrowRight") set((k+1)%slides.length);
+        if (e.key === "ArrowLeft") set((k+slides.length-1)%slides.length);
         if (e.key === " ") {
           e.preventDefault();
           pause(!paused);
@@ -79,11 +82,11 @@ function Hero() {
       onPointerDown={(e) => (x.current = e.clientX)}
       onPointerUp={(e) => {
         if (Math.abs(e.clientX - x.current) > 30)
-          set((k + (x.current > e.clientX ? 1 : 3)) % 4);
+          set((k + (x.current > e.clientX ? 1 : slides.length-1)) % slides.length);
       }}
     >
       {slides.map(([a, b, c], j) => (
-        <section key={a} className={j === [0, 1, 2, 1][k] ? "current" : ""}>
+        <section key={a} aria-hidden={j !== k} className={j === k ? "current" : ""}>
           <img src={"/asset" + (j + 2) + ".webp"} alt={a} draggable={false} />
           <article>
             <small>{a}</small>
@@ -93,6 +96,10 @@ function Hero() {
         </section>
       ))}
     </main>
+    <div className="heroDots" role="group" aria-label="Featured collections">
+      {slides.map(([label],i)=><button key={label} aria-label={label} aria-pressed={k===i} onClick={()=>set(i)}/>)}
+    </div>
+    </>
   );
 }
 function Clock() {
