@@ -338,6 +338,7 @@ function Card({ p, save, saved, quick }) {
         }}
         onTouchEnd={(e) => {
           if (Math.abs(start.current - e.changedTouches[0].clientX) > 34) {
+            if(e.currentTarget.closest("#best"))return;
             set(!back);
             swiped.current = true;
           }
@@ -503,9 +504,7 @@ export default function Store() {
               ))}
             </div>
           </div>
-          <div className="wrap" id="best"><h2>Best Sellers</h2>
-            <div className="productGrid">{[0,1,2,5].map(i=>renderCard(items[i]))}</div>
-          </div>
+          <BestSellers renderCard={renderCard}/>
           <div className="wrap" id="products">
             <div className="row">
               <h2>{filter}</h2>
@@ -753,16 +752,17 @@ function StoreFooter({show,go}){
  <div className="footCols">
  <div className="contact"><b>Need help?</b>
  {[
- ["WhatsApp","Coming soon","M4 20l1-4a9 9 0 1 1 4 4l-5 1M9 8q-1 6 7 8"],
- ["Phone","Coming soon","M3 4l4-1 3 5-2 2q2 4 6 6l2-2 5 3-1 4Q5 20 3 4Z"],
- ["Email","Coming soon","M2 5h20v14H2zM2 6l10 8L22 6"]
+ ["WhatsApp","+92 3XX XXXXXXX","M4 20l1-4a9 9 0 1 1 4 4l-5 1M9 8q-1 6 7 8"],
+ ["Hours","Mon–Sat, 10am–5pm","M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2"],
+ ["Phone","+92 3XX XXXXXXX","M3 4l4-1 3 5-2 2q2 4 6 6l2-2 5 3-1 4Q5 20 3 4Z"],
+ ["Email","support@nova.example","M2 5h20v14H2zM2 6l10 8L22 6"]
  ].map(([label,value,path])=><div key={label}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d={path}/></svg><span><strong>{label}</strong> {value}</span></div>)}
  <button onClick={()=>toggle(true)}>Chat with Nova ↗</button></div>
  <div><b>Customer Service</b>{[["Privacy","Privacy Policy"],["Terms","Terms of Service"],["Delivery","Delivery Policy"],["Payment","Payment FAQs"],["Returns","Exchange & Return Policy"]].map(([key,label])=><button key={key} onClick={()=>ask(key)}>•　{label}</button>)}</div>
  <div><b>Quick links</b><button onClick={()=>show("search")}>Search</button><button onClick={()=>ask("Track order")}>Track Order</button><button onClick={()=>go("All Products")}>All Products</button><a href="#best">Best Sellers</a></div>
  <div><b>Our Brand</b>Nova Textile brings together Pakistani unstitched menswear, watches, cufflinks and fragrances. Choose your fabric by the metre or the full thaan.</div>
  </div>
- <div className="subscribe"><b>Subscribe to our emails</b><div><input type="email" disabled placeholder="Email" aria-label="Email"/><span>→</span></div><span>Newsletter coming soon</span>
+ <div className="subscribe"><b>Subscribe to our emails</b><div><input type="email" disabled placeholder="Email" aria-label="Email"/><span>→</span></div><span>Preview · Signups coming soon</span>
  <div className="socials" aria-label="Social channels coming soon" title="Social channels coming soon">
  {[
  ["Facebook","M14 22V13h3l.5-4H14V7q0-2 2-2h2V2h-3q-5 0-5 5v2H7v4h3v9Z"],
@@ -770,7 +770,7 @@ function StoreFooter({show,go}){
  ["YouTube","M6 5h12q4 0 4 4v6q0 4-4 4H6q-4 0-4-4V9q0-4 4-4ZM10 9v6l5-3Z"],
  ["TikTok","M13 3h3q1 4 5 4v3q-3 0-5-2v8a6 6 0 1 1-7-6v3a3 3 0 1 0 4 3Z"]
  ].map(([name,d])=><svg key={name} role="img" aria-label={name} viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" strokeWidth="1.8"><path d={d}/></svg>)}</div>
- <span className="cod">CASH ON DELIVERY</span><br/>© 2026 Nova Textile · Pakistan · PKR</div>
+ <div className="payments" title="Payment preview"><span className="mc"><i/>Mastercard</span><span className="cod">CASH ON<br/>DELIVERY</span><span className="bank">BANK<br/>TRANSFER</span><span className="visa">VISA</span></div>© 2026 Nova Textile · Pakistan · PKR</div>
  </footer>
  <button className="novaChat" aria-label="Chat with Nova" aria-expanded={open} onClick={()=>toggle(!open)}><svg width="31" viewBox="0 0 32 32" fill="white"><path d="M16 3a13 12 0 1 1-6 23L4 29l1-8A13 12 0 0 1 16 3"/><path d="M10 18q6 6 12 0" fill="none" stroke="#967026" strokeWidth="2"/></svg></button>
  {open&&<aside className="chatBox"><div className="row"><b>Nova · Shopping Assistant</b><button aria-label="Close chat" onClick={()=>toggle(false)}>✕</button></div>
@@ -779,4 +779,32 @@ function StoreFooter({show,go}){
  <div className="suggest">{["5 m linen","Perfume","Delivery"].map(q=><button key={q} onClick={()=>ask(q)}>{q}</button>)}</div>
  <form onSubmit={e=>{e.preventDefault();ask(draft)}}><input autoFocus maxLength={180} placeholder="Ask Nova…" aria-label="Message" value={draft} onChange={e=>type(e.target.value)}/><button aria-label="Send">→</button></form></aside>}
  </>
+}
+
+function BestSellers({renderCard}){
+ const track=useRef(null), [hold,setHold]=useState(false);
+ function slide(dir){
+   const el=track.current;
+   const delta=el.children[1].offsetLeft-el.children[0].offsetLeft;
+   const max=el.scrollWidth-el.clientWidth;
+   const left=dir>0&&el.scrollLeft>=max-2?0:dir<0&&el.scrollLeft<2?max:el.scrollLeft+dir*delta;
+   el.scrollTo({left,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+ }
+ useEffect(()=>{
+   if(hold||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+   const timer=setInterval(()=>{
+     const box=track.current.getBoundingClientRect();
+     if(!document.hidden&&box.top<innerHeight&&box.bottom>0&&!track.current.contains(document.activeElement))slide(1);
+   },4500);
+   return ()=>clearInterval(timer);
+ },[hold]);
+ return <section id="best" className="wrap" onMouseEnter={()=>setHold(true)} onMouseLeave={()=>setHold(false)}>
+   <div className="row"><h2>Best Sellers</h2><div className="tools">
+    <button className="ctrl" aria-label="Previous best seller" onClick={()=>slide(-1)}>←</button>
+    <button className="ctrl" aria-label="Next best seller" onClick={()=>slide(1)}>→</button>
+   </div></div>
+   <div className="productGrid" ref={track} onTouchStart={()=>setHold(true)} onTouchEnd={()=>setHold(false)} onTouchCancel={()=>setHold(false)}>
+   {[0,1,2,5,4,10,6].map(i=>renderCard(items[i]))}
+   </div>
+ </section>
 }

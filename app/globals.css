@@ -1336,3 +1336,16 @@ footer.novaFoot{padding:46px 3.7% 86px;background:#fdfdfd;letter-spacing:.015em}
 }
 @media(max-width:360px){.footCols{grid-template-columns:1fr}.siteHead strong{font-size:16px}.actions svg{width:20px}}
 @media(prefers-reduced-motion:reduce){.reels .lookCard{transition:none}}
+#best .row{margin-bottom:22px}
+#best .productGrid{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-inline:contain;position:relative}
+#best .productGrid>div{flex:0 0 calc((100% - 48px)/4);scroll-snap-align:start}
+#best .outfit{touch-action:auto}
+.contact svg{flex:none}
+.payments{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin:14px 0 20px}
+.payments>span{margin:0;display:grid;place-items:center;background:white;border:1px solid #dadada;border-radius:5px;min-width:61px;height:39px;font:800 10px/1 Arial;padding:4px 6px}
+.payments .bank{color:#006692}
+.payments .mc{font-size:9px;color:#222}
+.payments .mc i{width:30px;height:17px;background:radial-gradient(circle at 72% 50%,#ffa000da 34%,transparent 36%),radial-gradient(circle at 28% 50%,#e31d2f 34%,transparent 36%)}
+.payments .visa{font:italic 900 16px Arial;color:#162c82}
+@media(max-width:1024px){#best .productGrid>div{flex-basis:calc((100% - 32px)/3)}}
+@media(max-width:740px){#best .productGrid{gap:10px}#best .productGrid>div{flex-basis:calc((100% - 10px)/2)}#best h2{font-size:26px}.payments>span{min-width:49px;padding:3px;font-size:9px}.subscribe .payments{gap:4px}.payments .visa{font-size:14px}}
