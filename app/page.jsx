@@ -546,6 +546,7 @@ export default function Store() {
             </div>
             {!list.length && "Tap a heart to save a product."}
           </div>
+          <Campaign />
           <Reviews />
         </>
       )}
@@ -636,5 +637,61 @@ export default function Store() {
         )}
       </dialog>
     </>
+  );
+}
+
+function Campaign() {
+  const ref = useRef(null);
+  const [failed, setFailed] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    const video = ref.current;
+    const mobile = matchMedia("(max-width: 749px)");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let visible = false;
+    function sync() {
+      if (visible && !document.hidden) {
+        const url = mobile.matches
+          ? "https://buraqofficial.com/cdn/shop/videos/c/vp/2cec552cc38a47f6a76eb09ddd62d18e/2cec552cc38a47f6a76eb09ddd62d18e.HD-1080p-2.5Mbps-98501316.mp4?v=0"
+          : "https://buraqofficial.com/cdn/shop/videos/c/vp/7fcd3f2cb1c848948a0bfc1fc806d7e4/7fcd3f2cb1c848948a0bfc1fc806d7e4.HD-720p-3.0Mbps-98501205.mp4?v=0";
+        if (video.src !== url) {
+          setFailed(false);
+          video.src = url;
+        }
+        if (!paused && !reduced.matches) video.play().catch(() => {});
+      } else video.pause();
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(video);
+    mobile.addEventListener("change", sync);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      observer.disconnect();
+      mobile.removeEventListener("change", sync);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [paused]);
+  return (
+    <figure className="campaign">
+      <video ref={ref} muted loop playsInline preload="metadata"
+        aria-label="Nafees collection by Buraq Official"
+        onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)}
+        onError={() => setFailed(true)} style={failed ? {height: 88} : undefined}/>
+      <figcaption>
+        <a href="https://buraqofficial.com/collections/nafees" target="_blank" rel="noopener noreferrer">
+          Nafees · Video by Buraq Official ↗
+        </a>
+        {!failed && <button onClick={() => {
+          const video = ref.current;
+          setPaused(!video.paused);
+          if (video.paused) video.play().catch(() => {});
+          else video.pause();
+        }}>{playing ? "Pause" : "Play"}</button>}
+      </figcaption>
+    </figure>
   );
 }
