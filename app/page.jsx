@@ -632,14 +632,16 @@ function Icon({name}){
 }
 
 const reels=[
+ ["fabric",null,0,"fabric"],
  ["6294e674f49946e49608fd061c8efec7",104174712,0,"fabric"],
+ ["perfume",null,2,"perfume"],
  ["cdc5452abb984605b15a05bfa483473a",103734496,6,"cuff"],
  ["911244f0a0aa4bba99615acdc628cfec",103734223,5,"perfume"]
 ];
 function Looks(){
  const [step,move]=useState(0),[paused,pause]=useState(false),[visible,see]=useState(false);
  const rail=useRef(null), start=useRef(0);
- const index=(step%3+3)%3;
+ const index=(step%reels.length+reels.length)%reels.length;
  useEffect(()=>{
    pause(matchMedia("(prefers-reduced-motion: reduce)").matches);
    const obs=new IntersectionObserver(([entry])=>see(entry.intersectionRatio>=.25),{threshold:.25});
@@ -657,12 +659,13 @@ function Looks(){
   <div className="row"><h2>Shop the Look</h2><div className="tools"><button className="ctrl" aria-label="Previous look" onClick={()=>next(-1)}>←</button><button className="ctrl" aria-label="Next look" onClick={()=>next(1)}>→</button></div></div>
   <div className="reels" ref={rail} onTouchStart={e=>start.current=e.touches[0].clientX} onTouchEnd={e=>{const dx=start.current-e.changedTouches[0].clientX;if(Math.abs(dx)>50)next(Math.sign(dx))}}>
    {reels.map(([key,num,id,backup],i)=>{
-    const pos=(i-index+3)%3,active=pos===0;
-    return <div key={key} className={"lookCard slot"+pos} style={{order:pos}}>
+    const pos=(i-index+reels.length)%reels.length,active=pos===0;
+    return <div key={key} hidden={pos>=3} className={"lookCard slot"+pos} style={{order:pos}}>
      <video muted playsInline preload="auto" aria-label={"Look "+(i+1)}
-      src={"https://buraqofficial.com/cdn/shop/videos/c/vp/"+key+"/"+key+".HD-1080p-2.5Mbps-"+num+".mp4?v=0"}
+      style={{objectPosition:key==="fabric"?"68% center":key==="perfume"?"61% center":"center"}}
+      src={num===null?"/"+key+".mp4":"https://buraqofficial.com/cdn/shop/videos/c/vp/"+key+"/"+key+".HD-1080p-2.5Mbps-"+num+".mp4?v=0"}
       onEnded={()=>active&&next(1)}
-      onError={e=>{const v=e.currentTarget;if(!v.dataset.fallback){v.dataset.fallback="yes";v.src="/"+backup+".mp4";if(active&&visible&&!paused)v.play().catch(()=>pause(true))}}}/>
+      onError={e=>{const v=e.currentTarget;if(num!==null&&!v.dataset.fallback){v.dataset.fallback="yes";v.src="/"+backup+".mp4";if(active&&visible&&!paused)v.play().catch(()=>pause(true))}}}/>
      <button aria-label={(active&&!paused?"Pause":"Play")+" look "+(i+1)} onClick={()=>active?pause(!paused):next(pos)}>{active&&!paused?"Ⅱ":"▶"}</button>
      <a href={"#item-"+id}>{items[id].name}<span>↗</span></a>
     </div>})}
