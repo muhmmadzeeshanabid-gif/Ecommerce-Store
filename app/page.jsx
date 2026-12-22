@@ -549,28 +549,7 @@ export default function Store() {
           <Reviews />
         </>
       )}
-      <footer className="wrap">
-        <div className="identity">
-          <Coin large />
-          <div className="brand">Nova Textile</div>
-        </div>
-        <div>
-          © 2026 Nova Textile · Pakistan
-          <br />
-          <button onClick={() => go("All Products")}>All Products</button>
-          <br />
-          <a href="#sale">Weekly Sale</a>
-        </div>
-        <div>
-          Customer Care
-          <br />
-          Complimentary shipping over Rs. 5,000
-          <br />
-          Pakistan · PKR
-          <br />
-          Preview store · Sample prices
-        </div>
-      </footer>
+      <StoreFooter show={show} go={go}/>
       <dialog id="drawer" ref={dialog} onCancel={() => show("")}>
         <button style={{ float: "right" }} onClick={() => show("")}>
           Close ×
@@ -642,41 +621,6 @@ export default function Store() {
   );
 }
 
-const films = [["fabric",0,"68%"],["perfume",2,"61%"],["cuff",6,"59%"]];
-function LookCard({film}) {
-  const [file,id,position] = film;
-  const ref = useRef(null);
-  const [playing, setPlaying] = useState(false);
-  const manualPause = useRef(false);
-  useEffect(() => {
-    const video = ref.current;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.intersectionRatio < .3) video.pause();
-      else if (!manualPause.current && !matchMedia("(prefers-reduced-motion: reduce)").matches)
-        video.play().catch(()=>{});
-    }, {threshold: .3});
-    observer.observe(video);
-    return () => observer.disconnect();
-  }, []);
-  return <div className="lookCard">
-    <video ref={ref} src={"/"+file+".mp4"} muted loop playsInline preload="metadata"
-      aria-label={items[id].name} style={{objectPosition:position+" center"}}
-      onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)}/>
-    <button aria-label={(playing?"Pause ":"Play ")+items[id].name} onClick={()=>{
-      const video=ref.current;
-      manualPause.current=!video.paused;
-      if(video.paused) video.play().catch(()=>{}); else video.pause();
-    }}>{playing?"Ⅱ":"▶"}</button>
-    <a href={"#item-"+id}>{items[id].name}<span>↗</span></a>
-  </div>
-}
-function Looks(){
-  return <section className="wrap" id="looks">
-    <h2>Shop the Look</h2>
-    <div className="lookRow">{films.map(f=><LookCard key={f[0]} film={f}/>)}</div>
-  </section>
-}
-
 function Icon({name}){
  const paths={
    menu:"M2 5h20M2 12h20M2 19h20",
@@ -685,4 +629,118 @@ function Icon({name}){
    bag:"M3 4h18v13q0 4-4 4H7q-4 0-4-4ZM8 4v3a4 4 0 0 0 8 0V4"
  };
  return <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]}/></svg>
+}
+
+const reels=[
+ ["6294e674f49946e49608fd061c8efec7",104174712,0,"fabric"],
+ ["cdc5452abb984605b15a05bfa483473a",103734496,6,"cuff"],
+ ["911244f0a0aa4bba99615acdc628cfec",103734223,5,"perfume"]
+];
+function Looks(){
+ const [step,move]=useState(0),[paused,pause]=useState(false),[visible,see]=useState(false);
+ const rail=useRef(null), start=useRef(0);
+ const index=(step%3+3)%3;
+ useEffect(()=>{
+   pause(matchMedia("(prefers-reduced-motion: reduce)").matches);
+   const obs=new IntersectionObserver(([entry])=>see(entry.intersectionRatio>=.25),{threshold:.25});
+   obs.observe(rail.current);return ()=>obs.disconnect();
+ },[]);
+ useEffect(()=>{
+   const vs=rail.current.querySelectorAll("video");
+   vs.forEach((v,i)=>{if(i!==index){v.pause();if(v.currentTime)v.currentTime=0}});
+   const current=vs[index];
+   if(visible&&!paused)current.play().catch(e=>{if(e.name!=="AbortError")pause(true)});
+   else current.pause();
+ },[index,visible,paused]);
+ function next(n){pause(false);move(s=>s+n)}
+ return <section id="looks" className="wrap">
+  <div className="row"><h2>Shop the Look</h2><div className="tools"><button className="ctrl" aria-label="Previous look" onClick={()=>next(-1)}>←</button><button className="ctrl" aria-label="Next look" onClick={()=>next(1)}>→</button></div></div>
+  <div className="reels" ref={rail} onTouchStart={e=>start.current=e.touches[0].clientX} onTouchEnd={e=>{const dx=start.current-e.changedTouches[0].clientX;if(Math.abs(dx)>50)next(Math.sign(dx))}}>
+   {reels.map(([key,num,id,backup],i)=>{
+    const pos=(i-index+3)%3,active=pos===0;
+    return <div key={key} className={"lookCard slot"+pos} style={{order:pos}}>
+     <video muted playsInline preload="auto" aria-label={"Look "+(i+1)}
+      src={"https://buraqofficial.com/cdn/shop/videos/c/vp/"+key+"/"+key+".HD-1080p-2.5Mbps-"+num+".mp4?v=0"}
+      onEnded={()=>active&&next(1)}
+      onError={e=>{const v=e.currentTarget;if(!v.dataset.fallback){v.dataset.fallback="yes";v.src="/"+backup+".mp4";if(active&&visible&&!paused)v.play().catch(()=>pause(true))}}}/>
+     <button aria-label={(active&&!paused?"Pause":"Play")+" look "+(i+1)} onClick={()=>active?pause(!paused):next(pos)}>{active&&!paused?"Ⅱ":"▶"}</button>
+     <a href={"#item-"+id}>{items[id].name}<span>↗</span></a>
+    </div>})}
+  </div>
+ </section>
+}
+
+const help={
+ "Delivery":"Free shipping on orders over Rs. 5,000. Delivery dates are not available in this preview.",
+ "Track order":"This is a preview store. No orders have been dispatched.",
+ "Returns":"Exchange and return terms will be available before orders open.",
+ "Payment":"Cash on delivery is shown for preview. No payment is collected.",
+ "Privacy":"The shopping assistant works in your browser. Please do not enter private details.",
+ "Terms":"Preview store only. Prices and reviews are samples. Checkout does not send orders."
+};
+const topics=[
+ ["Delivery","shipping delivery parcel courier charges free kitny din kab milega pohanchay"],
+ ["Track order","tracking status track order kahan mera"],
+ ["Payment","payment cod cash pay paisay"],
+ ["Returns","return exchange refund replace change wapis"],
+ ["Fabric","fabric fabrics cotton linen kapra kapray suit shalwar unstitched meter metres thaan tan kurta blended"],
+ ["Fragrances","fragrance perfume perfumes oud noir khushbu scent attar"],
+ ["Watches","watch watches time ghari ghadi regent"],
+ ["Cufflinks","cufflinks cufflink onyx cuff buttons"],
+ ["Sale","sale discount deals offers off sasta"]
+];
+function reply(q){
+ if(help[q])return [help[q]];
+ const words=q.toLowerCase().match(/[a-z0-9]+/g)||[];
+ const scores=topics.map(([name,examples])=>[name,words.reduce((n,w)=>n+(examples.split(" ").includes(w)?1:0),0)]).sort((a,b)=>b[1]-a[1]);
+ const tag=scores[0][1]?scores[0][0]:"";
+ if(help[tag])return [help[tag]];
+ const limit=Number(words.find(w=>/^\d{3,}$/.test(w)));
+ const cut=words.includes("thaan")||words.includes("tan")?3:words.includes("6")?2:words.includes("5")?1:0;
+ const specific=items.find(p=>p.name&&words.includes(p.name.toLowerCase().split(" ")[0]));
+ const results=items.filter(p=>p.name&&(specific?p===specific:tag==="Fabric"?rates[p.i]:tag==="Sale"?p.off:tag?p.cat===tag:limit||/price|rates|products|budget|qeemat/.test(q.toLowerCase())))
+ .map(p=>({id:p.i,text:p.name+(rates[p.i]?" · "+lengths[cut]:""),price:rates[p.i]?.[cut]??p.price})).filter(p=>!limit||p.price<=limit).sort((a,b)=>a.price-b.price);
+ return results.length?["Explore these options",results]:[limit?"No matching items within that budget.":"Ask about fabrics, watches, perfume, delivery or sale prices. Try “5 meter linen”."];
+}
+function StoreFooter({show,go}){
+ const [open,toggle]=useState(false),[history,log]=useState([]),[draft,type]=useState(""),end=useRef(null);
+ async function ask(q){
+   if(!q.trim())return;
+   toggle(true);type("");
+   const answer=reply(q);
+   const row=[q,...answer];
+   log(h=>[...h.slice(-12),row]);
+   if(!answer[0].startsWith("Ask about") || !window.LanguageModel)return;
+   let session;
+   try {
+     if(await window.LanguageModel.availability()!=="available")return;
+     const choices=[...topics.map(([name])=>name),...items.filter(p=>p.name).map(p=>p.name)];
+     session=await window.LanguageModel.create();
+     const label=(await session.prompt("Classify a shopper request. Return just one exact label from "+choices.join(", ")+" or Unknown. Request: "+q)).trim();
+     if(choices.includes(label))log(h=>h.map(m=>m===row?[q,...reply(label+" "+q)]:m));
+   }catch{}finally{session?.destroy()}
+ }
+ useEffect(()=>{if(open)end.current.scrollTop=end.current.scrollHeight},[history,open]);
+ return <>
+ <footer className="wrap novaFoot" id="footer">
+ <div className="benefits">{[
+ ["Free Delivery","On orders over Rs. 5,000","M2 5h12v12H2zM14 9h4l4 5v3h-8M8 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0M21 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0"],
+ ["Support","Ask Nova anytime","M3 15v-3a9 9 0 0 1 18 0v5q0 4-8 4M3 12h4v6H3zM17 12h4v6h-4z"],
+ ["Cash on Delivery","Preview checkout","M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3"]
+ ].map(([a,b,d])=><div key={a}><svg viewBox="0 0 24 24"><path d={d}/></svg><div><b>{a}</b><br/>{b}</div></div>)}</div>
+ <div className="footCols">
+ <div><b>Need help?</b><button onClick={()=>toggle(true)}>Chat with Nova ↗</button><button onClick={()=>ask("Delivery")}>Shipping information</button><button onClick={()=>ask("Payment")}>Payment options</button></div>
+ <div><b>Customer Service</b>{Object.keys(help).filter(x=>x!=="Track order").map(x=><button key={x} onClick={()=>ask(x)}>{x}</button>)}</div>
+ <div><b>Quick links</b><button onClick={()=>show("search")}>Search</button><button onClick={()=>ask("Track order")}>Track Order</button><button onClick={()=>go("All Products")}>All Products</button><a href="#best">Best Sellers</a></div>
+ <div><b>Our Brand</b>Nova Textile brings together Pakistani unstitched menswear, watches, cufflinks and fragrances. Choose your fabric by the metre or the full thaan.</div>
+ </div>
+ <div className="subscribe"><b>Subscribe to our emails</b><div><input type="email" disabled placeholder="Email" aria-label="Email"/><span>→</span></div>Newsletter coming soon<br/>© 2026 Nova Textile · Pakistan · PKR</div>
+ </footer>
+ <button className="novaChat" aria-label="Chat with Nova" aria-expanded={open} onClick={()=>toggle(!open)}><svg width="31" viewBox="0 0 32 32" fill="white"><path d="M16 3a13 12 0 1 1-6 23L4 29l1-8A13 12 0 0 1 16 3"/><path d="M10 18q6 6 12 0" fill="none" stroke="#967026" strokeWidth="2"/></svg></button>
+ {open&&<aside className="chatBox"><div className="row"><b>Nova · Shopping Assistant</b><button aria-label="Close chat" onClick={()=>toggle(false)}>✕</button></div>
+ <div className="messages" ref={end} aria-live="polite">Salam! What can I help you find?
+ {history.map(([q,a,links],i)=><div key={i}><div className="mine">{q}</div>{a}{links?.map(l=><a key={l.id} href={"#item-"+l.id} onClick={()=>toggle(false)}>{l.text} · {money(l.price)} ↗</a>)}</div>)}</div>
+ <div className="suggest">{["5 m linen","Perfume","Delivery"].map(q=><button key={q} onClick={()=>ask(q)}>{q}</button>)}</div>
+ <form onSubmit={e=>{e.preventDefault();ask(draft)}}><input autoFocus maxLength={180} placeholder="Ask Nova…" aria-label="Message" value={draft} onChange={e=>type(e.target.value)}/><button aria-label="Send">→</button></form></aside>}
+ </>
 }

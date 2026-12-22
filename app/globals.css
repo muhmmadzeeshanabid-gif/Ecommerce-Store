@@ -1243,3 +1243,38 @@ main.ready img{object-position:67% center}
  .whatsapp{width:48px;height:48px;right:14px;bottom:14px}
 }
 @media(max-width:370px){.siteHead .coinBtn{display:none}}
+.whatsapp{left:18px;right:auto}
+#looks .row{margin-bottom:22px}
+.reels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;overflow:hidden;touch-action:pan-y}
+.reels .lookCard{animation:arrive .48s ease-out}
+.reels .slot1{animation-name:arriveB}
+.reels .slot2{animation-name:arriveC}
+@keyframes arrive{from{transform:translateX(104%)}}
+@keyframes arriveB{from{transform:translateX(104%)}}
+@keyframes arriveC{from{opacity:.2;transform:translateX(104%)}}
+footer.novaFoot{display:block;background:#fcfcfc;border-top:1px solid #eee;color:#565656;font:14px/1.8 Arial;padding-bottom:82px}
+.novaFoot b{color:#161616;font-size:15px}
+.benefits,.footCols{display:grid;gap:24px}
+.benefits,.subscribe{border:1px solid #e3e3e3;border-radius:16px;padding:24px;background:#fafafa}
+.benefits{grid-template-columns:repeat(3,1fr);font-size:13px}
+.benefits>div{display:flex;align-items:center;gap:14px}
+.benefits svg{width:44px;height:44px;padding:10px;stroke:#222;stroke-width:1.4;fill:none;border:1px solid #ddd;border-radius:12px}
+.footCols{grid-template-columns:repeat(4,1fr);margin:34px 0 48px}
+.footCols b,.footCols a,.footCols button{display:block;padding:4px 0;text-align:left}
+.footCols b{margin-bottom:10px}
+.subscribe{text-align:center;font-size:12px}
+.subscribe div{margin:12px auto;max-width:260px;background:white;border:1px solid #aaa;display:flex;align-items:center;padding-right:12px;font-size:16px}
+.subscribe input,.chatBox input{border:none;flex:1;min-width:0}
+.novaChat{position:fixed;bottom:19px;right:19px;background:#aa8029;border-radius:50%;width:58px;height:58px;box-shadow:0 4px 18px #0003;z-index:25}
+.chatBox{position:fixed;bottom:88px;right:14px;width:min(365px,94vw);background:white;z-index:26;border-radius:16px;box-shadow:0 10px 50px #0003;overflow:hidden;font:14px/1.55 Arial}
+.chatBox .row{padding:11px 18px;background:#191919;color:white;margin:0}
+.messages{height:min(300px,42svh);overflow:auto;padding:18px;overflow-wrap:anywhere}
+.mine{margin:12px 0 10px auto;background:#f3eee5;width:fit-content;padding:8px 12px;border-radius:12px}
+.messages a{display:block;padding:9px 0;border-bottom:1px solid #ddd}
+.suggest{padding:8px}
+.suggest button{border:1px solid #ddd;border-radius:24px;padding:6px 10px;margin:3px}
+.chatBox form{display:flex;padding:6px 12px;border-top:1px solid #ddd}
+.chatBox input{font-size:16px}
+.chatBox form button{width:40px;font-size:20px}
+@media(max-width:760px){.footCols{grid-template-columns:1fr 1fr;gap:18px}.benefits{grid-template-columns:1fr;gap:16px}.reels{grid-template-columns:83% 83% 83%}.novaChat{width:48px;height:48px;bottom:14px}}
+@media(prefers-reduced-motion:reduce){.reels .lookCard{animation:none}}
