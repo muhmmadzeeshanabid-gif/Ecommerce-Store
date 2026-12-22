@@ -1425,3 +1425,18 @@ main.ready article{bottom:max(54px,10%)}
 .quote p{font:14px/1.48 Arial;color:#434343;margin:9px 0 0;max-width:none}
 @media(max-width:760px){.quote{width:88vw;padding:14px}.belt{animation-duration:37s}#sale:before{opacity:.27}#sale em{font-size:24px}}
 @media(prefers-reduced-motion:reduce){.belt{animation:none}.ticker{overflow-x:auto}.batch[aria-hidden=true]{display:none}}
+.voices img.portrait{position:static;display:block;object-fit:cover;object-position:center;width:36px;height:36px;border-radius:50%;flex:none}
+.editorial{background:url('/collection.webp') no-repeat;background-size:303% 303%;aspect-ratio:4/5;width:100%;transition:transform .45s ease}
+.outfit .editorial{height:100%}
+#thumbs button,.bagPhoto{overflow:hidden}
+.productGrid>div{background:white;padding:0}
+.productGrid>div>.outfit{aspect-ratio:4/5;border-radius:0}
+.productGrid h3{font:700 14px/1.35 Arial;letter-spacing:.015em;margin:15px 0 8px;min-height:0}
+.productGrid .price{display:flex;flex-wrap:wrap;gap:6px 11px;align-items:center;font:14px Arial;margin:0}
+.productGrid .price del{margin:0;color:#555;font-size:12px}
+.productGrid .price span{color:#c43532;font-size:13px;font-weight:700}
+.productGrid .badge{top:13px;left:12px;right:auto;background:white;color:#161616;font:600 11px Arial;padding:7px 14px;border-radius:20px}
+.productGrid .heart{background:#fffe;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;font-size:21px;color:#111}
+#products .viewMore{background:#101010;color:white;border:0;min-width:135px;border-radius:0;padding:16px 30px}
+@media(min-width:761px){#products .productGrid,.relatedItems .productGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 7px}}
+@media(max-width:760px){.productGrid h3{font-size:16px}.productGrid .price{font-size:15px}}

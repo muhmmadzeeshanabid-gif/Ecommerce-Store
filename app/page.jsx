@@ -22,8 +22,14 @@ const categories = [
   "Sale",
   "Saved",
 ];
+const featured=[15,16,17,18,0,1,2,5,4,19,10,6];
+const colours=["Mocha","Black","Charcoal","Merlot"];
 const tone = (i) => (i === 6 || i === 12 ? 1 : i === 4 || i === 13 ? 2 : 0);
 function Photo({ i, c = tone(i), v = 0 }) {
+  if(i>=15){
+    const n=i-15;
+    return <div className="editorial" style={{backgroundPosition:(n%3)*50+"% "+[0,48,100][Math.floor(n/3)]+"%",backgroundSize:"303% "+[328,282,306][Math.floor(n/3)]+"%",transform:"scale("+[1,1.32,1.65][v]+")",transformOrigin:v===1?"50% 24%":"50% 64%"}}/>;
+  }
   if (rates[i])
     return v < 2 ? (
       <div
@@ -137,11 +143,11 @@ function Reviews(){
   ["Haris","","The navy shade pairs nicely with my brown sandals."]
  ]];
  return <section id="reviews" className="voices">
-   <h2>Customer Reviews</h2><p>Sample reviews</p>
+   <h2>Customer Reviews</h2><p>Sample reviews · Illustrative portraits</p>
    {rows.map((row,r)=><div key={r} className="ticker" tabIndex={0} aria-label={"Reviews row "+(r+1)}>
     <div className="belt">{[0,1].map(copy=><div className="batch" key={copy} aria-hidden={copy===1}>
      {row.map(([name,,quote],i)=><div className="quote" key={name}>
-      <div><span className="portrait" aria-hidden="true">{name[0]}</span><b>{name}</b><span className="stars">{i===3?"★★★★☆":"★★★★★"}</span></div>
+      <div><img className="portrait" alt="" loading="lazy" referrerPolicy="no-referrer" src={"https://randomuser.me/api/portraits/men/"+[32,11,52,75,22,12,36,46,59,78][r*5+i]+".jpg"}/><b>{name}</b><span className="stars">{i===3?"★★★★☆":"★★★★★"}</span></div>
       <p>{quote}</p>
      </div>)}
     </div>)}</div>
@@ -155,6 +161,7 @@ function Product({ p, quick, add, liked, like }) {
     [q, quantity] = useState(1),
     [v, view] = useState(0),
     [zoom, change] = useState(false);
+  const colourName=colours[i-15]||shades[c];
   const options = rates[i],
     price = options?.[l] ?? p.price,
     line = {
@@ -162,7 +169,7 @@ function Product({ p, quick, add, liked, like }) {
       price,
       q,
       variant: options
-        ? shades[c] + " · " + lengths[l]
+        ? colourName + " · " + lengths[l]
         : p.cat === "Fragrances"
           ? "100 ml"
           : "One size",
@@ -187,7 +194,7 @@ function Product({ p, quick, add, liked, like }) {
               </div>
             </div>
             <div className="photos" id="thumbs">
-              {Array.from({ length: options ? 5 : 3 }, (_, j) => (
+              {Array.from({ length: options && i<15 ? 5 : 3 }, (_, j) => (
                 <button
                   key={j}
                   aria-label={"Photo " + (j + 1)}
@@ -214,14 +221,14 @@ function Product({ p, quick, add, liked, like }) {
           <h3>{money(price)}</h3>
           {options ? (
             <>
-              <p>Colour · {shades[c]}</p>
+              <p>Colour · {colourName}</p>
               <div className="opts">
                 {hues.map((h, j) => i>=12 && j!==tone(i)?null:(
                   <button
                     key={h}
-                    aria-label={shades[j]}
+                    aria-label={colours[i-15]||shades[j]}
                     className={"tint " + (j === c ? "selected" : "")}
-                    style={{ background: h }}
+                    style={{ background: ["#583b2d","#141414","#454447","#702238"][i-15]||h }}
                     onClick={() => color(j)}
                   />
                 ))}
@@ -272,15 +279,24 @@ function Product({ p, quick, add, liked, like }) {
              2:"Noir Eau de Parfum comes in a 100 ml bottle with a dark, understated finish.",
              5:"Polished frames surround dark onyx centres. Designed for shirts and kameez with double cuffs.",
              10:"Warm amber, smoky oud and soft woody notes in a 100 ml bottle."
-            })[({12:4,13:0,14:6})[i]??i]}</p>
-            {options&&<p>Unstitched fabric only · {shades[c]} · {lengths[l]}. Stitching and accessories are not included.</p>}
+             ,15:"A warm brown wash-and-wear fabric for an everyday shalwar kameez. A band collar complements the deep mocha tone.",
+             16:"Black karandi with a textured finish. Keep the stitching tonal for a clean evening look.",
+             17:"A subtle woven pattern gives this charcoal fabric depth. Try a straight kameez with a narrow placket.",
+             18:"A rich wine shade for a winter khaddar suit. Pair a relaxed cut with simple cuffs.",
+             19:"A deep blue chronograph dial framed by a polished steel bracelet.",
+             20:"Brushed gold rectangular cufflinks to pair with ivory or dark cuffs.",
+             21:"An ivory dial and brown leather strap for everyday wear.",
+             22:"Azure Eau de Parfum in a cobalt blue 100 ml bottle.",
+             23:"Round pearl-tone cufflinks with a silver finish for formal occasions."
+            })[i]}</p>
+            {options&&<p>Unstitched fabric only · {colourName} · {lengths[l]}. Stitching and accessories are not included.</p>}
           </div>
         </div>
       </div>
     </div>
   );
 }
-function Card({ p, save, saved, quick }) {
+function Card({ p, save, saved }) {
   const { i, name, rating, price, off } = p,
     [back, set] = useState(false),
     start = useRef(0),
@@ -314,33 +330,23 @@ function Card({ p, save, saved, quick }) {
             swiped.current = false;
           }}
         >
-          <Photo i={i} v={rates[i] && back ? 1 : i>=12?2:0} />
+          <Photo i={i} v={back && (rates[i]||i>=15)?1:0} />
         </a>
         <button className="heart" aria-label={"Save " + name} onClick={save}>
           {saved ? "♥" : "♡"}
         </button>
-        {off && <span className="badge">−{off}%</span>}
-        {rates[i] && (
+        {off && <span className="badge">Sale</span>}
+        {rates[i] && i<15 && (
           <button className="turn" onClick={() => set(!back)}>
             ↻ {back ? "Front" : "Back"}
           </button>
         )}
       </div>
-      <div className="fabricName">{rates[i] ? "Unstitched fabric" : p.cat}</div>
-      <h3>
-        <a href={url}>{name}</a>
-      </h3>
-      <div>
-        <span className="stars">★★★★★</span> {rating}
-      </div>
+      <h3><a href={url}>{name}</a></h3>
       <div className="price">
-        {money(price)}
-        {off && <del>{money(Math.round(price / (1 - off / 100)))}</del>}
-      </div>
-      <div className="pair">
-        <button className="cart" onClick={quick}>
-          Add to Cart
-        </button>
+        {off&&<del>{money(Math.round(price/(1-off/100)))}</del>}
+        <b>{money(price)}</b>
+        {off&&<span>{off}% OFF</span>}
       </div>
     </div>
   );
@@ -415,17 +421,6 @@ export default function Store() {
                         ? saved.filter((i) => i !== p.i)
                         : [...saved, p.i],
                     )
-                  }
-                  quick={() =>
-                    rates[p.i]
-                      ? show(p.i)
-                      : add({
-                          name: p.name,
-                          variant:
-                            p.cat === "Fragrances" ? "100 ml" : "One size",
-                          price: p.price,
-                          q: 1,
-                        })
                   }
                 />
               );
@@ -511,7 +506,11 @@ export default function Store() {
         <aside><h2>Order summary</h2><div className="row">Subtotal <b>{money(cart.reduce((sum,l)=>sum+l.price*l.q,0))}</b></div>
         <button className="cart" onClick={()=>{buy(null);show("checkout")}}>Checkout</button></aside></div>:<p>Your bag is empty.</p>}
       </div> : current ? (
+        <>
         <Product key={current.i} p={current} add={add} liked={saved.includes(current.i)} like={()=>save(saved.includes(current.i)?saved.filter(i=>i!==current.i):[...saved,current.i])}/>
+        <section className="wrap relatedItems"><h2>You May Also Like</h2>
+          <div className="productGrid">{items.filter(p=>p.name&&p.i!==current.i).sort((a,b)=>Number(b.cat===current.cat)-Number(a.cat===current.cat)).slice(0,4).map(renderCard)}</div>
+        </section></>
       ) : (
         <>
           <Hero />
@@ -528,7 +527,7 @@ export default function Store() {
           </div>
           <div className="wrap" id="products">
             <h2>All Products</h2>
-            <div className="productGrid">{items.filter(p=>p.name).slice(0,9).map(renderCard)}</div>
+            <div className="productGrid">{featured.map(i=>renderCard(items[i]))}</div>
             <button className="viewMore" onClick={()=>{sort(0);go("All Products")}}>View More</button>
           </div>
           <BestSellers renderCard={renderCard}/>
