@@ -218,7 +218,7 @@ function Product({ p, quick, add, liked, like }) {
         <div>
           <h1>{name}</h1>
           <span className="stars">★★★★★</span> {p.rating} / 5
-          <h3>{money(price)}</h3>
+          <h3 aria-live="polite">{money(price)}</h3>
           {options ? (
             <>
               <p>Colour · {colourName}</p>
@@ -227,10 +227,10 @@ function Product({ p, quick, add, liked, like }) {
                   <button
                     key={h}
                     aria-label={colours[i-15]||shades[j]}
-                    className={"tint " + (j === c ? "selected" : "")}
-                    style={{ background: ["#583b2d","#141414","#454447","#702238"][i-15]||h }}
+                    className={j===c?"selected":""} aria-pressed={j===c}
+
                     onClick={() => color(j)}
-                  />
+                  >{colours[i-15]||shades[j]}</button>
                 ))}
               </div>
               Fabric length
@@ -239,11 +239,9 @@ function Product({ p, quick, add, liked, like }) {
                   <button
                     key={t}
                     className={l === j ? "selected" : ""}
-                    onClick={() => length(j)}
+                    aria-pressed={l===j} onClick={() => length(j)}
                   >
-                    <b>{t}</b>
-                    <br />
-                    {money(options[j])}
+                    {t.replace(" m"," meter")}
                   </button>
                 ))}
               </div>
@@ -332,9 +330,13 @@ function Card({ p, save, saved }) {
   );
 }
 export default function Store() {
+  const [orders,record]=useState([]);
   const [page,setPage]=useState(""),[ready,init]=useState(false);
   useEffect(()=>{
     try{
+     const recent=JSON.parse(localStorage.getItem("nova-orders")||"[]");
+     if(Array.isArray(recent))record(recent);
+     buy(JSON.parse(sessionStorage.getItem("nova-now")||"null"));
      const data=JSON.parse(localStorage.getItem("nova-v1")||"{}");
      if(Array.isArray(data.saved))save(data.saved.filter(id=>items[id]?.name));
      if(Array.isArray(data.cart))update(data.cart.filter(l=>items.some(p=>p.name&&p.name===l.name)));
@@ -355,7 +357,7 @@ export default function Store() {
   useEffect(() => {
     function route() {
       let hash = location.hash;
-      const dest=["#bag","#wishlist","#catalog"].includes(hash)?hash.slice(1):"";
+      const dest=["#bag","#wishlist","#catalog","#checkout","#confirmed","#track"].includes(hash)?hash.slice(1):"";
       setPage(dest);toggle(false);
       let p = items[hash.match(/^#item-(\d+)$/)?.[1]];
       open(p?.name ? p : null);
@@ -379,10 +381,23 @@ export default function Store() {
     location.hash = "catalog";
     window.scrollTo(0,0);
   }
+  function checkout(line){
+    buy(line);
+    try{sessionStorage.setItem("nova-now",JSON.stringify(line))}catch{}
+    visit("checkout");
+  }
+  function confirmOrder(){
+    const order={id:"NT-"+crypto.randomUUID().slice(0,8).toUpperCase(),date:new Date().toLocaleDateString("en-GB"),lines:rows};
+    const nextOrders=[order,...orders].slice(0,20);
+    record(nextOrders);
+    try{localStorage.setItem("nova-orders",JSON.stringify(nextOrders));sessionStorage.removeItem("nova-now")}catch{}
+    if(!direct)update([]);
+    buy(null);
+    visit("confirmed");
+  }
   function add(l, now = false) {
     if (now) {
-      buy(l);
-      show("checkout");
+      checkout(l);
     } else {
       const same=x=>x.name===l.name&&x.variant===l.variant;
       update(cart.some(same)?cart.map(x=>same(x)?{...x,q:x.q+l.q}:x):[...cart,l]);
@@ -404,7 +419,7 @@ export default function Store() {
                   }
                 />
               );
-  const rows = modal === "checkout" && direct ? [direct] : cart;
+  const rows = direct ? [direct] : cart;
   const list = items
     .filter(
       (p) =>
@@ -420,6 +435,31 @@ export default function Store() {
       (a, b) =>
         [0, a.price - b.price, b.price - a.price, b.rating - a.rating][order],
     );
+  const filters=(<div className="row">
+              <h2>{page==="catalog"?filter:"All Products"}</h2>
+              <div className="tools">
+                <select
+                  aria-label="Category"
+                  value={filter}
+                  onChange={(e) => set(e.target.value)}
+                >
+                  {categories.map((t) => (
+                    <option key={t} value={t}>{t==="All Products"?"All categories":t}</option>
+                  ))}
+                </select>
+                <select
+                  aria-label="Sort"
+                  value={order}
+                  onChange={(e) => sort(+e.target.value)}
+                >
+                  {["Sort by", "Price ↑", "Price ↓", "Rating"].map((t, j) => (
+                    <option key={t} value={j}>
+                      {t}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>);
   return (
     <>
       <div className="notice">
@@ -439,32 +479,11 @@ export default function Store() {
       <span className="whatsapp" role="img" aria-label="WhatsApp coming soon" title="WhatsApp coming soon">
         <svg viewBox="0 0 32 32" width="34" fill="white"><path fill="none" stroke="white" strokeWidth="2" d="M4 28l1.8-6A12.5 12.5 0 1 1 10 26.5Z"/><path d="M11 9q-5 3 1 10t11 3q1-2 0-3l-4-2-2 2q-4-2-5-5l2-2-2-3Z"/></svg>
       </span>
-      {page==="catalog" ?           <div className="wrap" id="products"><a className="backShop" href="#products">← Back to store</a>
-            <div className="row">
-              <h2>{filter}</h2>
-              <div className="tools">
-                <select
-                  aria-label="Category"
-                  value={filter}
-                  onChange={(e) => set(e.target.value)}
-                >
-                  {categories.map((t) => (
-                    <option key={t}>{t}</option>
-                  ))}
-                </select>
-                <select
-                  aria-label="Sort"
-                  value={order}
-                  onChange={(e) => sort(+e.target.value)}
-                >
-                  {["Sort by", "Price ↑", "Price ↓", "Rating"].map((t, j) => (
-                    <option key={t} value={j}>
-                      {t}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
+      {page==="checkout" ? <Checkout lines={rows} submit={confirmOrder} direct={direct}/> :
+       page==="confirmed" ? <Confirmation order={orders[0]}/> :
+       page==="track" ? <Tracking orders={orders}/> :
+       page==="catalog" ?           <div className="wrap" id="products"><a className="backShop" href="#products">← Back to store</a>
+            {filters}
             <div id="grid" className="productGrid">
               {list.map(renderCard)}
             </div>
@@ -484,7 +503,7 @@ export default function Store() {
          <div>{money(l.price*l.q)}<button onClick={()=>update(cart.filter((_,k)=>k!==j))}>Remove</button></div>
         </div>})}</div>
         <aside><h2>Order summary</h2><div className="row">Subtotal <b>{money(cart.reduce((sum,l)=>sum+l.price*l.q,0))}</b></div>
-        <button className="cart" onClick={()=>{buy(null);show("checkout")}}>Checkout</button></aside></div>:<p>Your bag is empty.</p>}
+        <button className="cart" onClick={()=>checkout(null)}>Checkout</button></aside></div>:<p>Your bag is empty.</p>}
       </div> : current ? (
         <>
         <Product key={current.i} p={current} add={add} liked={saved.includes(current.i)} like={()=>save(saved.includes(current.i)?saved.filter(i=>i!==current.i):[...saved,current.i])}/>
@@ -494,21 +513,12 @@ export default function Store() {
       ) : (
         <>
           <Hero />
-          <div className="wrap">
-            <h2>Shop by Category</h2>
-            <div id="cats">
-              {[0, 1, 10, 5].map((i, j) => (
-                <button key={i} onClick={() => go(categories[j + 1])}>
-                  <Photo i={i} v={i ? 0 : 2} />
-                  {categories[j + 1]}
-                </button>
-              ))}
-            </div>
-          </div>
+          <Categories go={go}/>
           <div className="wrap" id="products">
-            <h2>All Products</h2>
-            <div className="productGrid">{featured.map(i=>renderCard(items[i]))}</div>
-            <button className="viewMore" onClick={()=>{sort(0);go("All Products")}}>View More</button>
+            {filters}
+            <div className="productGrid">{(filter==="All Products"&&!order?featured.map(i=>items[i]):list.slice(0,12)).map(renderCard)}</div>
+            {!list.length&&<p>Save a product using the heart to see it here.</p>}
+            <button className="viewMore" onClick={()=>go(filter)}>View More</button>
           </div>
           <BestSellers renderCard={renderCard}/>
           <Looks />
@@ -531,65 +541,7 @@ export default function Store() {
         {modal==="search"?<div className="find"><h2>Search</h2>
           <input autoFocus type="search" placeholder="Search products" value={query} onChange={e=>search(e.target.value)}/>
           {matches.length?matches.map(p=><a key={p.i} href={"#item-"+p.i} onClick={()=>show("")}>{p.name} ↗</a>):<p>No matching products</p>}
-        </div>:modal==="account"?<div className="find"><h2>My account</h2><p>Guest shopper</p><button onClick={()=>{show("");visit("wishlist")}}>Wishlist ({saved.length}) ↗</button><button onClick={()=>visit("bag")}>Shopping bag ↗</button></div>:typeof modal === "number" ? (
-          <Product quick p={items[modal]} add={add} />
-        ) : modal === "done" ? (
-          <p>Preview complete. No order was sent.</p>
-        ) : (
-          <>
-            <h2>{modal === "bag" ? "Shopping bag" : "Checkout"}</h2>
-            {rows.map((l, j) => (
-              <div className="row" key={j}>
-                <p>
-                  {l.name}
-                  <br />
-                  {l.variant} × {l.q} · {money(l.q * l.price)}
-                </p>
-                {modal === "bag" && (
-                  <button
-                    onClick={() => update(cart.filter((_, k) => j !== k))}
-                  >
-                    Remove
-                  </button>
-                )}
-              </div>
-            ))}
-            {rows.length ? (
-              <>
-                <b>
-                  Subtotal {money(rows.reduce((a, l) => a + l.q * l.price, 0))}
-                </b>
-                {modal === "bag" ? (
-                  <button
-                    className="cart"
-                    onClick={() => {
-                      buy(null);
-                      show("checkout");
-                    }}
-                  >
-                    Checkout
-                  </button>
-                ) : (
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      show("done");
-                    }}
-                  >
-                    <p>Demo only. Use sample details.</p>
-                    <input required placeholder="Full name" />
-                    <input required placeholder="Phone" />
-                    <input required placeholder="Address and city" />
-                    Cash on Delivery
-                    <button className="cart">Preview order</button>
-                  </form>
-                )}
-              </>
-            ) : (
-              "Your bag is empty."
-            )}
-          </>
-        )}
+        </div>:modal==="account"?<div className="find"><h2>My account</h2><p>Guest shopper</p><button onClick={()=>{show("");visit("wishlist")}}>Wishlist ({saved.length}) ↗</button><button onClick={()=>visit("bag")}>Shopping bag ↗</button></div>:null}
       </dialog>
     </>
   );
@@ -745,7 +697,7 @@ function StoreFooter({show,go}){
  ].map(([label,value,path])=><div key={label}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d={path}/></svg><span><strong>{label}</strong> {value}</span></div>)}
  <button onClick={()=>toggle(true)}>Chat with Nova ↗</button></div>
  <div><b>Customer Service</b>{[["Privacy","Privacy Policy"],["Terms","Terms of Service"],["Delivery","Delivery Policy"],["Payment","Payment FAQs"],["Returns","Exchange & Return Policy"]].map(([key,label])=><button key={key} onClick={()=>ask(key)}>•　{label}</button>)}</div>
- <div><b>Quick links</b><button onClick={()=>show("search")}>Search</button><button onClick={()=>ask("Track order")}>Track Order</button><button onClick={()=>go("All Products")}>All Products</button><a href="#best">Best Sellers</a></div>
+ <div><b>Quick links</b><button onClick={()=>show("search")}>Search</button><a href="#track" onClick={()=>toggle(false)}>Track Order</a><button onClick={()=>go("All Products")}>All Products</button><a href="#best">Best Sellers</a></div>
  <div><b>Our Brand</b>Nova Textile brings together Pakistani unstitched menswear, watches, cufflinks and fragrances. Choose your fabric by the metre or the full thaan.</div>
  </div>
  <div className="subscribe"><b>Subscribe to our emails</b><div><input type="email" disabled placeholder="Email" aria-label="Email"/><span>→</span></div><span>Preview · Signups coming soon</span>
@@ -800,5 +752,113 @@ function BestSellers({renderCard}){
    <div className="productGrid" ref={track} onTouchStart={()=>setHold(true)} onTouchEnd={()=>setHold(false)} onTouchCancel={()=>setHold(false)}>
    {[0,1,2,5,4,10,6].map(i=>renderCard(items[i]))}
    </div>
+ </section>
+}
+
+function Categories({go}){
+ const rail=useRef(null),[at,setAt]=useState(0);
+ function jump(i){
+   const el=rail.current;
+   el.scrollTo({left:el.children[i].offsetLeft,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"instant":"smooth"});
+ }
+ return <section className="wrap categories">
+  <div className="row"><h2>Shop by Category</h2><div className="catNav">
+    <button aria-label="Previous category" onClick={()=>jump((at+3)%4)}>←</button>
+    <button aria-label="Next category" onClick={()=>jump((at+1)%4)}>→</button>
+  </div></div>
+  <div id="cats" ref={rail} onScroll={e=>{
+    const el=e.currentTarget;
+    setAt(Math.min(3,Math.max(0,Math.round(el.scrollLeft/(el.children[1].offsetLeft||1)))));
+  }}>
+   {[0,1,10,5].map((i,j)=><button key={i} onClick={()=>go(categories[j+1])}>
+    <Photo i={i} v={i?0:2}/>{categories[j+1]}
+   </button>)}
+  </div>
+  <div className="catDots">{categories.slice(1,5).map((c,i)=><button key={c} aria-label={"Show "+c} aria-pressed={at===i} onClick={()=>jump(i)}/>)}</div>
+ </section>
+}
+
+function OrderSummary({lines}){
+ const subtotal=lines.reduce((n,l)=>n+l.price*l.q,0);
+ const shipping=subtotal>5000?0:250;
+ return <aside className="receipt">
+  <h2>Order summary</h2>
+  {lines.map((l,j)=>{
+    const product=items.find(p=>p.name===l.name);
+    return <div className="receiptLine" key={j}>
+     {product&&<div className="receiptPhoto"><Photo i={product.i} c={Math.max(0,shades.findIndex(c=>l.variant.startsWith(c)))}/></div>}
+     <div><b>{l.name}</b><p>{l.variant} · Qty {l.q}</p></div>
+     <b>{money(l.price*l.q)}</b>
+    </div>
+  })}
+  <div className="sum"><span>Subtotal</span>{money(subtotal)}</div>
+  <div className="sum"><span>Delivery {shipping?"(sample rate)":""}</span>{shipping?money(shipping):"Free"}</div>
+  <div className="sum finalSum"><span>Due on delivery</span>{money(subtotal+shipping)}</div>
+ </aside>
+}
+function Checkout({lines,submit,direct}){
+ const [error,setError]=useState("");
+ if(!lines.length)return <EmptyOrder/>;
+ function place(e){
+   e.preventDefault();
+   const form=new FormData(e.currentTarget);
+   if(!/^(?:[+]92|0)3[0-9]{9}$/.test(form.get("phone").replace(/[ -]/g,"")))return setError("Enter a mobile number such as 0300 1234567.");
+   if(["name","address","city"].some(k=>!form.get(k).trim()))return setError("Please complete your delivery details.");
+   submit();
+ }
+ return <section className="wrap orderPage">
+  <a href={direct?"#item-"+items.find(p=>p.name===direct.name)?.i:"#bag"}>← {direct?"Back to product":"Shopping bag"}</a>
+  <h1>Checkout</h1>
+  <p className="previewNote">Demo checkout · Use sample details. No order will be sent or payment collected.</p>
+  <form className="orderGrid" onSubmit={place} autoComplete="off">
+   <div className="delivery">
+    <h2>Customer details</h2>
+    <div className="fields">
+     <label>Full name<input name="name" required minLength={2} placeholder="First and last name"/></label>
+     <label>Mobile number<input name="phone" type="tel" required placeholder="03XX XXXXXXX"/></label>
+     <label className="wide">Email (optional)<input name="email" type="email" placeholder="you@example.com"/></label>
+    </div>
+    <h2>Delivery address</h2>
+    <div className="fields">
+     <label className="wide">Street address<input name="address" required minLength={5} placeholder="House, street, sector or area"/></label>
+     <label>City<input name="city" required placeholder="City"/></label>
+     <label>Province or region<select name="province" required defaultValue=""><option disabled value="">Select region</option>{["Punjab","Sindh","Khyber Pakhtunkhwa","Balochistan","Islamabad Capital Territory","Gilgit-Baltistan","Azad Jammu and Kashmir"].map(v=><option key={v}>{v}</option>)}</select></label>
+     <label>Postal code (optional)<input inputMode="numeric" pattern="[0-9]{5}" placeholder="5 digits"/></label>
+     <label>Country<input value="Pakistan" readOnly/></label>
+    </div>
+    <h2>Payment</h2>
+    <label className="codChoice"><input type="radio" name="payment" defaultChecked/> Cash on delivery <span>COD</span></label>
+   </div>
+   <div><OrderSummary lines={lines}/>{error&&<p role="alert">{error}</p>}<button className="cart">Confirm demo order →</button></div>
+  </form>
+ </section>
+}
+function EmptyOrder(){
+ return <section className="wrap orderPage"><h1>No items yet</h1><a href="#catalog">Browse the collection →</a></section>
+}
+function Confirmation({order}){
+ if(!order)return <EmptyOrder/>;
+ return <section className="wrap orderPage compact">
+  <div className="checkMark">✓</div><h1>Demo order confirmed</h1>
+  <p>Order <b>{order.id}</b> · {order.date}</p>
+  <p>Saved in this browser only. No shipment has been booked.</p>
+  <OrderSummary lines={order.lines}/>
+  <a className="cart" href="#track">Track order →</a><a href="#top">Continue shopping</a>
+ </section>
+}
+function Tracking({orders}){
+ const [code,change]=useState(orders[0]?.id||""),[match,lookup]=useState(orders[0]);
+ const [searched,mark]=useState(false);
+ useEffect(()=>{change(orders[0]?.id||"");lookup(orders[0])},[orders]);
+ return <section className="wrap orderPage compact">
+  <h1>Track your order</h1><p>Look up a demo order saved in this browser.</p>
+  <form className="lookup" onSubmit={e=>{e.preventDefault();lookup(orders.find(o=>o.id===code.trim().toUpperCase()));mark(true)}}>
+   <input required aria-label="Order number" placeholder="NT-XXXXXXXX" value={code} onChange={e=>change(e.target.value)}/><button className="cart">Track</button>
+  </form>
+  {match?<><b>{match.id} · {match.date}</b><ol className="timeline">
+   {["Confirmed","Processing","Dispatched","Delivered"].map((s,i)=><li key={s} aria-current={i===0?"step":undefined}>{s}</li>)}
+   </ol><p>Preview only · Courier tracking is not connected.</p>
+   <OrderSummary lines={match.lines}/></>:searched&&<p role="alert">No demo order found for that number on this device.</p>}
+  <a href="#catalog">Continue shopping →</a>
  </section>
 }
