@@ -209,7 +209,7 @@ a {
   margin: 0;
 }
 #cats,
-#grid {
+.productGrid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 2.6vw 1.5vw;
@@ -285,7 +285,7 @@ input {
   padding: 10px;
   min-width: 0;
 }
-#grid h3 {
+.productGrid h3 {
   font: 500 clamp(15px, 1.4vw, 23px) Arial;
   margin: 13px 0 6px;
 }
@@ -397,7 +397,7 @@ dialog::backdrop {
   .wrap {
     padding: 30px 4%;
   }
-  #grid,
+  .productGrid,
   #cats {
     grid-template-columns: repeat(2, 1fr);
     gap: 22px 10px;
@@ -449,7 +449,7 @@ dialog::backdrop {
   .price {
     font-size: 14px;
   }
-  #grid h3 {
+  .productGrid h3 {
     min-height: 34px;
   }
   nav {
@@ -475,7 +475,7 @@ dialog::backdrop {
   white-space: nowrap;
   padding: 9px 0;
 }
-#grid .details:is(:active, .clicked) {
+.productGrid .details:is(:active, .clicked) {
   text-decoration: underline !important;
   text-underline-offset: 4px;
 }
@@ -494,7 +494,7 @@ dialog::backdrop {
   outline: 2px solid var(--g);
   outline-offset: 2px;
 }
-#grid .cloth {
+.productGrid .cloth {
   background-position: 4% var(--b);
 }
 .reviews {
@@ -758,7 +758,7 @@ summary:hover {
   }
 }
 
-#grid > div,
+.productGrid > div,
 header strong {
   cursor: pointer;
 }
@@ -787,7 +787,7 @@ header strong {
   margin-bottom: 13px;
   aspect-ratio: 1.02;
 }
-#grid .cloth {
+.productGrid .cloth {
   aspect-ratio: 3/4;
   background-size: 408% 306%;
   background-position: 4% var(--b);
@@ -986,7 +986,7 @@ details {
   color: #455449;
   margin: 14px 0;
 }
-#grid .fabricName {
+.productGrid .fabricName {
   font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1090,43 +1090,43 @@ footer .coinBtn {
   --d: 155px;
   filter: drop-shadow(1px 6px 6px #0005);
 }
-#grid > div {
+.productGrid > div {
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
-#grid {
+.productGrid {
   grid-auto-rows: 1fr;
 }
-#grid > div > .pic,
-#grid > div > .outfit {
+.productGrid > div > .pic,
+.productGrid > div > .outfit {
   width: 100%;
   aspect-ratio: 3/4;
   flex: none;
 }
-#grid .fabricName {
+.productGrid .fabricName {
   font-size: 11px;
   line-height: 16px;
   letter-spacing: 0.08em;
   margin: 12px 0 4px;
 }
-#grid h3 {
+.productGrid h3 {
   margin: 0 0 8px;
   line-height: 1.45;
   min-height: 1.45em;
 }
-#grid h3 a { text-decoration: none !important; }
-#grid h3 a:hover {
+.productGrid h3 a { text-decoration: none !important; }
+.productGrid h3 a:hover {
   text-decoration: underline !important;
   text-decoration-thickness: 1px !important;
   text-underline-offset: 4px;
   text-decoration-color: #697d6e !important;
 }
-#grid .pair {
+.productGrid .pair {
   margin-top: auto;
   padding-top: 14px;
 }
-#grid .cart {
+.productGrid .cart {
   margin: 0;
 }
 @media (max-width: 1000px) {
@@ -1141,7 +1141,7 @@ footer .coinBtn {
   }
 }
 @media (max-width: 900px) {
-  #grid h3 {
+  .productGrid h3 {
     min-height: 2.9em;
   }
 }
@@ -1149,7 +1149,7 @@ footer .coinBtn {
   header strong {
     font-size: 21px;
   }
-  #grid .fabricName {
+  .productGrid .fabricName {
     font-size: 10px;
     letter-spacing: 0.03em;
   }
@@ -1178,8 +1178,8 @@ dialog #product h1 {
 }
 :root{--paper:#f3f2ef}
 body,header,.reviews{background:white;color:#111}
-#grid>div,.reviews .card,footer.wrap,#cats button,.cinema aside{background:var(--paper);color:#111}
-#grid>div{padding:clamp(7px,1vw,16px)}
+.productGrid>div,.reviews .card,footer.wrap,#cats button,.cinema aside{background:var(--paper);color:#111}
+.productGrid>div{padding:clamp(7px,1vw,16px)}
 #cats button{padding:0 0 12px}
 .cart,.cart:hover,#sale button,.reviews #play,.films button[aria-pressed=true],.cinema a{background:black;color:white}
 #sale button,.films button,.cinema a{padding:13px 19px;border-radius:3px}
@@ -1205,3 +1205,41 @@ main.ready section:not(.current){pointer-events:none}
 .reviews .card .stars{color:#ffdc98}
 .reviews .card .avatar{background:#333;color:white;border:1px solid #ffffff80}
 @media(max-width:720px){.lookRow{grid-template-columns:repeat(3,78%);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.lookCard{scroll-snap-align:start}}
+.notice{background:#fff8f6;color:#171717;padding:15px 4px;font-size:12px}
+.siteHead{z-index:10;position:relative;padding:0 3.6%;height:94px;flex-wrap:nowrap}
+.siteHead.floating{position:absolute;width:100%;background:transparent}
+.siteHead nav{gap:1.65vw;font:600 clamp(13px,1.05vw,18px) Arial;white-space:nowrap}
+.siteHead nav a:last-child{color:#b80022}
+.actions{display:flex;gap:10px}
+.actions button,.hamb{width:34px;height:44px;display:grid;place-items:center;position:relative}
+.actions sup{position:absolute;right:0;background:black;color:white;border-radius:50%;padding:2px 5px;top:0}
+.hamb{display:none}
+main.ready{height:clamp(500px,47.3vw,940px)}
+main.ready section:after{background:linear-gradient(#fffb 0%,transparent 28%),linear-gradient(0deg,#0007,transparent 56%)}
+main.ready article{top:auto;bottom:9%;left:5%;transform:none;color:white;width:45%;text-shadow:0 1px 12px #0004}
+main.ready article :is(small,p){color:white}
+main.ready article h1{font-size:clamp(38px,4.7vw,88px)}
+main.ready img{object-position:67% center}
+.whatsapp{position:fixed;bottom:22px;right:20px;z-index:12;display:grid;place-items:center;background:#16bc59;border-radius:50%;width:56px;height:56px;box-shadow:0 3px 16px #0003}
+.find{min-width:min(74vw,340px);display:grid;gap:12px;padding:32px 0}
+.find input{padding:14px;border:1px solid #aaa;font-size:16px;width:100%}
+.find a,.find button{border-bottom:1px solid #ddd;padding:12px 0;text-align:left}
+@media(max-width:1050px){
+ .siteHead{height:76px;display:flex;justify-content:space-between;padding:0 3%}
+ .siteHead .hamb{display:grid}
+ .siteHead nav{display:none}
+ .siteHead nav.expanded{position:absolute;top:100%;left:0;background:white;display:grid;width:100%;padding:14px 5%;gap:0;font-size:15px}
+ .siteHead nav>*{text-align:left;padding:12px 0}
+ .siteHead .identity{margin-right:auto;margin-left:8px;gap:5px}
+ .siteHead strong{font-size:clamp(17px,4.8vw,24px)}
+ .siteHead .coinBtn{--d:34px}
+ .actions{gap:0}
+}
+@media(max-width:740px){
+ main.ready{height:clamp(540px,78svh,780px)}
+ main.ready img{height:100%;object-position:78% center}
+ main.ready article{width:90%;bottom:6%}
+ main.ready section:after{background:linear-gradient(#fffd,transparent 26%,transparent 46%,#000a)}
+ .whatsapp{width:48px;height:48px;right:14px;bottom:14px}
+}
+@media(max-width:370px){.siteHead .coinBtn{display:none}}

@@ -383,6 +383,7 @@ function Card({ p, save, saved, quick }) {
   );
 }
 export default function Store() {
+  const [menu,toggle]=useState(false), [query,search]=useState("");
   const [filter, set] = useState(categories[0]),
     [order, sort] = useState(0),
     [saved, save] = useState([]),
@@ -425,6 +426,32 @@ export default function Store() {
       show("bag");
     }
   }
+  const matches=items.filter(p=>p.name && (p.name+" "+p.cat).toLowerCase().includes(query.trim().toLowerCase()));
+  const renderCard=(p) => (
+                <Card
+                  key={p.i}
+                  p={p}
+                  saved={saved.includes(p.i)}
+                  save={() =>
+                    save(
+                      saved.includes(p.i)
+                        ? saved.filter((i) => i !== p.i)
+                        : [...saved, p.i],
+                    )
+                  }
+                  quick={() =>
+                    rates[p.i]
+                      ? show(p.i)
+                      : add({
+                          name: p.name,
+                          variant:
+                            p.cat === "Fragrances" ? "100 ml" : "One size",
+                          price: p.price,
+                          q: 1,
+                        })
+                  }
+                />
+              );
   const rows = modal === "checkout" && direct ? [direct] : cart;
   const list = items
     .filter(
@@ -446,35 +473,20 @@ export default function Store() {
       <div className="notice">
         Complimentary shipping on orders above Rs. 5,000
       </div>
-      <header>
-        <div className="identity">
-          <Coin />
-          <a href="#top">
-            <strong>Nova Textile</strong>
-          </a>
-        </div>
-        <nav>
-          {["Unstitched", "Watches", "Fragrances", "Accessories"].map((t) => (
-            <button key={t} onClick={() => go(t)}>
-              {t}
-            </button>
-          ))}
-          <a href="#looks">Looks</a>
-          <a href="#sale">Sale</a>
+      <header className={current?"siteHead":"siteHead floating"}>
+        <button className="hamb" aria-label="Menu" aria-expanded={menu} onClick={()=>toggle(!menu)}><Icon name="menu"/></button>
+        <div className="identity"><Coin/><a href="#top" onClick={()=>toggle(false)}><strong>Nova Textile</strong></a></div>
+        <nav className={menu?"expanded":""} onClick={()=>toggle(false)}>
+          {["Unstitched","Watches","Fragrances","Accessories"].map(t=><button key={t} onClick={()=>go(t)}>{t}</button>)}
+          <a href="#best">Best Sellers</a><a href="#looks">Looks</a><a href="#sale">Sale</a>
         </nav>
-        <div className="tools">
-          <button
-            aria-label="Wishlist"
-            style={{ fontSize: 23 }}
-            onClick={() => go("Saved")}
-          >
-            ♡
-          </button>
-          <button onClick={() => show("bag")}>
-            Bag ({cart.reduce((a, b) => a + b.q, 0)})
-          </button>
+        <div className="actions">
+          {["search","account","bag"].map(t=><button key={t} aria-label={t} onClick={()=>{toggle(false);show(t)}}><Icon name={t}/>{t==="bag"&&cart.length>0&&<sup>{cart.reduce((n,p)=>n+p.q,0)}</sup>}</button>)}
         </div>
       </header>
+      <span className="whatsapp" role="img" aria-label="WhatsApp coming soon" title="WhatsApp coming soon">
+        <svg viewBox="0 0 32 32" width="34" fill="white"><path fill="none" stroke="white" strokeWidth="2" d="M4 28l1.8-6A12.5 12.5 0 1 1 10 26.5Z"/><path d="M11 9q-5 3 1 10t11 3q1-2 0-3l-4-2-2 2q-4-2-5-5l2-2-2-3Z"/></svg>
+      </span>
       {current ? (
         <Product key={current.i} p={current} add={add} />
       ) : (
@@ -490,6 +502,9 @@ export default function Store() {
                 </button>
               ))}
             </div>
+          </div>
+          <div className="wrap" id="best"><h2>Best Sellers</h2>
+            <div className="productGrid">{[0,1,2,5].map(i=>renderCard(items[i]))}</div>
           </div>
           <div className="wrap" id="products">
             <div className="row">
@@ -517,32 +532,8 @@ export default function Store() {
                 </select>
               </div>
             </div>
-            <div id="grid">
-              {list.map((p) => (
-                <Card
-                  key={p.i}
-                  p={p}
-                  saved={saved.includes(p.i)}
-                  save={() =>
-                    save(
-                      saved.includes(p.i)
-                        ? saved.filter((i) => i !== p.i)
-                        : [...saved, p.i],
-                    )
-                  }
-                  quick={() =>
-                    rates[p.i]
-                      ? show(p.i)
-                      : add({
-                          name: p.name,
-                          variant:
-                            p.cat === "Fragrances" ? "100 ml" : "One size",
-                          price: p.price,
-                          q: 1,
-                        })
-                  }
-                />
-              ))}
+            <div id="grid" className="productGrid">
+              {list.map(renderCard)}
             </div>
             {!list.length && "Tap a heart to save a product."}
           </div>
@@ -584,7 +575,10 @@ export default function Store() {
         <button style={{ float: "right" }} onClick={() => show("")}>
           Close ×
         </button>
-        {typeof modal === "number" ? (
+        {modal==="search"?<div className="find"><h2>Search</h2>
+          <input autoFocus type="search" placeholder="Search products" value={query} onChange={e=>search(e.target.value)}/>
+          {matches.length?matches.map(p=><a key={p.i} href={"#item-"+p.i} onClick={()=>show("")}>{p.name} ↗</a>):<p>No matching products</p>}
+        </div>:modal==="account"?<div className="find"><h2>My account</h2><p>Guest shopper</p><button onClick={()=>{show("");go("Saved")}}>Wishlist ({saved.length}) ↗</button><button onClick={()=>show("bag")}>Shopping bag ↗</button></div>:typeof modal === "number" ? (
           <Product quick p={items[modal]} add={add} />
         ) : modal === "done" ? (
           <p>Preview complete. No order was sent.</p>
@@ -681,4 +675,14 @@ function Looks(){
     <h2>Shop the Look</h2>
     <div className="lookRow">{films.map(f=><LookCard key={f[0]} film={f}/>)}</div>
   </section>
+}
+
+function Icon({name}){
+ const paths={
+   menu:"M2 5h20M2 12h20M2 19h20",
+   search:"M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l7 7",
+   account:"M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M3 21v-2c0-7 18-7 18 0v2Z",
+   bag:"M3 4h18v13q0 4-4 4H7q-4 0-4-4ZM8 4v3a4 4 0 0 0 8 0V4"
+ };
+ return <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]}/></svg>
 }
