@@ -1375,3 +1375,9 @@ footer.novaFoot{padding:46px 3.7% 86px;background:#fdfdfd;letter-spacing:.015em}
 @media(max-width:850px){.basket{grid-template-columns:1fr}.shopping{padding-bottom:64px}}
 @media(max-width:500px){.bagLine{grid-template-columns:70px 1fr auto;gap:9px;font-size:13px}.bagLine .qty{gap:10px;padding:0 9px}.siteHead .actions button{width:30px}.siteHead .identity{gap:3px}#product .purchase{gap:8px}#product .purchase .cart{font-size:14px;height:48px}}
 @media(max-width:390px){.siteHead .coinBtn{display:none}}
+@media(max-width:760px){
+ #looks .reels{grid-template-columns:minmax(0,1fr);--gap:12px}
+ #looks .lookCard{aspect-ratio:4/5;max-height:72svh;border-radius:10px}
+ #looks .lookCard a{font:22px Georgia;padding:60px 20px 18px}
+ #looks .lookCard a span{display:block}
+}
