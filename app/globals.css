@@ -1184,17 +1184,6 @@ body,header,.reviews{background:white;color:#111}
 .cart,.cart:hover,#sale button,.reviews #play,.films button[aria-pressed=true],.cinema a{background:black;color:white}
 #sale button,.films button,.cinema a{padding:13px 19px;border-radius:3px}
 #looks{scroll-margin-top:80px}
-.films{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
-.films button{border:1px solid #ddd;font-size:14px}
-.cinema{display:grid;grid-template-columns:2fr 1fr;gap:14px}
-.cinema video{width:100%;height:100%;aspect-ratio:16/9;object-fit:cover;background:black;min-width:0}
-.cinema aside{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px;text-align:center}
-.cinema small{letter-spacing:.18em;font-size:10px}
-.stills{display:flex;gap:4px;justify-content:center;width:100%}
-.stills :is(.model,.pic){width:43%;aspect-ratio:3/4;height:auto}
-.cinema a{font-size:14px}
-@media(max-width:800px){.cinema{grid-template-columns:1fr}.cinema aside{display:grid;grid-template-columns:45% 1fr;gap:8px}.stills{grid-row:1/3}.cinema small{align-self:end}.cinema a{align-self:start;padding:12px 6px}.films button{font-size:12px;padding:10px 7px}.films{display:grid;grid-template-columns:1fr 1fr}}
-.stills .model{background-size:269.33% 303%;background-position:var(--offset) var(--level)}
 .heroDots{display:flex;align-items:center;justify-content:center;background:white}
 .heroDots button{display:grid;place-items:center;width:32px;height:44px;padding:0}
 .heroDots button:before{content:"";width:8px;height:8px;border-radius:50%;background:#cecece;transition:transform .35s,background .35s}
@@ -1204,3 +1193,15 @@ main.ready section:not(.current){pointer-events:none}
  main.ready section img{transform:scale(1.035);transition:transform 6s ease-out}
  main.ready section.current img{transform:scale(1)}
 }
+.lookRow{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,1.4vw,24px)}
+.lookCard{position:relative;aspect-ratio:4/5;isolation:isolate;border-radius:10px;overflow:hidden;background:#352f28;color:white}
+.lookCard video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+.lookCard button{position:absolute;top:14px;right:14px;background:#1119;color:white;border:1px solid #ffffff70;width:40px;height:40px;border-radius:50%;font:14px Arial}
+.lookCard a{position:absolute;bottom:0;width:100%;display:flex;align-items:center;justify-content:space-between;padding:70px 6% 6%;background:linear-gradient(transparent,#000c);color:white;font:clamp(18px,1.8vw,34px) Georgia}
+.lookCard a span{font:20px Arial}
+.reviews .rail .card{background:#181818;color:white;border:1px solid #444;border-radius:10px;box-shadow:inset 0 0 0 1px #ffffff18}
+.reviews .card p{color:#ddd}
+.reviews .card .related{margin-top:auto;border-color:#ffffff60;color:white}
+.reviews .card .stars{color:#ffdc98}
+.reviews .card .avatar{background:#333;color:white;border:1px solid #ffffff80}
+@media(max-width:720px){.lookRow{grid-template-columns:repeat(3,78%);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.lookCard{scroll-snap-align:start}}

@@ -149,7 +149,7 @@ function Reviews() {
     return () => clearInterval(id);
   }, [run]);
   return (
-    <div className="wrap reviews">
+    <div className="wrap reviews" id="reviews">
       <div className="row">
         <div>
           <h2>Customer Reviews</h2>
@@ -491,15 +491,6 @@ export default function Store() {
               ))}
             </div>
           </div>
-          <Looks />
-          <div id="sale">
-            <h2>Weekly Sale</h2>
-            <em>Up to 30% off</em>
-            <Clock />
-            <button style={{ color: "white" }} onClick={() => go("Sale")}>
-              Shop the sale ↗
-            </button>
-          </div>
           <div className="wrap" id="products">
             <div className="row">
               <h2>{filter}</h2>
@@ -554,6 +545,15 @@ export default function Store() {
               ))}
             </div>
             {!list.length && "Tap a heart to save a product."}
+          </div>
+          <Looks />
+          <div id="sale">
+            <h2>Weekly Sale</h2>
+            <em>Up to 30% off</em>
+            <Clock />
+            <button style={{ color: "white" }} onClick={() => go("Sale")}>
+              Shop the sale ↗
+            </button>
           </div>
           <Reviews />
         </>
@@ -648,27 +648,37 @@ export default function Store() {
   );
 }
 
-const films=[["fabric","Shalwar Kameez",0],["perfume","Perfume",2],["cuff","The Cuff",6],["noir","Fragrance Ritual",2]]
+const films = [["fabric",0,"68%"],["perfume",2,"61%"],["cuff",6,"59%"]];
+function LookCard({film}) {
+  const [file,id,position] = film;
+  const ref = useRef(null);
+  const [playing, setPlaying] = useState(false);
+  const manualPause = useRef(false);
+  useEffect(() => {
+    const video = ref.current;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio < .3) video.pause();
+      else if (!manualPause.current && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+        video.play().catch(()=>{});
+    }, {threshold: .3});
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, []);
+  return <div className="lookCard">
+    <video ref={ref} src={"/"+file+".mp4"} muted loop playsInline preload="metadata"
+      aria-label={items[id].name} style={{objectPosition:position+" center"}}
+      onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)}/>
+    <button aria-label={(playing?"Pause ":"Play ")+items[id].name} onClick={()=>{
+      const video=ref.current;
+      manualPause.current=!video.paused;
+      if(video.paused) video.play().catch(()=>{}); else video.pause();
+    }}>{playing?"Ⅱ":"▶"}</button>
+    <a href={"#item-"+id}>{items[id].name}<span>↗</span></a>
+  </div>
+}
 function Looks(){
- const [index,select]=useState(0), ref=useRef(null)
- const [file,name,id]=films[index]
- useEffect(()=>{
- const v=ref.current
- if(matchMedia("(prefers-reduced-motion: reduce)").matches)return
- const observer=new IntersectionObserver(([entry])=>{
- if(entry.isIntersecting)v.play().catch(()=>{})
- else v.pause()
- },{threshold:.4})
- observer.observe(v)
- return ()=>observer.disconnect()
- },[index])
- return <section className="wrap" id="looks">
- <h2>Shop the Look</h2>
- <div className="films">{films.map(([f,n],i)=><button key={f} aria-pressed={i===index} onClick={()=>select(i)}>{n}</button>)}</div>
- <div className="cinema">
- <video key={file} ref={ref} src={"/"+file+".mp4"} muted playsInline controls preload="metadata" aria-label={name} onEnded={()=>select((index+1)%4)}/>
- <aside><small>NOVA TEXTILE　 /　0{index+1}</small>
- <div className="stills">{id===2?<Photo i={2}/>:<><Photo i={id}/><Photo i={id} v={1}/></>}</div>
- <a href={'#item-'+id}>{id===2?'Explore fragrances':'Full look · '+items[id].name} ↗</a></aside>
- </div></section>
+  return <section className="wrap" id="looks">
+    <h2>Shop the Look</h2>
+    <div className="lookRow">{films.map(f=><LookCard key={f[0]} film={f}/>)}</div>
+  </section>
 }
