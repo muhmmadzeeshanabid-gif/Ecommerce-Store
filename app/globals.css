@@ -1245,13 +1245,6 @@ main.ready img{object-position:67% center}
 @media(max-width:370px){.siteHead .coinBtn{display:none}}
 .whatsapp{left:18px;right:auto}
 #looks .row{margin-bottom:22px}
-.reels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;overflow:hidden;touch-action:pan-y}
-.reels .lookCard{animation:arrive .48s ease-out}
-.reels .slot1{animation-name:arriveB}
-.reels .slot2{animation-name:arriveC}
-@keyframes arrive{from{transform:translateX(104%)}}
-@keyframes arriveB{from{transform:translateX(104%)}}
-@keyframes arriveC{from{opacity:.2;transform:translateX(104%)}}
 footer.novaFoot{display:block;background:#fcfcfc;border-top:1px solid #eee;color:#565656;font:14px/1.8 Arial;padding-bottom:82px}
 .novaFoot b{color:#161616;font-size:15px}
 .benefits,.footCols{display:grid;gap:24px}
@@ -1263,7 +1256,7 @@ footer.novaFoot{display:block;background:#fcfcfc;border-top:1px solid #eee;color
 .footCols b,.footCols a,.footCols button{display:block;padding:4px 0;text-align:left}
 .footCols b{margin-bottom:10px}
 .subscribe{text-align:center;font-size:12px}
-.subscribe div{margin:12px auto;max-width:260px;background:white;border:1px solid #aaa;display:flex;align-items:center;padding-right:12px;font-size:16px}
+.subscribe>div:first-of-type{margin:12px auto;max-width:260px;background:white;border:1px solid #aaa;display:flex;align-items:center;padding-right:12px;font-size:16px}
 .subscribe input,.chatBox input{border:none;flex:1;min-width:0}
 .novaChat{position:fixed;bottom:19px;right:19px;background:#aa8029;border-radius:50%;width:58px;height:58px;box-shadow:0 4px 18px #0003;z-index:25}
 .chatBox{position:fixed;bottom:88px;right:14px;width:min(365px,94vw);background:white;z-index:26;border-radius:16px;box-shadow:0 10px 50px #0003;overflow:hidden;font:14px/1.55 Arial}
@@ -1276,7 +1269,7 @@ footer.novaFoot{display:block;background:#fcfcfc;border-top:1px solid #eee;color
 .chatBox form{display:flex;padding:6px 12px;border-top:1px solid #ddd}
 .chatBox input{font-size:16px}
 .chatBox form button{width:40px;font-size:20px}
-@media(max-width:760px){.footCols{grid-template-columns:1fr 1fr;gap:18px}.benefits{grid-template-columns:1fr;gap:16px}.reels{grid-template-columns:83% 83% 83%}.novaChat{width:48px;height:48px;bottom:14px}}
+@media(max-width:760px){.footCols{grid-template-columns:1fr 1fr;gap:18px}.benefits{grid-template-columns:1fr;gap:16px}.novaChat{width:48px;height:48px;bottom:14px}}
 @media(prefers-reduced-motion:reduce){.reels .lookCard{animation:none}}
 .reels [hidden]{display:none}
 @media(max-width:760px){
@@ -1286,3 +1279,60 @@ footer.novaFoot{display:block;background:#fcfcfc;border-top:1px solid #eee;color
  .reels .lookCard a{font:500 clamp(11px,2.7vw,16px)/1.3 Arial;padding:32px 6px 9px}
  .reels .lookCard a span{display:none}
 }
+.reels{--gap:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);overflow:hidden;touch-action:pan-y}
+.reels .lookCard{grid-area:1/1;width:100%;transform:translateX(calc(var(--pos) * (100% + var(--gap))));transition:transform .55s cubic-bezier(.25,.75,.25,1)}
+.reels .slot3,.reels .slot4{pointer-events:none}
+.reels .slot3{transition:none}
+.reels .lookCard video{cursor:pointer;z-index:0}
+.reels .lookCard a{z-index:1}
+footer.novaFoot{padding:46px 3.7% 86px;background:#fdfdfd;letter-spacing:.015em}
+.benefits{background:white;padding:21px 24px}
+.footCols{margin:27px 0 44px;grid-template-columns:1.1fr 1.1fr .9fr 1fr}
+.footCols>*{min-width:0;overflow-wrap:anywhere}
+.contact>div{display:flex;align-items:center;gap:9px;margin:13px 0}
+.contact strong{font:600 14px Arial;letter-spacing:0}
+.subscribe{background:#f8f8f8}
+.socials{display:flex;gap:23px;justify-content:center;margin:20px 0;color:#101010}
+.cod{display:inline-block;border:1px solid #ccc;border-radius:5px;padding:5px 12px;margin-bottom:14px;font:bold 11px Arial;color:#992929;background:#fff}
+@media(max-width:1024px){
+ .footCols{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .productGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #best .productGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .layout>*{min-width:0}
+ .benefits{gap:12px;padding:16px}
+ .benefits svg{flex-shrink:0}
+}
+@media(max-width:760px){
+ .reels{--gap:6px}
+ .productGrid,#cats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .siteHead{padding:0 2.5%;height:68px}
+ .siteHead .actions button{width:32px}
+ .siteHead .identity{margin-left:3px}
+ .heroDots button{height:38px}
+ .wrap{padding:28px 4%}
+ .footCols{row-gap:22px;column-gap:16px}
+ .footCols .contact,.footCols>div:last-child{grid-column:1/-1}
+ .footCols .contact>div{margin:9px 0}
+ .footCols button{font-size:13px}
+ .subscribe{padding:22px 14px}
+ #products .row{align-items:start;flex-direction:column}
+ #products .tools{width:100%;display:grid;grid-template-columns:1fr 1fr}
+ #products select{width:100%;min-width:0;font-size:14px}
+ #drawer{width:94vw;max-width:94vw;padding:16px;max-height:90dvh}
+ #drawer .row{gap:10px}
+ #product .photos button{min-width:0;width:17%}
+ .chatBox{max-height:calc(100dvh - 95px);overflow:auto;right:3vw}
+ .novaChat,.whatsapp{bottom:calc(14px + env(safe-area-inset-bottom))}
+}
+@media(max-width:480px){
+ .reviews .rail .card{flex-basis:100%;padding:18px}
+ #looks h2,.reviews h2{font-size:clamp(21px,6vw,28px)}
+ .productGrid .cart{font-size:13px;padding:12px 4px}
+ .productGrid .fabricName{font-size:9px}
+ #clock span{min-width:0;padding:8px}
+ #product .opts button{padding:10px}
+ .notice{font-size:11px}
+ .footCols>div:nth-child(2) button{line-height:1.45;padding-bottom:9px}
+}
+@media(max-width:360px){.footCols{grid-template-columns:1fr}.siteHead strong{font-size:16px}.actions svg{width:20px}}
+@media(prefers-reduced-motion:reduce){.reels .lookCard{transition:none}}

@@ -639,34 +639,53 @@ const reels=[
  ["911244f0a0aa4bba99615acdc628cfec",103734223,5,"perfume"]
 ];
 function Looks(){
- const [step,move]=useState(0),[paused,pause]=useState(false),[visible,see]=useState(false);
- const rail=useRef(null), start=useRef(0);
+ const [step,move]=useState(0),[visible,see]=useState(false);
+ const rail=useRef(null),start=useRef(0),done=useRef(new Set());
  const index=(step%reels.length+reels.length)%reels.length;
  useEffect(()=>{
-   pause(matchMedia("(prefers-reduced-motion: reduce)").matches);
    const obs=new IntersectionObserver(([entry])=>see(entry.intersectionRatio>=.25),{threshold:.25});
    obs.observe(rail.current);return ()=>obs.disconnect();
  },[]);
+ function next(n){
+   done.current.clear();
+   move(s=>s+n);
+ }
+ function finish(i){
+   if((i-index+reels.length)%reels.length>=3)return;
+   done.current.add(i);
+   if(done.current.size===3)next(1);
+ }
  useEffect(()=>{
-   const vs=rail.current.querySelectorAll("video");
-   vs.forEach((v,i)=>{if(i!==index){v.pause();if(v.currentTime)v.currentTime=0}});
-   const current=vs[index];
-   if(visible&&!paused)current.play().catch(e=>{if(e.name!=="AbortError")pause(true)});
-   else current.pause();
- },[index,visible,paused]);
- function next(n){pause(false);move(s=>s+n)}
+   const videos=rail.current.querySelectorAll("video");
+   videos.forEach((v,i)=>{
+     v.pause();
+     if(v.currentTime)v.currentTime=0;
+   });
+ },[step]);
+ useEffect(()=>{
+   const videos=rail.current.querySelectorAll("video");
+   function sync(){
+     videos.forEach((v,i)=>{
+       const active=(i-index+reels.length)%reels.length<3;
+       if(!active||!visible||document.hidden||done.current.has(i))v.pause();
+       else {v.muted=true;v.play().catch(()=>{});}
+     });
+   }
+   sync();
+   document.addEventListener("visibilitychange",sync);
+   return ()=>document.removeEventListener("visibilitychange",sync);
+ },[index,visible]);
  return <section id="looks" className="wrap">
   <div className="row"><h2>Shop the Look</h2><div className="tools"><button className="ctrl" aria-label="Previous look" onClick={()=>next(-1)}>←</button><button className="ctrl" aria-label="Next look" onClick={()=>next(1)}>→</button></div></div>
   <div className="reels" ref={rail} onTouchStart={e=>start.current=e.touches[0].clientX} onTouchEnd={e=>{const dx=start.current-e.changedTouches[0].clientX;if(Math.abs(dx)>50)next(Math.sign(dx))}}>
    {reels.map(([key,num,id,backup],i)=>{
-    const pos=(i-index+reels.length)%reels.length,active=pos===0;
-    return <div key={key} hidden={pos>=3} className={"lookCard slot"+pos} style={{order:pos}}>
+    const pos=(i-index+reels.length)%reels.length,active=pos<3;
+    return <div key={key} aria-hidden={!active} inert={!active} className={"lookCard slot"+pos} style={{"--pos":pos===4?-1:pos}}>
      <video muted playsInline preload="auto" aria-label={"Look "+(i+1)}
       style={{objectPosition:key==="fabric"?"68% center":key==="perfume"?"61% center":"center"}}
       src={num===null?"/"+key+".mp4":"https://buraqofficial.com/cdn/shop/videos/c/vp/"+key+"/"+key+".HD-1080p-2.5Mbps-"+num+".mp4?v=0"}
-      onEnded={()=>active&&next(1)}
-      onError={e=>{const v=e.currentTarget;if(num!==null&&!v.dataset.fallback){v.dataset.fallback="yes";v.src="/"+backup+".mp4";if(active&&visible&&!paused)v.play().catch(()=>pause(true))}}}/>
-     <button aria-label={(active&&!paused?"Pause":"Play")+" look "+(i+1)} onClick={()=>active?pause(!paused):next(pos)}>{active&&!paused?"Ⅱ":"▶"}</button>
+      onEnded={()=>finish(i)} onClick={e=>{const v=e.currentTarget;if(v.paused){done.current.delete(i);v.play().catch(()=>{})}else v.pause()}}
+      onError={e=>{const v=e.currentTarget;if(num!==null&&!v.dataset.fallback){v.dataset.fallback="yes";v.src="/"+backup+".mp4";if(active&&visible)v.play().catch(()=>{})}}}/>
      <a href={"#item-"+id}>{items[id].name}<span>↗</span></a>
     </div>})}
   </div>
@@ -732,12 +751,26 @@ function StoreFooter({show,go}){
  ["Cash on Delivery","Preview checkout","M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3"]
  ].map(([a,b,d])=><div key={a}><svg viewBox="0 0 24 24"><path d={d}/></svg><div><b>{a}</b><br/>{b}</div></div>)}</div>
  <div className="footCols">
- <div><b>Need help?</b><button onClick={()=>toggle(true)}>Chat with Nova ↗</button><button onClick={()=>ask("Delivery")}>Shipping information</button><button onClick={()=>ask("Payment")}>Payment options</button></div>
- <div><b>Customer Service</b>{Object.keys(help).filter(x=>x!=="Track order").map(x=><button key={x} onClick={()=>ask(x)}>{x}</button>)}</div>
+ <div className="contact"><b>Need help?</b>
+ {[
+ ["WhatsApp","Coming soon","M4 20l1-4a9 9 0 1 1 4 4l-5 1M9 8q-1 6 7 8"],
+ ["Phone","Coming soon","M3 4l4-1 3 5-2 2q2 4 6 6l2-2 5 3-1 4Q5 20 3 4Z"],
+ ["Email","Coming soon","M2 5h20v14H2zM2 6l10 8L22 6"]
+ ].map(([label,value,path])=><div key={label}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d={path}/></svg><span><strong>{label}</strong> {value}</span></div>)}
+ <button onClick={()=>toggle(true)}>Chat with Nova ↗</button></div>
+ <div><b>Customer Service</b>{[["Privacy","Privacy Policy"],["Terms","Terms of Service"],["Delivery","Delivery Policy"],["Payment","Payment FAQs"],["Returns","Exchange & Return Policy"]].map(([key,label])=><button key={key} onClick={()=>ask(key)}>•　{label}</button>)}</div>
  <div><b>Quick links</b><button onClick={()=>show("search")}>Search</button><button onClick={()=>ask("Track order")}>Track Order</button><button onClick={()=>go("All Products")}>All Products</button><a href="#best">Best Sellers</a></div>
  <div><b>Our Brand</b>Nova Textile brings together Pakistani unstitched menswear, watches, cufflinks and fragrances. Choose your fabric by the metre or the full thaan.</div>
  </div>
- <div className="subscribe"><b>Subscribe to our emails</b><div><input type="email" disabled placeholder="Email" aria-label="Email"/><span>→</span></div>Newsletter coming soon<br/>© 2026 Nova Textile · Pakistan · PKR</div>
+ <div className="subscribe"><b>Subscribe to our emails</b><div><input type="email" disabled placeholder="Email" aria-label="Email"/><span>→</span></div><span>Newsletter coming soon</span>
+ <div className="socials" aria-label="Social channels coming soon" title="Social channels coming soon">
+ {[
+ ["Facebook","M14 22V13h3l.5-4H14V7q0-2 2-2h2V2h-3q-5 0-5 5v2H7v4h3v9Z"],
+ ["Instagram","M8 3h8q5 0 5 5v8q0 5-5 5H8q-5 0-5-5V8q0-5 5-5ZM16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M17 7h1"],
+ ["YouTube","M6 5h12q4 0 4 4v6q0 4-4 4H6q-4 0-4-4V9q0-4 4-4ZM10 9v6l5-3Z"],
+ ["TikTok","M13 3h3q1 4 5 4v3q-3 0-5-2v8a6 6 0 1 1-7-6v3a3 3 0 1 0 4 3Z"]
+ ].map(([name,d])=><svg key={name} role="img" aria-label={name} viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" strokeWidth="1.8"><path d={d}/></svg>)}</div>
+ <span className="cod">CASH ON DELIVERY</span><br/>© 2026 Nova Textile · Pakistan · PKR</div>
  </footer>
  <button className="novaChat" aria-label="Chat with Nova" aria-expanded={open} onClick={()=>toggle(!open)}><svg width="31" viewBox="0 0 32 32" fill="white"><path d="M16 3a13 12 0 1 1-6 23L4 29l1-8A13 12 0 0 1 16 3"/><path d="M10 18q6 6 12 0" fill="none" stroke="#967026" strokeWidth="2"/></svg></button>
  {open&&<aside className="chatBox"><div className="row"><b>Nova · Shopping Assistant</b><button aria-label="Close chat" onClick={()=>toggle(false)}>✕</button></div>
