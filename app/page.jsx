@@ -194,10 +194,10 @@ function Product({ p, quick, add, liked, like }) {
               </div>
             </div>
             <div className="photos" id="thumbs">
-              {Array.from({ length: options && i<15 ? 5 : 3 }, (_, j) => (
+              {(options && i<15 ? [0,2,3,4] : [0,1,2]).map((j,index) => (
                 <button
                   key={j}
-                  aria-label={"Photo " + (j + 1)}
+                  aria-label={"Photo " + (index + 1)}
                   className={j === v ? "selected" : ""}
                   onClick={() => {
                     view(j);
@@ -296,53 +296,33 @@ function Product({ p, quick, add, liked, like }) {
     </div>
   );
 }
+const suitTitles={
+  0:"Linen Fabric – Summer Suit – Sage",
+  4:"Ivory Cotton – Classic Suit – Ivory",
+  6:"Classic Blended Fabric – Midnight Navy",
+  15:"Wash & Wear – Classic Suit – Mocha",
+  16:"Karandi – Textured Winter Suit – Black",
+  17:"Dobby – Woven Suit – Charcoal Grey",
+  18:"Khaddar – Winter Suit – Merlot"
+};
 function Card({ p, save, saved }) {
-  const { i, name, rating, price, off } = p,
-    [back, set] = useState(false),
-    start = useRef(0),
-    swiped = useRef(false),
-    url = "#item-" + i;
+  const { i,name,rating,price,off }=p;
+  const url="#item-"+i;
+  const title=suitTitles[i]||name;
   return (
     <div>
-      <div
-        className="outfit"
-        onMouseEnter={() => {
-          if (matchMedia("(hover:hover)").matches) set(true);
-        }}
-        onMouseLeave={() => set(false)}
-        onTouchStart={(e) => {
-          start.current = e.touches[0].clientX;
-          swiped.current = false;
-        }}
-        onTouchEnd={(e) => {
-          if (Math.abs(start.current - e.changedTouches[0].clientX) > 34) {
-            if(e.currentTarget.closest("#best"))return;
-            set(!back);
-            swiped.current = true;
-          }
-        }}
-      >
-        <a
-          href={url}
-          aria-label={name}
-          onClick={(e) => {
-            if (swiped.current) e.preventDefault();
-            swiped.current = false;
-          }}
-        >
-          <Photo i={i} v={back && (rates[i]||i>=15)?1:0} />
-        </a>
+      <div className="outfit">
+        <a href={url} aria-label={title}><Photo i={i}/></a>
         <button className="heart" aria-label={"Save " + name} onClick={save}>
           {saved ? "♥" : "♡"}
         </button>
         {off && <span className="badge">Sale</span>}
-        {rates[i] && i<15 && (
-          <button className="turn" onClick={() => set(!back)}>
-            ↻ {back ? "Front" : "Back"}
-          </button>
-        )}
       </div>
-      <h3><a href={url}>{name}</a></h3>
+      <h3><a href={url}>{title}</a></h3>
+      <div className="itemKind">{rates[i]?"Unstitched":p.cat}</div>
+      <div className="itemScore" aria-label={rating+" out of 5"}>
+        <span aria-hidden="true" style={{"--score":rating*20+"%"}}>★★★★★</span>{rating.toFixed(1)}
+      </div>
       <div className="price">
         {off&&<del>{money(Math.round(price/(1-off/100)))}</del>}
         <b>{money(price)}</b>
@@ -729,10 +709,11 @@ function reply(q){
  return results.length?["Explore these options",results]:[limit?"No matching items within that budget.":"Ask about fabrics, watches, perfume, delivery or sale prices. Try “5 meter linen”."];
 }
 function StoreFooter({show,go}){
+ const [hint,showHint]=useState(true);
  const [open,toggle]=useState(false),[history,log]=useState([]),[draft,type]=useState(""),end=useRef(null);
  async function ask(q){
    if(!q.trim())return;
-   toggle(true);type("");
+   showHint(false);toggle(true);type("");
    const answer=reply(q);
    const row=[q,...answer];
    log(h=>[...h.slice(-12),row]);
@@ -777,7 +758,15 @@ function StoreFooter({show,go}){
  ].map(([name,d])=><svg key={name} role="img" aria-label={name} viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" strokeWidth="1.8"><path d={d}/></svg>)}</div>
  <div className="payments" title="Payment preview"><span className="mc"><i/>Mastercard</span><span className="cod">CASH ON<br/>DELIVERY</span><span className="bank">BANK<br/>TRANSFER</span><span className="visa">VISA</span></div>© 2026 Nova Textile · Pakistan · PKR</div>
  </footer>
- <button className="novaChat" aria-label="Chat with Nova" aria-expanded={open} onClick={()=>toggle(!open)}><svg width="31" viewBox="0 0 32 32" fill="white"><path d="M16 3a13 12 0 1 1-6 23L4 29l1-8A13 12 0 0 1 16 3"/><path d="M10 18q6 6 12 0" fill="none" stroke="#967026" strokeWidth="2"/></svg></button>
+ {hint&&!open&&<div className="chatHint">
+   <button onClick={()=>showHint(false)} aria-label="Dismiss chat greeting">×</button>
+   <svg aria-hidden="true" viewBox="0 0 142 94">
+    <defs><path id="helloCurve" d="M20 81 A60 60 0 0 1 130 47"/></defs>
+    <text><textPath href="#helloCurve" startOffset="50%" textAnchor="middle">We Are Here!</textPath></text>
+    <text x="1" y="91" fontSize="22">👋</text>
+   </svg>
+ </div>}
+ <button className="novaChat" aria-label="Chat with Nova" aria-expanded={open} onClick={()=>{showHint(false);toggle(!open)}}><svg width="31" viewBox="0 0 32 32" fill="white"><path d="M16 3a13 12 0 1 1-6 23L4 29l1-8A13 12 0 0 1 16 3"/><path d="M10 18q6 6 12 0" fill="none" stroke="#967026" strokeWidth="2"/></svg></button>
  {open&&<aside className="chatBox"><div className="row"><b>Nova · Shopping Assistant</b><button aria-label="Close chat" onClick={()=>toggle(false)}>✕</button></div>
  <div className="messages" ref={end} aria-live="polite">Salam! What can I help you find?
  {history.map(([q,a,links],i)=><div key={i}><div className="mine">{q}</div>{a}{links?.map(l=><a key={l.id} href={"#item-"+l.id} onClick={()=>toggle(false)}>{l.text} · {money(l.price)} ↗</a>)}</div>)}</div>
