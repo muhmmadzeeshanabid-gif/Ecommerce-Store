@@ -452,6 +452,7 @@ export default function Store() {
               {t}
             </button>
           ))}
+          <a href="#looks">Looks</a>
           <a href="#sale">Sale</a>
         </nav>
         <div className="tools">
@@ -483,6 +484,7 @@ export default function Store() {
               ))}
             </div>
           </div>
+          <Looks />
           <div id="sale">
             <h2>Weekly Sale</h2>
             <em>Up to 30% off</em>
@@ -546,7 +548,6 @@ export default function Store() {
             </div>
             {!list.length && "Tap a heart to save a product."}
           </div>
-          <Campaign />
           <Reviews />
         </>
       )}
@@ -640,58 +641,27 @@ export default function Store() {
   );
 }
 
-function Campaign() {
-  const ref = useRef(null);
-  const [failed, setFailed] = useState(false);
-  const [playing, setPlaying] = useState(false);
-  const [paused, setPaused] = useState(false);
-  useEffect(() => {
-    const video = ref.current;
-    const mobile = matchMedia("(max-width: 749px)");
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    let visible = false;
-    function sync() {
-      if (visible && !document.hidden) {
-        const url = mobile.matches
-          ? "https://buraqofficial.com/cdn/shop/videos/c/vp/2cec552cc38a47f6a76eb09ddd62d18e/2cec552cc38a47f6a76eb09ddd62d18e.HD-1080p-2.5Mbps-98501316.mp4?v=0"
-          : "https://buraqofficial.com/cdn/shop/videos/c/vp/7fcd3f2cb1c848948a0bfc1fc806d7e4/7fcd3f2cb1c848948a0bfc1fc806d7e4.HD-720p-3.0Mbps-98501205.mp4?v=0";
-        if (video.src !== url) {
-          setFailed(false);
-          video.src = url;
-        }
-        if (!paused && !reduced.matches) video.play().catch(() => {});
-      } else video.pause();
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      sync();
-    });
-    observer.observe(video);
-    mobile.addEventListener("change", sync);
-    document.addEventListener("visibilitychange", sync);
-    return () => {
-      observer.disconnect();
-      mobile.removeEventListener("change", sync);
-      document.removeEventListener("visibilitychange", sync);
-    };
-  }, [paused]);
-  return (
-    <figure className="campaign">
-      <video ref={ref} muted loop playsInline preload="metadata"
-        aria-label="Nafees collection by Buraq Official"
-        onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)}
-        onError={() => setFailed(true)} style={failed ? {height: 88} : undefined}/>
-      <figcaption>
-        <a href="https://buraqofficial.com/collections/nafees" target="_blank" rel="noopener noreferrer">
-          Nafees · Video by Buraq Official ↗
-        </a>
-        {!failed && <button onClick={() => {
-          const video = ref.current;
-          setPaused(!video.paused);
-          if (video.paused) video.play().catch(() => {});
-          else video.pause();
-        }}>{playing ? "Pause" : "Play"}</button>}
-      </figcaption>
-    </figure>
-  );
+const films=[["fabric","Shalwar Kameez",0],["perfume","Perfume",2],["cuff","The Cuff",6],["noir","Fragrance Ritual",2]]
+function Looks(){
+ const [index,select]=useState(0), ref=useRef(null)
+ const [file,name,id]=films[index]
+ useEffect(()=>{
+ const v=ref.current
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches)return
+ const observer=new IntersectionObserver(([entry])=>{
+ if(entry.isIntersecting)v.play().catch(()=>{})
+ else v.pause()
+ },{threshold:.4})
+ observer.observe(v)
+ return ()=>observer.disconnect()
+ },[index])
+ return <section className="wrap" id="looks">
+ <h2>Shop the Look</h2>
+ <div className="films">{films.map(([f,n],i)=><button key={f} aria-pressed={i===index} onClick={()=>select(i)}>{n}</button>)}</div>
+ <div className="cinema">
+ <video key={file} ref={ref} src={"/"+file+".mp4"} muted playsInline controls preload="metadata" aria-label={name} onEnded={()=>select((index+1)%4)}/>
+ <aside><small>NOVA TEXTILE　 /　0{index+1}</small>
+ <div className="stills">{id===2?<Photo i={2}/>:<><Photo i={id}/><Photo i={id} v={1}/></>}</div>
+ <a href={'#item-'+id}>{id===2?'Explore fragrances':'Full look · '+items[id].name} ↗</a></aside>
+ </div></section>
 }
