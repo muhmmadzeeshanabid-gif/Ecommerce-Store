@@ -1381,3 +1381,17 @@ footer.novaFoot{padding:46px 3.7% 86px;background:#fdfdfd;letter-spacing:.015em}
  #looks .lookCard a{font:22px Georgia;padding:60px 20px 18px}
  #looks .lookCard a span{display:block}
 }
+
+@media (max-width: 760px) {
+  #cats, .productGrid { grid-template-columns: minmax(0, 1fr); }
+  #cats > button { min-width: 0; }
+  #best .productGrid > div, .reviews .rail .card {
+    flex: 0 0 100%;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+  .productGrid > div { padding: 12px; }
+  .productGrid h3 { font-size: 18px; min-height: 0; }
+  .productGrid .fabricName { font-size: 11px; }
+  .productGrid .cart { font-size: 15px; min-height: 46px; }
+}
