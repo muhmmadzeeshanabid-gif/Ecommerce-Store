@@ -1395,3 +1395,33 @@ footer.novaFoot{padding:46px 3.7% 86px;background:#fdfdfd;letter-spacing:.015em}
   .productGrid .fabricName { font-size: 11px; }
   .productGrid .cart { font-size: 15px; min-height: 46px; }
 }
+main.ready .heroDots{position:absolute;z-index:3;bottom:5px;left:50%;transform:translateX(-50%);background:none}
+.heroDots button:before{background:#ffffff80;box-shadow:0 0 0 1px #0002}
+.heroDots button[aria-pressed=true]:before{background:white}
+main.ready article{bottom:max(54px,10%)}
+#sale{background:#f5efe7;color:#241d16}
+#sale:before{mask-image:linear-gradient(90deg,transparent,#000 58%);opacity:.9}
+#sale #clock span{background:#fffc;border-color:#dbd4ca;border-radius:7px}
+#sale button,.viewMore{background:#fff;color:#191919;border:1px solid #a59c90;padding:14px 30px;border-radius:4px}
+.viewMore{display:block;margin:34px auto 0;min-width:184px;border-color:#222}
+.backShop{display:inline-block;margin-bottom:26px}
+@media(min-width:761px){#products .productGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#products .outfit .cloth{height:100%;width:100%;background-size:405% 306%;background-position:var(--a) var(--b)}
+.voices{padding:clamp(34px,5vw,78px) 0;overflow:hidden}
+.voices h2,.voices>p{text-align:center;margin:0 auto 8px}
+.voices>p{font-size:12px;color:#666;margin-bottom:26px}
+.ticker{overflow:hidden;margin-top:14px}
+.belt,.batch{display:flex;width:max-content}
+.batch{gap:16px;padding-right:16px}
+.belt{animation:drift 43s linear infinite;will-change:transform}
+.ticker:last-child .belt{animation-direction:reverse;animation-duration:47s}
+@keyframes drift{to{transform:translate3d(-50%,0,0)}}
+.ticker:is(:hover,:focus-visible) .belt{animation-play-state:paused}
+.quote{width:clamp(315px,30vw,480px);background:#fdfdfd;border:1px solid #e6e5e2;border-radius:10px;padding:15px 19px}
+.quote>div{display:flex;align-items:center;gap:10px}
+.quote .stars{margin-left:auto;font-size:14px}
+.portrait{display:grid;place-items:center;border-radius:50%;background:#eee6db;width:34px;height:34px;font:18px Georgia}
+.quote:nth-child(even) .portrait{background:#e2ebe5}
+.quote p{font:14px/1.48 Arial;color:#434343;margin:9px 0 0;max-width:none}
+@media(max-width:760px){.quote{width:88vw;padding:14px}.belt{animation-duration:37s}#sale:before{opacity:.27}#sale em{font-size:24px}}
+@media(prefers-reduced-motion:reduce){.belt{animation:none}.ticker{overflow-x:auto}.batch[aria-hidden=true]{display:none}}

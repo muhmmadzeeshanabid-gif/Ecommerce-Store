@@ -8,8 +8,7 @@ import {
   shades,
   hues,
   reviews,
-  ids,
-  titles,
+
   slides,
 } from "./catalog";
 const money = (n) => "Rs. " + n.toLocaleString("en-US");
@@ -23,7 +22,7 @@ const categories = [
   "Sale",
   "Saved",
 ];
-const tone = (i) => (i === 6 ? 1 : i === 4 ? 2 : 0);
+const tone = (i) => (i === 6 || i === 12 ? 1 : i === 4 || i === 13 ? 2 : 0);
 function Photo({ i, c = tone(i), v = 0 }) {
   if (rates[i])
     return v < 2 ? (
@@ -95,10 +94,10 @@ function Hero() {
           </article>
         </section>
       ))}
-    </main>
-    <div className="heroDots" role="group" aria-label="Featured collections">
+    <div className="heroDots" onKeyDown={e=>e.stopPropagation()} role="group" aria-label="Featured collections">
       {slides.map(([label],i)=><button key={label} aria-label={label} aria-pressed={k===i} onClick={()=>set(i)}/>)}
     </div>
+    </main>
     </>
   );
 }
@@ -129,72 +128,25 @@ function Clock() {
     </div>
   );
 }
-function Reviews() {
-  const rail = useRef(),
-    [run, set] = useState(true);
-  function move(d) {
-    let r = rail.current,
-      w = r.children[1].offsetLeft - r.children[0].offsetLeft,
-      m = Math.round((r.scrollWidth - r.clientWidth) / w) + 1;
-    r.scrollTo({
-      left: ((Math.round(r.scrollLeft / w) + d + m) % m) * w,
-      behavior: "smooth",
-    });
-  }
-  useEffect(() => {
-    if (!run) return;
-    let id = setInterval(() => {
-      if (!rail.current.matches(":hover,:focus-within")) move(1);
-    }, 6500);
-    return () => clearInterval(id);
-  }, [run]);
-  return (
-    <div className="wrap reviews" id="reviews">
-      <div className="row">
-        <div>
-          <h2>Customer Reviews</h2>
-          <div className="score">
-            4.8 / 5 <span className="stars">★★★★★</span>
-            <span>5 sample reviews</span>
-          </div>
-        </div>
-        <div className="tools">
-          <button className="ctrl" onClick={() => move(-1)}>
-            ←
-          </button>
-          <button
-            id="play"
-            className="ctrl"
-            aria-label={run ? "Pause" : "Play"}
-            onClick={() => set(!run)}
-          >
-            {run ? "Ⅱ" : "▶"}
-          </button>
-          <button className="ctrl" onClick={() => move(1)}>
-            →
-          </button>
-        </div>
-      </div>
-      <div className="rail" ref={rail}>
-        {reviews.map(([n, p, q], i) => (
-          <div className="card" key={n}>
-            <div className="by">
-              <span className="avatar">{n[0]}</span>
-              <b>{n}</b>
-              <span className="stars">{i === 3 ? "★★★★☆" : "★★★★★"}</span>
-            </div>
-            <h3>{titles[i]}</h3>
-            <p>“{q}”</p>
-            <a className="related" href={"#item-" + ids[i]}>
-              <Photo i={ids[i]} />
-              {p}
-              <span>↗</span>
-            </a>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
+function Reviews(){
+ const rows=[reviews,[
+  ["Zain","","The ivory fabric looked lovely with a plain collar and matching shalwar."],
+  ["Daniyal","","The watch sits comfortably under a cuff. I like how the dial catches the light."],
+  ["Usman","","The five metre option left enough fabric for a wider shalwar."],
+  ["Faraz","","Noir has become my go-to fragrance for evenings out."],
+  ["Haris","","The navy shade pairs nicely with my brown sandals."]
+ ]];
+ return <section id="reviews" className="voices">
+   <h2>Customer Reviews</h2><p>Sample reviews</p>
+   {rows.map((row,r)=><div key={r} className="ticker" tabIndex={0} aria-label={"Reviews row "+(r+1)}>
+    <div className="belt">{[0,1].map(copy=><div className="batch" key={copy} aria-hidden={copy===1}>
+     {row.map(([name,,quote],i)=><div className="quote" key={name}>
+      <div><span className="portrait" aria-hidden="true">{name[0]}</span><b>{name}</b><span className="stars">{i===3?"★★★★☆":"★★★★★"}</span></div>
+      <p>{quote}</p>
+     </div>)}
+    </div>)}</div>
+   </div>)}
+ </section>
 }
 function Product({ p, quick, add, liked, like }) {
   const { i, name } = p,
@@ -219,7 +171,7 @@ function Product({ p, quick, add, liked, like }) {
     <div id="product">
       {!quick && (
         <div className="path">
-          <a href="#products">← All Products</a> /{" "}
+          <a href="#catalog">← All Products</a> /{" "}
           {options ? "Unstitched" : p.cat}
         </div>
       )}
@@ -264,7 +216,7 @@ function Product({ p, quick, add, liked, like }) {
             <>
               <p>Colour · {shades[c]}</p>
               <div className="opts">
-                {hues.map((h, j) => (
+                {hues.map((h, j) => i>=12 && j!==tone(i)?null:(
                   <button
                     key={h}
                     aria-label={shades[j]}
@@ -320,7 +272,7 @@ function Product({ p, quick, add, liked, like }) {
              2:"Noir Eau de Parfum comes in a 100 ml bottle with a dark, understated finish.",
              5:"Polished frames surround dark onyx centres. Designed for shirts and kameez with double cuffs.",
              10:"Warm amber, smoky oud and soft woody notes in a 100 ml bottle."
-            })[i]}</p>
+            })[({12:4,13:0,14:6})[i]??i]}</p>
             {options&&<p>Unstitched fabric only · {shades[c]} · {lengths[l]}. Stitching and accessories are not included.</p>}
           </div>
         </div>
@@ -362,7 +314,7 @@ function Card({ p, save, saved, quick }) {
             swiped.current = false;
           }}
         >
-          <Photo i={i} v={rates[i] && back ? 1 : 0} />
+          <Photo i={i} v={rates[i] && back ? 1 : i>=12?2:0} />
         </a>
         <button className="heart" aria-label={"Save " + name} onClick={save}>
           {saved ? "♥" : "♡"}
@@ -417,7 +369,7 @@ export default function Store() {
   useEffect(() => {
     function route() {
       let hash = location.hash;
-      const dest=["#bag","#wishlist"].includes(hash)?hash.slice(1):"";
+      const dest=["#bag","#wishlist","#catalog"].includes(hash)?hash.slice(1):"";
       setPage(dest);toggle(false);
       let p = items[hash.match(/^#item-(\d+)$/)?.[1]];
       open(p?.name ? p : null);
@@ -438,8 +390,8 @@ export default function Store() {
   }, [modal]);
   function go(t) {
     set(t);
-    location.hash = "products";
-    document.getElementById("products")?.scrollIntoView();
+    location.hash = "catalog";
+    window.scrollTo(0,0);
   }
   function add(l, now = false) {
     if (now) {
@@ -512,7 +464,38 @@ export default function Store() {
       <span className="whatsapp" role="img" aria-label="WhatsApp coming soon" title="WhatsApp coming soon">
         <svg viewBox="0 0 32 32" width="34" fill="white"><path fill="none" stroke="white" strokeWidth="2" d="M4 28l1.8-6A12.5 12.5 0 1 1 10 26.5Z"/><path d="M11 9q-5 3 1 10t11 3q1-2 0-3l-4-2-2 2q-4-2-5-5l2-2-2-3Z"/></svg>
       </span>
-      {page ? <div className="wrap shopping">
+      {page==="catalog" ?           <div className="wrap" id="products"><a className="backShop" href="#products">← Back to store</a>
+            <div className="row">
+              <h2>{filter}</h2>
+              <div className="tools">
+                <select
+                  aria-label="Category"
+                  value={filter}
+                  onChange={(e) => set(e.target.value)}
+                >
+                  {categories.map((t) => (
+                    <option key={t}>{t}</option>
+                  ))}
+                </select>
+                <select
+                  aria-label="Sort"
+                  value={order}
+                  onChange={(e) => sort(+e.target.value)}
+                >
+                  {["Sort by", "Price ↑", "Price ↓", "Rating"].map((t, j) => (
+                    <option key={t} value={j}>
+                      {t}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div id="grid" className="productGrid">
+              {list.map(renderCard)}
+            </div>
+            {!list.length && "Tap a heart to save a product."}
+          </div>
+ : page ? <div className="wrap shopping">
        <button onClick={()=>go("All Products")}>← Continue shopping</button>
        <h1>{page==="bag"?"Shopping bag":"My wishlist"}</h1>
        {page==="wishlist" ? saved.length ? <div className="productGrid">{saved.map(id=>renderCard(items[id]))}</div> : <p>Tap the heart on a product to save it here.</p>
@@ -544,35 +527,9 @@ export default function Store() {
             </div>
           </div>
           <div className="wrap" id="products">
-            <div className="row">
-              <h2>{filter}</h2>
-              <div className="tools">
-                <select
-                  aria-label="Category"
-                  value={filter}
-                  onChange={(e) => set(e.target.value)}
-                >
-                  {categories.map((t) => (
-                    <option key={t}>{t}</option>
-                  ))}
-                </select>
-                <select
-                  aria-label="Sort"
-                  value={order}
-                  onChange={(e) => sort(+e.target.value)}
-                >
-                  {["Sort by", "Price ↑", "Price ↓", "Rating"].map((t, j) => (
-                    <option key={t} value={j}>
-                      {t}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-            <div id="grid" className="productGrid">
-              {list.map(renderCard)}
-            </div>
-            {!list.length && "Tap a heart to save a product."}
+            <h2>All Products</h2>
+            <div className="productGrid">{items.filter(p=>p.name).slice(0,9).map(renderCard)}</div>
+            <button className="viewMore" onClick={()=>{sort(0);go("All Products")}}>View More</button>
           </div>
           <BestSellers renderCard={renderCard}/>
           <Looks />
@@ -580,7 +537,7 @@ export default function Store() {
             <h2>Weekly Sale</h2>
             <em>Up to 30% off</em>
             <Clock />
-            <button style={{ color: "white" }} onClick={() => go("Sale")}>
+            <button onClick={() => go("Sale")}>
               Shop the sale ↗
             </button>
           </div>
