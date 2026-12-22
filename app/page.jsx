@@ -403,7 +403,6 @@ export default function Store() {
     }catch{}
     init(true);
   },[]);
-  useEffect(()=>{if(ready)try{localStorage.setItem("nova-v1",JSON.stringify({saved,cart}))}catch{}},[ready,saved,cart]);
   function visit(name){show("");toggle(false);location.hash=name}
   const [menu,toggle]=useState(false), [query,search]=useState("");
   const [filter, set] = useState(categories[0]),
@@ -414,6 +413,7 @@ export default function Store() {
     [direct, buy] = useState(null),
     [current, open] = useState(null),
     dialog = useRef();
+  useEffect(()=>{if(ready)try{localStorage.setItem("nova-v1",JSON.stringify({saved,cart}))}catch{}},[ready,saved,cart]);
   useEffect(() => {
     function route() {
       let hash = location.hash;
