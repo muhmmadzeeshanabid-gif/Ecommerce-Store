@@ -196,7 +196,7 @@ function Reviews() {
     </div>
   );
 }
-function Product({ p, quick, add }) {
+function Product({ p, quick, add, liked, like }) {
   const { i, name } = p,
     [c, color] = useState(tone(i)),
     [l, length] = useState(0),
@@ -299,7 +299,7 @@ function Product({ p, quick, add }) {
             <button onClick={() => quantity(Math.min(99, q + 1))}>+</button>
           </div>
           <h3>Total {money(q * price)}</h3>
-          <div className="actions">
+          <div className="purchase">
             <button className="cart" onClick={() => add(line)}>
               Add to Cart
             </button>
@@ -309,10 +309,20 @@ function Product({ p, quick, add }) {
               </button>
             )}
           </div>
-          <details>
-            <summary>Delivery & payment</summary>Cash on delivery across
-            Pakistan. Free shipping above Rs. 5,000.
-          </details>
+          {!quick&&<button className="wishText" onClick={like} aria-pressed={liked}><Icon name="wishlist"/>{liked?"Saved to wishlist":"Save to wishlist"}</button>}
+          <div className="aboutItem">
+            <h3>{options?"About this suit":"Product details"}</h3>
+            <p>{({
+             0:"A relaxed linen shalwar kameez with a clean band collar and a straight cut. For the look shown, ask your tailor for a short button placket and a loose shalwar.",
+             4:"A cotton suit suited to everyday wear. The simple neckline and straight sleeves keep the focus on the fabric. Pair it with a matching shalwar.",
+             6:"A classic blended fabric for a tailored shalwar kameez. Try a stand collar and neatly finished cuffs for a more formal look.",
+             1:"A deep green dial and a steel bracelet pair well with ivory and navy cuffs.",
+             2:"Noir Eau de Parfum comes in a 100 ml bottle with a dark, understated finish.",
+             5:"Polished frames surround dark onyx centres. Designed for shirts and kameez with double cuffs.",
+             10:"Warm amber, smoky oud and soft woody notes in a 100 ml bottle."
+            })[i]}</p>
+            {options&&<p>Unstitched fabric only · {shades[c]} · {lengths[l]}. Stitching and accessories are not included.</p>}
+          </div>
         </div>
       </div>
     </div>
@@ -384,6 +394,17 @@ function Card({ p, save, saved, quick }) {
   );
 }
 export default function Store() {
+  const [page,setPage]=useState(""),[ready,init]=useState(false);
+  useEffect(()=>{
+    try{
+     const data=JSON.parse(localStorage.getItem("nova-v1")||"{}");
+     if(Array.isArray(data.saved))save(data.saved.filter(id=>items[id]?.name));
+     if(Array.isArray(data.cart))update(data.cart.filter(l=>items.some(p=>p.name&&p.name===l.name)));
+    }catch{}
+    init(true);
+  },[]);
+  useEffect(()=>{if(ready)try{localStorage.setItem("nova-v1",JSON.stringify({saved,cart}))}catch{}},[ready,saved,cart]);
+  function visit(name){show("");toggle(false);location.hash=name}
   const [menu,toggle]=useState(false), [query,search]=useState("");
   const [filter, set] = useState(categories[0]),
     [order, sort] = useState(0),
@@ -396,11 +417,13 @@ export default function Store() {
   useEffect(() => {
     function route() {
       let hash = location.hash;
+      const dest=["#bag","#wishlist"].includes(hash)?hash.slice(1):"";
+      setPage(dest);toggle(false);
       let p = items[hash.match(/^#item-(\d+)$/)?.[1]];
       open(p?.name ? p : null);
       show("");
       requestAnimationFrame(() => {
-        if (p || hash === "#top")
+        if (p || dest || !hash || hash === "#top")
           window.scrollTo({ top: 0, behavior: "instant" });
         else document.getElementById(hash.slice(1))?.scrollIntoView();
       });
@@ -423,8 +446,9 @@ export default function Store() {
       buy(l);
       show("checkout");
     } else {
-      update([...cart, l]);
-      show("bag");
+      const same=x=>x.name===l.name&&x.variant===l.variant;
+      update(cart.some(same)?cart.map(x=>same(x)?{...x,q:x.q+l.q}:x):[...cart,l]);
+      visit("bag");
     }
   }
   const matches=items.filter(p=>p.name && (p.name+" "+p.cat).toLowerCase().includes(query.trim().toLowerCase()));
@@ -474,7 +498,7 @@ export default function Store() {
       <div className="notice">
         Complimentary shipping on orders above Rs. 5,000
       </div>
-      <header className={current?"siteHead":"siteHead floating"}>
+      <header className={current||page?"siteHead":"siteHead floating"}>
         <button className="hamb" aria-label="Menu" aria-expanded={menu} onClick={()=>toggle(!menu)}><Icon name="menu"/></button>
         <div className="identity"><Coin/><a href="#top" onClick={()=>toggle(false)}><strong>Nova Textile</strong></a></div>
         <nav className={menu?"expanded":""} onClick={()=>toggle(false)}>
@@ -482,14 +506,29 @@ export default function Store() {
           <a href="#best">Best Sellers</a><a href="#looks">Looks</a><a href="#sale">Sale</a>
         </nav>
         <div className="actions">
-          {["search","account","bag"].map(t=><button key={t} aria-label={t} onClick={()=>{toggle(false);show(t)}}><Icon name={t}/>{t==="bag"&&cart.length>0&&<sup>{cart.reduce((n,p)=>n+p.q,0)}</sup>}</button>)}
+          {["search","account","wishlist","bag"].map(t=><button key={t} aria-label={t} onClick={()=>{toggle(false);["bag","wishlist"].includes(t)?visit(t):show(t)}}><Icon name={t}/>{t==="wishlist"&&saved.length>0&&<sup>{saved.length}</sup>}{t==="bag"&&cart.length>0&&<sup>{cart.reduce((n,p)=>n+p.q,0)}</sup>}</button>)}
         </div>
       </header>
       <span className="whatsapp" role="img" aria-label="WhatsApp coming soon" title="WhatsApp coming soon">
         <svg viewBox="0 0 32 32" width="34" fill="white"><path fill="none" stroke="white" strokeWidth="2" d="M4 28l1.8-6A12.5 12.5 0 1 1 10 26.5Z"/><path d="M11 9q-5 3 1 10t11 3q1-2 0-3l-4-2-2 2q-4-2-5-5l2-2-2-3Z"/></svg>
       </span>
-      {current ? (
-        <Product key={current.i} p={current} add={add} />
+      {page ? <div className="wrap shopping">
+       <button onClick={()=>go("All Products")}>← Continue shopping</button>
+       <h1>{page==="bag"?"Shopping bag":"My wishlist"}</h1>
+       {page==="wishlist" ? saved.length ? <div className="productGrid">{saved.map(id=>renderCard(items[id]))}</div> : <p>Tap the heart on a product to save it here.</p>
+       : cart.length ? <div className="basket"><div>{cart.map((l,j)=>{
+        const p=items.find(x=>x.name===l.name);
+        const adjust=n=>update(cart.map((x,k)=>k===j?{...x,q:Math.max(1,x.q+n)}:x));
+        return <div className="bagLine" key={j}>
+         <a className="bagPhoto" href={"#item-"+p.i}><Photo i={p.i} c={Math.max(0,shades.findIndex(c=>l.variant.startsWith(c)))}/></a>
+         <div><a href={"#item-"+p.i}>{p.name}</a><p>{l.variant}</p>
+         <div className="qty"><button aria-label="Decrease quantity" disabled={l.q===1} onClick={()=>adjust(-1)}>−</button>{l.q}<button aria-label="Increase quantity" onClick={()=>adjust(1)}>+</button></div></div>
+         <div>{money(l.price*l.q)}<button onClick={()=>update(cart.filter((_,k)=>k!==j))}>Remove</button></div>
+        </div>})}</div>
+        <aside><h2>Order summary</h2><div className="row">Subtotal <b>{money(cart.reduce((sum,l)=>sum+l.price*l.q,0))}</b></div>
+        <button className="cart" onClick={()=>{buy(null);show("checkout")}}>Checkout</button></aside></div>:<p>Your bag is empty.</p>}
+      </div> : current ? (
+        <Product key={current.i} p={current} add={add} liked={saved.includes(current.i)} like={()=>save(saved.includes(current.i)?saved.filter(i=>i!==current.i):[...saved,current.i])}/>
       ) : (
         <>
           <Hero />
@@ -504,7 +543,6 @@ export default function Store() {
               ))}
             </div>
           </div>
-          <BestSellers renderCard={renderCard}/>
           <div className="wrap" id="products">
             <div className="row">
               <h2>{filter}</h2>
@@ -536,6 +574,7 @@ export default function Store() {
             </div>
             {!list.length && "Tap a heart to save a product."}
           </div>
+          <BestSellers renderCard={renderCard}/>
           <Looks />
           <div id="sale">
             <h2>Weekly Sale</h2>
@@ -556,7 +595,7 @@ export default function Store() {
         {modal==="search"?<div className="find"><h2>Search</h2>
           <input autoFocus type="search" placeholder="Search products" value={query} onChange={e=>search(e.target.value)}/>
           {matches.length?matches.map(p=><a key={p.i} href={"#item-"+p.i} onClick={()=>show("")}>{p.name} ↗</a>):<p>No matching products</p>}
-        </div>:modal==="account"?<div className="find"><h2>My account</h2><p>Guest shopper</p><button onClick={()=>{show("");go("Saved")}}>Wishlist ({saved.length}) ↗</button><button onClick={()=>show("bag")}>Shopping bag ↗</button></div>:typeof modal === "number" ? (
+        </div>:modal==="account"?<div className="find"><h2>My account</h2><p>Guest shopper</p><button onClick={()=>{show("");visit("wishlist")}}>Wishlist ({saved.length}) ↗</button><button onClick={()=>visit("bag")}>Shopping bag ↗</button></div>:typeof modal === "number" ? (
           <Product quick p={items[modal]} add={add} />
         ) : modal === "done" ? (
           <p>Preview complete. No order was sent.</p>
@@ -622,6 +661,7 @@ export default function Store() {
 
 function Icon({name}){
  const paths={
+   wishlist:"M12 21 3 12C-3 4 7-1 12 6 17-1 27 4 21 12Z",
    menu:"M2 5h20M2 12h20M2 19h20",
    search:"M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l7 7",
    account:"M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M3 21v-2c0-7 18-7 18 0v2Z",
