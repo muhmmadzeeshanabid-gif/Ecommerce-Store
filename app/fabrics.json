@@ -32,22 +32,22 @@
     "https://cdn.shopify.com/s/files/1/0920/6248/2744/files/gravity-ivory-white.webp?v=1795920095",
     "https://cdn.shopify.com/s/files/1/0920/6248/2744/files/gravity-army-green.webp?v=1795920095",
     "https://cdn.shopify.com/s/files/1/0920/6248/2744/files/gravity-graphite.webp?v=1795920095",
-    "https://cdn.shopify.com/s/files/1/0920/6248/2744/files/nav-blue-gpt-wrinkle-free-2644125.webp?v=1795917338",
-    "https://cdn.shopify.com/s/files/1/0920/6248/2744/files/nav-blue-gpt-wrinkle-free-3441282.webp?v=1795917338",
-    "https://cdn.shopify.com/s/files/1/0920/6248/2744/files/nav-blue-gpt-wrinkle-free-8330627.webp?v=1795917337",
-    "https://cdn.shopify.com/s/files/1/0920/6248/2744/files/black-gpt-wrinkle-free-9491479.webp?v=1795918143",
-    "https://cdn.shopify.com/s/files/1/0920/6248/2744/files/black-gpt-wrinkle-free-2471781.webp?v=1795917309",
-    "https://cdn.shopify.com/s/files/1/0920/6248/2744/files/glorious-cotton-soft-edition-sky-blue-9599308.webp?v=1795917316",
-    "https://cdn.shopify.com/s/files/1/0920/6248/2744/files/glorious-cotton-soft-edition-sky-blue-4958131.webp?v=1795917316",
-    "https://cdn.shopify.com/s/files/1/0920/6248/2744/files/glorious-cotton-soft-edition-black-7767451.webp?v=1795917325",
-    "https://cdn.shopify.com/s/files/1/0920/6248/2744/files/glorious-cotton-soft-edition-black-3894170.webp?v=1795917316",
-    "https://cdn.shopify.com/s/files/1/0920/6248/2744/files/glorious-cotton-soft-edition-black-1814722.webp?v=1795917325",
-    "https://cdn.shopify.com/s/files/1/0920/6248/2744/files/glorious-cotton-soft-edition-navy-blue-6714512.webp?v=1795917316",
-    "https://cdn.shopify.com/s/files/1/0920/6248/2744/files/glorious-cotton-soft-edition-navy-blue-4337901.webp?v=1795917331",
-    "https://cdn.shopify.com/s/files/1/0920/6248/2744/files/glorious-cotton-soft-edition-white-9157974.webp?v=1795917322",
-    "https://cdn.shopify.com/s/files/1/0920/6248/2744/files/glorious-cotton-soft-edition-white-3907243.webp?v=1795917322",
-    "https://cdn.shopify.com/s/files/1/0920/6248/2744/files/glorious-cotton-soft-edition-offwhite-9995235.webp?v=1795917316",
-    "https://cdn.shopify.com/s/files/1/0920/6248/2744/files/glorious-cotton-soft-edition-offwhite-1964610.webp?v=1795917316",
+    "/fabric-32.webp",
+    "/fabric-33.webp",
+    "/fabric-34.webp",
+    "/fabric-35.webp",
+    "/fabric-36.webp",
+    "/fabric-37.webp",
+    "/fabric-38.webp",
+    "/fabric-39.webp",
+    "/fabric-40.webp",
+    "/fabric-41.webp",
+    "/fabric-42.webp",
+    "/fabric-43.webp",
+    "/fabric-44.webp",
+    "/fabric-45.webp",
+    "/fabric-46.webp",
+    "/fabric-47.webp",
     "https://cdn.shopify.com/s/files/1/0920/6248/2744/files/F88F94A9-1019-43F9-8C12-E7517280FDEF.webp?v=1795917323",
     "https://cdn.shopify.com/s/files/1/0920/6248/2744/files/1A5133B8-1ED9-4A70-B040-BCA65F5BEA96.webp?v=1795917323",
     "https://cdn.shopify.com/s/files/1/0920/6248/2744/files/30FE9C68-33AC-44D6-A211-F6E812EB6E5F.webp?v=1795917323",
@@ -55,7 +55,7 @@
     "https://cdn.shopify.com/s/files/1/0920/6248/2744/files/157A5F36-68D6-4BBB-AB59-EBCD7E79536C.webp?v=1795917323",
     "https://cdn.shopify.com/s/files/1/0920/6248/2744/files/88E548C8-1A9C-4AA6-A733-BF6A4FEBFEE3.webp?v=1795917323",
     "https://cdn.shopify.com/s/files/1/0920/6248/2744/files/3B05D153-53D7-490B-A2A7-1B19409F2A85.webp?v=1795917323",
-    "https://cdn.shopify.com/s/files/1/0920/6248/2744/files/glorious-cotton-silver-edition-white-5285541.webp?v=1795917320",
+    "/fabric-55.webp",
     "https://cdn.shopify.com/s/files/1/0920/6248/2744/files/glorious-cotton-silver-finish-navy-blue-6712226.webp?v=1795917315",
     "https://cdn.shopify.com/s/files/1/0920/6248/2744/files/glorious-cotton-silver-finish-black-5338062.webp?v=1795917313",
     "https://cdn.shopify.com/s/files/1/0920/6248/2744/files/pomelli_photoshoot_image_4_5_0602.jpg?v=1795918133",
@@ -76,7 +76,7 @@
       ]
     },
     {
-      "family": "Glorious Cotton \u2013 Soft Edition",
+      "family": "Glorious Cotton – Soft Edition",
       "shade": "White",
       "photos": [
         44,
@@ -85,7 +85,7 @@
       ]
     },
     {
-      "family": "GPT \u2013 Wrinkle Free",
+      "family": "GPT – Wrinkle Free",
       "shade": "Navy Blue",
       "photos": [
         32,
@@ -109,7 +109,7 @@
       ]
     },
     {
-      "family": "Glorious Cotton \u2013 Soft Edition",
+      "family": "Glorious Cotton – Soft Edition",
       "shade": "Sky Blue",
       "photos": [
         37,
@@ -124,7 +124,7 @@
       ]
     },
     {
-      "family": "Los Angles Suiting \u2013 Lining Design",
+      "family": "Los Angles Suiting – Lining Design",
       "shade": "Pista",
       "photos": [
         6,
@@ -141,7 +141,7 @@
       ]
     },
     {
-      "family": "Glorious Cotton \u2013 Silver Edition",
+      "family": "Glorious Cotton – Silver Edition",
       "shade": "White",
       "photos": [
         55
@@ -170,7 +170,7 @@
       ]
     },
     {
-      "family": "Glorious Cotton \u2013 Soft Edition",
+      "family": "Glorious Cotton – Soft Edition",
       "shade": "Navy Blue",
       "photos": [
         43,
@@ -178,7 +178,7 @@
       ]
     },
     {
-      "family": "Glorious Cotton \u2013 Soft Edition",
+      "family": "Glorious Cotton – Soft Edition",
       "shade": "Black",
       "photos": [
         39,
@@ -187,7 +187,7 @@
       ]
     },
     {
-      "family": "Glorious Cotton \u2013 Soft Edition",
+      "family": "Glorious Cotton – Soft Edition",
       "shade": "Off White",
       "photos": [
         47,
@@ -197,28 +197,28 @@
       ]
     },
     {
-      "family": "Glorious Cotton \u2013 Soft Edition",
+      "family": "Glorious Cotton – Soft Edition",
       "shade": "Lemon",
       "photos": [
         50
       ]
     },
     {
-      "family": "Glorious Cotton \u2013 Soft Edition",
+      "family": "Glorious Cotton – Soft Edition",
       "shade": "Raakhi Grey",
       "photos": [
         51
       ]
     },
     {
-      "family": "Glorious Cotton \u2013 Soft Edition",
+      "family": "Glorious Cotton – Soft Edition",
       "shade": "Beige",
       "photos": [
         53
       ]
     },
     {
-      "family": "Glorious Cotton \u2013 Soft Edition",
+      "family": "Glorious Cotton – Soft Edition",
       "shade": "Silverish Grey",
       "photos": [
         54
@@ -250,7 +250,7 @@
       ]
     },
     {
-      "family": "GPT \u2013 Wrinkle Free",
+      "family": "GPT – Wrinkle Free",
       "shade": "Black",
       "photos": [
         36,
@@ -336,49 +336,49 @@
       ]
     },
     {
-      "family": "Los Angles Suiting \u2013 Lining Design",
+      "family": "Los Angles Suiting – Lining Design",
       "shade": "Skin",
       "photos": [
         7
       ]
     },
     {
-      "family": "Los Angles Suiting \u2013 Lining Design",
+      "family": "Los Angles Suiting – Lining Design",
       "shade": "Ice Blue",
       "photos": [
         8
       ]
     },
     {
-      "family": "Los Angles Suiting \u2013 Lining Design",
+      "family": "Los Angles Suiting – Lining Design",
       "shade": "Olive Green",
       "photos": [
         9
       ]
     },
     {
-      "family": "Los Angles Suiting \u2013 Lining Design",
+      "family": "Los Angles Suiting – Lining Design",
       "shade": "Sky Blue",
       "photos": [
         10
       ]
     },
     {
-      "family": "Los Angles Suiting \u2013 Lining Design",
+      "family": "Los Angles Suiting – Lining Design",
       "shade": "Khaki Sand",
       "photos": [
         11
       ]
     },
     {
-      "family": "Glorious Cotton \u2013 Silver Edition",
+      "family": "Glorious Cotton – Silver Edition",
       "shade": "Navy Blue",
       "photos": [
         56
       ]
     },
     {
-      "family": "Glorious Cotton \u2013 Silver Edition",
+      "family": "Glorious Cotton – Silver Edition",
       "shade": "Black",
       "photos": [
         57
