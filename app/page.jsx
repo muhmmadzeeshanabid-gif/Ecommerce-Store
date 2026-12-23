@@ -5,8 +5,7 @@ import {
   items,
   rates,
   lengths,
-  shades,
-  hues,
+
   reviews,
 
   slides,
@@ -23,32 +22,13 @@ const categories = [
   "Saved",
 ];
 const featured=[15,16,17,18,0,1,2,5,4,19,10,6];
-const colours=["Mocha","Black","Charcoal","Merlot"];
-const tone = (i) => (i === 6 || i === 12 ? 1 : i === 4 || i === 13 ? 2 : 0);
-function Photo({ i, c = tone(i), v = 0 }) {
+function Photo({ i, v = 0 }) {
+  const product = items[i];
+  if(product.photos) return <img className="fabricPhoto" loading="lazy" alt={product.name} src={product.photos[v] || product.photos[0]} />;
   if(i>=15){
     const n=i-15;
     return <div className="editorial" style={{backgroundPosition:(n%3)*50+"% "+[0,48,100][Math.floor(n/3)]+"%",backgroundSize:"303% "+[328,282,306][Math.floor(n/3)]+"%",transform:"scale("+[1,1.32,1.65][v]+")",transformOrigin:v===1?"50% 24%":"50% 64%"}}/>;
   }
-  if (rates[i])
-    return v < 2 ? (
-      <div
-        className="model"
-        style={{
-          "--level": 0.2 + c * 49.8 + "%",
-          "--side": (v ? 99.8 : 0.2) + "%",
-          "--offset": (v ? 79.8 : 20.2) + "%",
-        }}
-      />
-    ) : (
-      <div
-        className="cloth"
-        style={{
-          "--a": 0.3 + (v - 2) * 49.7 + "%",
-          "--b": 0.3 + c * 49.7 + "%",
-        }}
-      />
-    );
   return (
     <div
       className="pic"
@@ -156,12 +136,12 @@ function Reviews(){
 }
 function Product({ p, quick, add, liked, like }) {
   const { i, name } = p,
-    [c, color] = useState(tone(i)),
+
     [l, length] = useState(0),
     [q, quantity] = useState(1),
     [v, view] = useState(0),
     [zoom, change] = useState(false);
-  const colourName=colours[i-15]||shades[c];
+  const colourName=p.shade;
   const options = rates[i],
     price = options?.[l] ?? p.price,
     line = {
@@ -190,11 +170,11 @@ function Product({ p, quick, add, liked, like }) {
               onClick={() => change(!zoom)}
             >
               <div>
-                <Photo i={i} c={c} v={v} />
+                <Photo i={i} v={v} />
               </div>
             </div>
             <div className="photos" id="thumbs">
-              {(options && i<15 ? [0,2,3,4] : [0,1,2]).map((j,index) => (
+              {(p.photos ? p.photos.map((_,index)=>index) : [0,1,2]).map((j,index) => (
                 <button
                   key={j}
                   aria-label={"Photo " + (index + 1)}
@@ -204,7 +184,7 @@ function Product({ p, quick, add, liked, like }) {
                     change(false);
                   }}
                 >
-                  <Photo i={i} c={c} v={j} />
+                  <Photo i={i} v={j} />
                 </button>
               ))}
             </div>
@@ -223,14 +203,11 @@ function Product({ p, quick, add, liked, like }) {
             <>
               <p>Colour · {colourName}</p>
               <div className="opts">
-                {hues.map((h, j) => i>=12 && j!==tone(i)?null:(
-                  <button
-                    key={h}
-                    aria-label={colours[i-15]||shades[j]}
-                    className={j===c?"selected":""} aria-pressed={j===c}
-
-                    onClick={() => color(j)}
-                  >{colours[i-15]||shades[j]}</button>
+                {items.filter(item=>item.family===p.family).map(item=>(
+                  <button key={item.i} className={item.i===i?"selected":""}
+                    aria-pressed={item.i===i} onClick={()=>location.hash="item-"+item.i}>
+                    {item.shade}
+                  </button>
                 ))}
               </div>
               Fabric length
@@ -269,18 +246,13 @@ function Product({ p, quick, add, liked, like }) {
           {!quick&&<button className="wishText" onClick={like} aria-pressed={liked}><Icon name="wishlist"/>{liked?"Saved to wishlist":"Save to wishlist"}</button>}
           <div className="aboutItem">
             <h3>{options?"About this suit":"Product details"}</h3>
-            <p>{({
-             0:"A relaxed linen shalwar kameez with a clean band collar and a straight cut. For the look shown, ask your tailor for a short button placket and a loose shalwar.",
-             4:"A cotton suit suited to everyday wear. The simple neckline and straight sleeves keep the focus on the fabric. Pair it with a matching shalwar.",
-             6:"A classic blended fabric for a tailored shalwar kameez. Try a stand collar and neatly finished cuffs for a more formal look.",
+            <p>{options ? p.family+" in "+p.shade+". Choose your cut length for a custom shalwar kameez." : ({
+
              1:"A deep green dial and a steel bracelet pair well with ivory and navy cuffs.",
              2:"Noir Eau de Parfum comes in a 100 ml bottle with a dark, understated finish.",
              5:"Polished frames surround dark onyx centres. Designed for shirts and kameez with double cuffs.",
-             10:"Warm amber, smoky oud and soft woody notes in a 100 ml bottle."
-             ,15:"A warm brown wash-and-wear fabric for an everyday shalwar kameez. A band collar complements the deep mocha tone.",
-             16:"Black karandi with a textured finish. Keep the stitching tonal for a clean evening look.",
-             17:"A subtle woven pattern gives this charcoal fabric depth. Try a straight kameez with a narrow placket.",
-             18:"A rich wine shade for a winter khaddar suit. Pair a relaxed cut with simple cuffs.",
+             10:"Warm amber, smoky oud and soft woody notes in a 100 ml bottle.",
+
              19:"A deep blue chronograph dial framed by a polished steel bracelet.",
              20:"Brushed gold rectangular cufflinks to pair with ivory or dark cuffs.",
              21:"An ivory dial and brown leather strap for everyday wear.",
@@ -294,19 +266,10 @@ function Product({ p, quick, add, liked, like }) {
     </div>
   );
 }
-const suitTitles={
-  0:"Linen Fabric – Summer Suit – Sage",
-  4:"Ivory Cotton – Classic Suit – Ivory",
-  6:"Classic Blended Fabric – Midnight Navy",
-  15:"Wash & Wear – Classic Suit – Mocha",
-  16:"Karandi – Textured Winter Suit – Black",
-  17:"Dobby – Woven Suit – Charcoal Grey",
-  18:"Khaddar – Winter Suit – Merlot"
-};
 function Card({ p, save, saved }) {
   const { i,name,rating,price,off }=p;
   const url="#item-"+i;
-  const title=suitTitles[i]||name;
+  const title=name;
   return (
     <div>
       <div className="outfit">
@@ -497,7 +460,7 @@ export default function Store() {
         const p=items.find(x=>x.name===l.name);
         const adjust=n=>update(cart.map((x,k)=>k===j?{...x,q:Math.max(1,x.q+n)}:x));
         return <div className="bagLine" key={j}>
-         <a className="bagPhoto" href={"#item-"+p.i}><Photo i={p.i} c={Math.max(0,shades.findIndex(c=>l.variant.startsWith(c)))}/></a>
+         <a className="bagPhoto" href={"#item-"+p.i}><Photo i={p.i}/></a>
          <div><a href={"#item-"+p.i}>{p.name}</a><p>{l.variant}</p>
          <div className="qty"><button aria-label="Decrease quantity" disabled={l.q===1} onClick={()=>adjust(-1)}>−</button>{l.q}<button aria-label="Increase quantity" onClick={()=>adjust(1)}>+</button></div></div>
          <div>{money(l.price*l.q)}<button onClick={()=>update(cart.filter((_,k)=>k!==j))}>Remove</button></div>
@@ -771,7 +734,7 @@ function Categories({go}){
     setAt(Math.min(3,Math.max(0,Math.round(el.scrollLeft/(el.children[1].offsetLeft||1)))));
   }}>
    {[0,1,10,5].map((i,j)=><button key={i} onClick={()=>go(categories[j+1])}>
-    <Photo i={i} v={i?0:2}/>{categories[j+1]}
+    <Photo i={i}/>{categories[j+1]}
    </button>)}
   </div>
   <div className="catDots">{categories.slice(1,5).map((c,i)=><button key={c} aria-label={"Show "+c} aria-pressed={at===i} onClick={()=>jump(i)}/>)}</div>
@@ -786,7 +749,7 @@ function OrderSummary({lines}){
   {lines.map((l,j)=>{
     const product=items.find(p=>p.name===l.name);
     return <div className="receiptLine" key={j}>
-     {product&&<div className="receiptPhoto"><Photo i={product.i} c={Math.max(0,shades.findIndex(c=>l.variant.startsWith(c)))}/></div>}
+     {product&&<div className="receiptPhoto"><Photo i={product.i}/></div>}
      <div><b>{l.name}</b><p>{l.variant} · Qty {l.q}</p></div>
      <b>{money(l.price*l.q)}</b>
     </div>

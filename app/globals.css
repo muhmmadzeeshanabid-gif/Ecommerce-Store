@@ -1529,3 +1529,8 @@ main.ready article{bottom:max(54px,10%)}
  #product .photos{gap:2%;margin-bottom:14px}
 }
 @media(max-width:480px){.fields{grid-template-columns:1fr}.finalSum{font-size:16px}}
+
+img.fabricPhoto{position:static;display:block;width:100%;height:auto;aspect-ratio:4/5;object-position:center top}
+.outfit img.fabricPhoto{height:100%}
+#cats img.fabricPhoto{aspect-ratio:1;object-position:50% 22%;margin-bottom:12px}
+#thumbs img.fabricPhoto{aspect-ratio:4/5}

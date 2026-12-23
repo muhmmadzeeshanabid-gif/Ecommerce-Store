@@ -1,3 +1,4 @@
+import cloth from "./fabrics.json";
 export const items = [
   "Linen Fabric",
   "Regent Automatic",
@@ -38,6 +39,17 @@ export const rates = {
     6: [7192, 8990, 10788, 42000],
   },
   lengths = ["4 m", "5 m", "6 m", "Full thaan"];
+// Keep established product URLs and Nova's price tiers.
+const slots = [0,4,6,15,16,17,18];
+cloth.fabrics.forEach(({family,shade,photos}, index) => {
+  const i = slots[index] ?? items.length;
+  const template = items.find(product => product.family === family) ?? items[slots[index % slots.length]];
+  rates[i] = rates[template.i];
+  items[i] = {
+    ...template, i, family, shade, name: family + " – " + shade,
+    photos: photos.map(id => cloth.images[id])
+  };
+});
 export const reviews = [
   [
     "Hamza",
