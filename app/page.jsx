@@ -1104,7 +1104,7 @@ export default function Store() {
           <Reviews />
         </div>
       )}
-      <StoreFooter show={show} go={go}/>
+      <StoreFooter show={show} go={go} user={user}/>
       {confirmLogout && (
         <div className="ntCenterOverlay" role="alertdialog" aria-modal="true" aria-label="Confirm logout" onClick={(e)=>{if(e.target===e.currentTarget)setConfirmLogout(false)}}>
           <div className="ntLogoutModal">
@@ -1238,7 +1238,7 @@ function reply(q){
  .map(p=>({id:p.i,text:p.name+(rates[p.i]?" · "+lengths[cut]:""),price:rates[p.i]?.[cut]??p.price})).filter(p=>!limit||p.price<=limit).sort((a,b)=>a.price-b.price);
  return results.length?["Explore these options",results]:[limit?"No matching items within that budget.":"Ask about fabrics, watches, perfume, delivery or sale prices. Try “5 meter linen”."];
 }
-function StoreFooter({show,go}){
+function StoreFooter({show,go,user}){
  const [hint,showHint]=useState(true);
  const [subEmail,setSubEmail]=useState(""),[subMsg,setSubMsg]=useState(""),[subErr,setSubErr]=useState("");
  useEffect(()=>{
@@ -1336,11 +1336,54 @@ function StoreFooter({show,go}){
    </svg>
  </div>}
  <button className="novaChat" aria-label="Chat with Nova" aria-expanded={open} onClick={()=>{showHint(false);toggle(!open)}}><svg width="31" viewBox="0 0 32 32" fill="white"><path d="M16 3a13 12 0 1 1-6 23L4 29l1-8A13 12 0 0 1 16 3"/><path d="M10 18q6 6 12 0" fill="none" stroke="#967026" strokeWidth="2"/></svg></button>
- {open&&<aside className="chatBox"><div className="row"><b>Nova · Shopping Assistant</b><button aria-label="Close chat" onClick={()=>toggle(false)}>✕</button></div>
- <div className="messages" ref={end} aria-live="polite">Salam! What can I help you find?
- {history.map(([q,a,links],i)=><div key={i}><div className="mine">{q}</div>{a}{links?.map(l=><a key={l.id} href={"#item-"+l.id} onClick={()=>toggle(false)}>{l.text} · {money(l.price)} ↗</a>)}</div>)}</div>
- <div className="suggest">{["5 m linen","Perfume","Delivery"].map(q=><button key={q} onClick={()=>ask(q)}>{q}</button>)}</div>
- <form onSubmit={e=>{e.preventDefault();ask(draft)}}><input autoFocus maxLength={180} placeholder="Ask Nova…" aria-label="Message" value={draft} onChange={e=>type(e.target.value)}/><button aria-label="Send">→</button></form></aside>}
+ {open&&<aside className="chatBox">
+  <div className="chatHead">
+   <div className="chatHeadLeft">
+    <img className="chatBrandLogo" src="/icon.svg" alt="Nova Textile"/>
+    <div>
+     <b>Nova Textile</b>
+     <span className="chatOnline"><i aria-hidden="true"/>Shopping Assistant · Online</span>
+    </div>
+   </div>
+   <button type="button" className="chatCloseBtn" aria-label="Close chat" onClick={()=>toggle(false)}><X size={17} strokeWidth={2.2} aria-hidden="true"/></button>
+  </div>
+  <div className="messages" ref={end} aria-live="polite">
+   <div className="chatRow bot">
+    <img className="chatMsgAvatar" src="/icon.svg" alt="Nova"/>
+    <div className="chatBubbleWrap">
+     <small className="chatSender">Nova</small>
+     <div className="chatBubble">Salam! What can I help you find today?</div>
+    </div>
+   </div>
+   {history.map(([q,a,links],i)=>{
+    const userLabel=user?.name?user.name.split(/\s+/)[0]:"User";
+    return <div className="chatTurn" key={i}>
+     <div className="chatRow mineRow">
+      <div className="chatBubbleWrap">
+       <small className="chatSender">{userLabel}</small>
+       <div className="chatBubble">{q}</div>
+      </div>
+      {user?<img className="chatMsgAvatar userPhoto" src={user.photo||makeAvatarDataUrl(user.name)} alt={userLabel}/>:<span className="chatMsgAvatar userGuest" aria-hidden="true"><User size={14} strokeWidth={2.2}/></span>}
+     </div>
+     <div className="chatRow bot">
+      <img className="chatMsgAvatar" src="/icon.svg" alt="Nova"/>
+      <div className="chatBubbleWrap">
+       <small className="chatSender">Nova</small>
+       <div className="chatBubble">
+        <span>{a}</span>
+        {links?.length>0&&<div className="chatLinks">{links.map(l=><a key={l.id} href={"#item-"+l.id} onClick={()=>toggle(false)}><span>{l.text}</span><b>{money(l.price)}</b></a>)}</div>}
+       </div>
+      </div>
+     </div>
+    </div>;
+   })}
+  </div>
+  <div className="suggest">{["5 m linen","Perfume","Delivery","Sale"].map(q=><button type="button" key={q} onClick={()=>ask(q)}>{q}</button>)}</div>
+  <form className="chatForm" onSubmit={e=>{e.preventDefault();ask(draft)}}>
+   <input autoFocus maxLength={180} placeholder="Ask Nova anything..." aria-label="Message" value={draft} onChange={e=>type(e.target.value)}/>
+   <button type="submit" className="chatSendBtn" aria-label="Send" disabled={!draft.trim()}><Send size={15} strokeWidth={2.2} aria-hidden="true"/></button>
+  </form>
+ </aside>}
  </>
 }
 
