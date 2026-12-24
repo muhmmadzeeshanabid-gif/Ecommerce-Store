@@ -3503,24 +3503,38 @@ img.fabricPhoto {
 .trackOrderGrid {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  gap: 32px;
-  align-items: start;
+  gap: 28px;
+  align-items: stretch;
   margin-top: 16px;
+}
+.trackLeftCol {
+  display: flex;
+  flex-direction: column;
 }
 .trackLeftCol .ntTrackBox {
   margin: 0;
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 12px;
+  background: #fff !important;
+  border: 1px solid #eae8e1 !important;
+  border-radius: 14px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.05);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 .trackLeftCol .ntTrackHead {
-  border-radius: 10px;
+  border-radius: 0;
 }
 .trackLeftCol .ntTrackBody {
-  padding: 26px 6px 12px;
+  padding: 28px 20px 20px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 .trackRightCol {
   filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.08));
+  display: flex;
+  flex-direction: column;
 }
 .trackRightCol .receipt {
   position: relative;
@@ -3529,6 +3543,9 @@ img.fabricPhoto {
   border: 0 !important;
   border-radius: 0 !important;
   padding: 26px 24px !important;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 .trackRightCol .receipt::before,
 .trackRightCol .receipt::after {
@@ -3554,8 +3571,25 @@ img.fabricPhoto {
     linear-gradient(315deg, transparent 50%, #fff 50%);
   background-position: 0 0, 8px 0;
 }
+.trackRightCol .receipt .receiptLine {
+  border-bottom: 0 !important;
+  margin-bottom: 12px !important;
+  padding-bottom: 6px !important;
+}
 .trackRightCol .receipt .sum {
-  border-top: 1px dashed #e2e0d8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 0 !important;
+  margin: 0 !important;
+  border-top: 1px dashed #dcdad2 !important;
+  border-bottom: 0 !important;
+  line-height: 1.3;
+}
+.trackRightCol .receipt .finalSum {
+  padding-top: 15px !important;
+  padding-bottom: 4px !important;
+  margin-top: auto !important;
 }
 .trackHistoryBar {
   display: flex;

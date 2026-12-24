@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
+import { X } from "lucide-react";
 import {items,lengths} from "../catalog";
 import {apply,seed} from "../products";
 import {supabase} from "../supabase";
@@ -95,7 +96,7 @@ export default function Inventory({ui}){
  {!shown.length&&"No matching products"}
  {form&&<dialog className="nt-edit" ref={d=>{if(d&&!d.open)d.showModal()}} onCancel={e=>{e.preventDefault();if(!busy)edit(null)}}>
  <form onSubmit={e=>{e.preventDefault();save()}}>
- <div className="nt-flex"><b>{form.i==null?"Add product":"Edit product"}</b><button type="button" disabled={busy} onClick={()=>edit(null)}>Close ×</button></div>
+ <div className="nt-flex"><b>{form.i==null?"Add product":"Edit product"}</b><button type="button" className="nt-modal-close" aria-label="Close" disabled={busy} onClick={()=>edit(null)}><X size={17} strokeWidth={2.2} aria-hidden="true"/></button></div>
  {!admin&&<p>{status} · Preview only</p>}
  <fieldset disabled={busy}>
  <label>Product name<input required maxLength={160} value={form.name} onChange={e=>patch("name",e.target.value)}/></label>

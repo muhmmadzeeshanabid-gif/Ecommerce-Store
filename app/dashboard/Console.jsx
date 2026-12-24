@@ -181,7 +181,7 @@ export default function Console({preview,exitPreview}){
  <small>WORKSPACE</small><div className="nt-tabs">{SIDEBAR_TABS.map(k=><button key={k} title={k} aria-label={k} aria-pressed={page===k} onClick={()=>go(k)}><Icon name={k}/><em>{k}</em>{k==="Pending"&&pendingActionCount>0&&<span className="nt-tab-badge">{pendingActionCount}</span>}{k==="Completed"&&completedCount>0&&<span className="nt-tab-badge nt-tab-badge-muted">{completedCount}</span>}</button>)}</div>
  <a href="/" title="View store"><Icon name="Store"/><em>View store ↗</em></a></div>
  <div className="nt-desk">
- <div className="nt-bar"><button aria-label="Menu" onClick={ui.toggle}><Icon name="Menu"/></button><b>{page}</b>{isLive&&<span className="nt-live-badge">● Live</span>}<Tools ui={ui} Icon={Icon} go={go}/></div>
+ <div className="nt-bar"><button aria-label="Menu" onClick={ui.toggle}><Icon name="Menu"/></button><b>{page}</b><Tools ui={ui} Icon={Icon} go={go}/></div>
  <div className="nt-content">
  <div className="nt-flex"><div className="nt-title">{overview?"Store overview":pendingPage?"Pending orders":completedPage?"Completed orders":page}</div>
  {page!=="Settings"&&page!=="Users"&&!catalog&&<div className="nt-actions"><label><Icon name="Calendar"/><select aria-label="Date range" value={days} onChange={e=>range(+e.target.value)}>{[7,14,30].map(n=><option value={n} key={n}>Last {n} days</option>)}</select></label>{!customers&&<button className="nt-dark" onClick={download}><Icon name="Export"/>Export CSV</button>}</div>}</div>

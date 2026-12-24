@@ -113,7 +113,9 @@
 #ntdesk .inv small{display:block;color:var(--muted);font-size:12px}
 #ntdesk .inv .nt-rank{border-bottom:1px solid var(--line);padding:13px 0;overflow-wrap:anywhere}
 #ntdesk .inv .nt-rank button{padding:6px 10px;background:var(--tint);color:var(--ink);border-radius:7px}
-#ntdesk .nt-edit{width:min(610px,96vw);max-height:92dvh;overflow:auto;color:var(--text);background:var(--surface)}
+#ntdesk .nt-edit{width:min(610px,96vw);height:fit-content!important;max-height:90dvh;overflow:auto;color:var(--text);background:var(--surface);scrollbar-width:none;-ms-overflow-style:none}
+#ntdesk .nt-edit::-webkit-scrollbar{display:none}
+#ntdesk .nt-edit>form>p{color:var(--muted);margin:0 0 14px;font-size:12.5px}
 #ntdesk .nt-edit fieldset{border:0;padding:0;margin:0;min-width:0}
 #ntdesk .nt-edit label{display:block;height:auto;border:0;padding:0;margin-bottom:14px;font-weight:500}
 #ntdesk .nt-edit :is(input,select,textarea){font:inherit;width:100%;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:9px;margin-top:4px;height:auto}
@@ -141,7 +143,8 @@
 #ntdesk .nt-login [role=alert]{color:#a62a37}
 
 #ntdesk .nt-bar span.nt-live-badge{background:#e2f7ed;color:#086c50;font-weight:600}
-#ntdesk .nt-order-modal{width:min(540px,95vw)!important;height:fit-content!important;max-height:90dvh;overflow:auto;padding:22px!important}
+#ntdesk .nt-order-modal{width:min(540px,95vw)!important;height:fit-content!important;max-height:90dvh;overflow:auto;padding:22px!important;scrollbar-width:none;-ms-overflow-style:none}
+#ntdesk .nt-order-modal::-webkit-scrollbar{display:none}
 #ntdesk .nt-modal-close{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--text)!important;display:grid;place-items:center;flex:none;transition:background .15s}
 #ntdesk .nt-modal-close:hover{background:var(--tint)}
 #ntdesk .nt-modal-close:focus{outline:none}
