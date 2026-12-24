@@ -63,6 +63,7 @@
 #ntdesk .nt-axis small:nth-child(even){display:none}
 #ntdesk .nt-actions{gap:6px}
 #ntdesk .nt-content{padding-top:18px}
+}
 #ntdesk .nt-shell{--surface:white;--text:#172426;--tint:color-mix(in srgb,var(--accent) 10%,white);--ink:var(--accent);color:var(--text);min-height:100vh}
 #ntdesk .night{--surface:#192126;--line:#344047;--muted:#acb8bf;--text:#eef4f5;--ink:color-mix(in srgb,var(--accent) 45%,white);--tint:color-mix(in srgb,var(--accent) 25%,#192126);background:#101619;color-scheme:dark}
 #ntdesk :is(.nt-rail,.nt-bar,.nt-panel,.nt-stats button,dialog,label,.nt-actions>select){background:var(--surface);border-color:var(--line)}
