@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
-import { Film, Image, Moon, Palette, ShieldCheck, Store, Sun, Truck } from "lucide-react";
+import { Film, Image, KeyRound, LogOut, Moon, Palette, ShieldCheck, Store, Sun, Truck } from "lucide-react";
 import MediaEditor from "./MediaEditor";
 import {supabase} from "../supabase";
 
@@ -11,7 +11,7 @@ function profile(u){
 }
 export function useControls(){
  const [prefs,save]=useState({dark:false,color:"Jade",collapsed:false});
- const [mobile,drawer]=useState(false),[panel,pop]=useState(""),[session,sign]=useState(null),[adminUser,setAdminUser]=useState({name:"Nova Admin",email:"admin@gmail.com"});
+ const [mobile,drawer]=useState(false),[panel,pop]=useState(""),[session,sign]=useState(null),[adminUser,setAdminUser]=useState({name:"Nova Admin",email:"admin@gmail.com"}),[settingsTab,setSettingsTab]=useState(0);
  const [orders,setOrders]=useState([]),[liveOrders,setLiveOrders]=useState(()=>{
   if(typeof window==="undefined")return [];
   try{const c=JSON.parse(sessionStorage.getItem("nt-live-orders-cache")||"[]");return Array.isArray(c)?c:[]}catch{return []}
@@ -90,7 +90,7 @@ export function useControls(){
  const events=rawEvents.filter(e=>e.time>clearedAt).sort((a,b)=>b.time-a.time);
  function toggle(){if(matchMedia("(max-width:1050px)").matches)drawer(x=>!x);else update({collapsed:!prefs.collapsed});pop("")}
  return {
-  prefs,update,session,me,adminUser,setAdminUser,panel,pop,mobile,drawer,toggle,events,seen,orders,setOrders,liveOrders,setLiveOrders,ordersAccess,
+  prefs,update,session,me,adminUser,setAdminUser,settingsTab,setSettingsTab,panel,pop,mobile,drawer,toggle,events,seen,orders,setOrders,liveOrders,setLiveOrders,ordersAccess,
   mark(){const now=Date.now();read(now);try{localStorage.setItem(key,String(now))}catch{}},
   clearAll(){const now=Date.now();setClearedAt(now);read(now);try{localStorage.setItem(clearKey,String(now));localStorage.setItem(key,String(now))}catch{}}
  }
@@ -144,16 +144,14 @@ export function Tools({ui,Icon,go}){
     </div>
    </div>
    <div className="nt-prof-menu">
-    <button type="button" onClick={()=>go("Settings")}><Icon name="Settings"/><span>Settings</span></button>
+    <button type="button" onClick={()=>{ui.setSettingsTab?.(0);go("Settings")}}><Icon name="Settings"/><span>Settings</span></button>
+    <button type="button" onClick={()=>{ui.setSettingsTab?.(5);go("Settings")}}><KeyRound size={17} strokeWidth={1.75} aria-hidden="true"/><span>Change Password</span></button>
    </div>
    <div className="nt-prof-foot">
-    {ui.exitPreview?<button type="button" className="nt-logout-btn" onClick={ui.exitPreview}>
-     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+    {ui.exitPreview&&<button type="button" className="nt-logout-btn" onClick={ui.exitPreview}>
+     <LogOut size={16} strokeWidth={1.9} aria-hidden="true"/>
      <span>Logout</span>
-    </button>:me?<button type="button" className="nt-logout-btn" onClick={async()=>{await supabase.auth.signOut();pop("")}}>
-     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
-     <span>Logout</span>
-    </button>:null}
+    </button>}
    </div>
   </div>}</div>}
  </div>
@@ -163,7 +161,8 @@ function SettingBlock({title,children}){
 }
 export function Settings({ui}){
  const {prefs,update,session}=ui;
- const [tab,select]=useState(0);
+ const tab=ui.settingsTab??0;
+ const select=v=>ui.setSettingsTab?.(v);
  const [form,setForm]=useState({
   store_name:"Nova Textile",
   whatsapp:"+92 310 8289013",
