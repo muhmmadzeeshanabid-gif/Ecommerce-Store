@@ -436,3 +436,13 @@
  #ntdesk .studio-tabs::-webkit-scrollbar{display:none}
  #ntdesk .studio-tabs button{flex:0 0 auto!important;padding:8px 14px!important;font-size:12.5px!important;gap:6px!important}
 }
+
+#ntdesk .studio-grid.studio-single{grid-template-columns:1fr!important}
+#ntdesk .studio-nav{display:flex;align-items:center;gap:10px}
+#ntdesk .studio-nav b{font-size:15px;min-width:84px;text-align:center}
+#ntdesk .studio-source-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#ntdesk .studio-url-box{display:flex;align-items:center;gap:8px;flex:1;min-width:220px;padding:0 12px;height:40px;border-radius:9px;border:1px solid var(--line);background:var(--surface)}
+#ntdesk .studio-url-box svg{color:var(--muted);flex:none}
+#ntdesk .studio-url-box input{margin:0!important;padding:0!important;border:0!important;height:36px!important;background:transparent!important;flex:1;min-width:0;outline:none!important}
+#ntdesk .studio-upload-btn{display:inline-flex!important;align-items:center;gap:7px;height:40px;padding:0 14px!important;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:12.5px!important;font-weight:600;white-space:nowrap;flex:none}
+#ntdesk .studio-upload-btn:hover{border-color:var(--accent);background:var(--tint);color:var(--ink)}
