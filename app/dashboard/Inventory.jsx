@@ -14,6 +14,8 @@ export default function Inventory({ui}){
  const [rows,set]=useState([]),[status,access]=useState("Checking permissions…"),[filter,choose]=useState("All"),[q,search]=useState("");
  const [form,edit]=useState(null),[busy,wait]=useState(false),[message,say]=useState(""),[error,fail]=useState("");
  const admin=status==="Admin",list=apply(rows,true).list.filter(p=>p?.name);
+ const inStockCount=list.filter(p=>p.stock!==false).length;
+ const onSaleCount=list.filter(p=>Number(p.off)>0).length;
  const shown=list.filter(p=>(filter==="All"||filter===p.cat||filter===(p.state||"published")||(filter==="unavailable"&&p.stock===false))&&p.name.toLowerCase().includes(q.toLowerCase())).sort((a,b)=>b.i-a.i);
  useEffect(()=>{
   let stop=false;
@@ -85,7 +87,13 @@ export default function Inventory({ui}){
    edit(null);say(deleting?"Product deleted":data.state==="draft"?"Draft saved":"Product published");
   }catch(e){fail(e.message)}finally{wait(false)}
  }
- return <div className="nt-panel inv">
+ return <>
+ <div className="nt-cust-summary">
+  <div className="nt-cust-kpi"><small>Total Products</small><b>{list.length}</b></div>
+  <div className="nt-cust-kpi"><small>In Stock</small><b>{inStockCount}</b></div>
+  <div className="nt-cust-kpi"><small>On Sale</small><b>{onSaleCount}</b></div>
+ </div>
+ <div className="nt-panel inv">
  <div className="nt-flex"><div><b>Product catalog · {shown.length}</b><small>{admin?"Connected to Supabase":status}</small></div><button className="nt-dark" onClick={()=>start(null)}>＋ Add product</button></div>
  <div className="nt-actions"><label><input type="search" value={q} placeholder="Search products" onChange={e=>search(e.target.value)}/></label><select aria-label="Filter products" onChange={e=>choose(e.target.value)}>{["All",...cats,"published","draft","unavailable"].map(s=><option key={s}>{s}</option>)}</select></div>
  <div role="status">{message}</div>
@@ -118,4 +126,5 @@ export default function Inventory({ui}){
  {form.i!=null&&<button type="button" disabled={!admin||busy} onClick={()=>save(true)}>Delete product</button>}</div>
  </form></dialog>}
  </div>
+ </>
 }

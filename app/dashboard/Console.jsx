@@ -202,6 +202,12 @@ export default function Console({preview,exitPreview}){
  }
  const pendingActionCount=pendingOrders.length;
  const completedCount=completedOrders.length;
+ const ordersPage=page==="Orders";
+ const totalOrdersRevenue=allOrders.filter(o=>o.status!=="cancelled").reduce((s,o)=>s+Number(o.total||0),0);
+ const pendingValue=pendingOrders.reduce((s,o)=>s+Number(o.total||0),0);
+ const awaitingDispatchCount=pendingOrders.filter(o=>o.status==="accepted"||o.status==="processing").length;
+ const completedValue=completedOrders.reduce((s,o)=>s+Number(o.total||0),0);
+ const completedAov=completedOrders.length?Math.round(completedValue/completedOrders.length):0;
  const pipelineCounts=LIVE_STAGES.slice(0,5).map(s=>({
   ...s,
   count:allOrders.filter(o=>o.status===s.key).length
@@ -251,6 +257,21 @@ export default function Console({preview,exitPreview}){
  <svg viewBox="0 0 600 180" preserveAspectRatio="none"><defs><linearGradient id="teal" x2="0" y2="1"><stop stopColor={accent} stopOpacity=".25"/><stop offset="1" stopColor={accent} stopOpacity=".01"/></linearGradient></defs><path d={line+" L600 174 H0 Z"} fill="url(#teal)"/><path d={line} stroke={accent} strokeWidth="2.5" fill="none" vectorEffect="non-scaling-stroke"/>{points.map(([x,y],i)=><circle key={i} cx={x} cy={y} r="4" stroke="white" strokeWidth="2" fill={accent}><title>{date(days-i-1)} · {money(series[i])}</title></circle>)}</svg></div>
  <div className="nt-axis">{points.map((_,i)=>i%Math.ceil(days/7)===0?<small key={i}>{date(days-1-i)}</small>:null)}</div></div>
  <div className="nt-panel"><div className="nt-flex"><b>Top products</b><button onClick={()=>go("Products")}>View all ↗</button></div>{top.map(({p,count})=><a className="nt-rank" href={"/#item-"+p.i} key={p.i}><Thumb p={p}/><div>{p.family||p.name}<small>{p.shade||p.cat}</small></div><b>{count} sold</b></a>)}</div></div></>}
+ {ordersPage&&<div className="nt-cust-summary">
+  <div className="nt-cust-kpi"><small>Total Orders</small><b>{allOrders.length}</b></div>
+  <div className="nt-cust-kpi"><small>Active / Pending</small><b>{pendingActionCount}</b></div>
+  <div className="nt-cust-kpi"><small>Total Revenue</small><b>{money(totalOrdersRevenue)}</b></div>
+ </div>}
+ {pendingPage&&<div className="nt-cust-summary">
+  <div className="nt-cust-kpi"><small>Pending Orders</small><b>{pendingActionCount}</b></div>
+  <div className="nt-cust-kpi"><small>Awaiting Dispatch</small><b>{awaitingDispatchCount}</b></div>
+  <div className="nt-cust-kpi"><small>Pending Value</small><b>{money(pendingValue)}</b></div>
+ </div>}
+ {completedPage&&<div className="nt-cust-summary">
+  <div className="nt-cust-kpi"><small>Completed Orders</small><b>{completedCount}</b></div>
+  <div className="nt-cust-kpi"><small>Delivered Value</small><b>{money(completedValue)}</b></div>
+  <div className="nt-cust-kpi"><small>Avg Order Value</small><b>{money(completedAov)}</b></div>
+ </div>}
  {customers&&<div className="nt-cust-summary">
   <div className="nt-cust-kpi"><small>Total Customers</small><b>{customerList.length}</b></div>
   <div className="nt-cust-kpi"><small>Repeat Buyers</small><b>{repeatCustomerCount}</b></div>
