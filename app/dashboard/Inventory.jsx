@@ -14,9 +14,10 @@ export default function Inventory({ui}){
  const [rows,set]=useState([]),[status,access]=useState("Checking permissions…"),[filter,choose]=useState("All"),[q,search]=useState("");
  const [form,edit]=useState(null),[busy,wait]=useState(false),[message,say]=useState(""),[error,fail]=useState("");
  const admin=status==="Admin",list=apply(rows,true).list.filter(p=>p?.name);
- const inStockCount=list.filter(p=>p.stock!==false).length;
- const onSaleCount=list.filter(p=>Number(p.off)>0).length;
  const shown=list.filter(p=>(filter==="All"||filter===p.cat||filter===(p.state||"published")||(filter==="unavailable"&&p.stock===false))&&p.name.toLowerCase().includes(q.toLowerCase())).sort((a,b)=>b.i-a.i);
+ const inStockCount=shown.filter(p=>p.stock!==false).length;
+ const onSaleCount=shown.filter(p=>Number(p.off)>0).length;
+ const countLabel=filter==="All"?"Total Products":filter==="unavailable"?"Out of Stock":filter==="published"?"Published":filter==="draft"?"Drafts":filter;
  useEffect(()=>{
   let stop=false;
   async function load(){
@@ -88,14 +89,20 @@ export default function Inventory({ui}){
   }catch(e){fail(e.message)}finally{wait(false)}
  }
  return <>
+ <div className="nt-inv-toolbar">
+  <div className="nt-actions">
+   <label><input type="search" value={q} placeholder="Search products" onChange={e=>search(e.target.value)}/></label>
+   <select aria-label="Filter products" value={filter} onChange={e=>choose(e.target.value)}>{["All",...cats,"published","draft","unavailable"].map(s=><option key={s} value={s}>{s}</option>)}</select>
+  </div>
+  <button className="nt-dark" onClick={()=>start(null)}>＋ Add product</button>
+ </div>
  <div className="nt-cust-summary">
-  <div className="nt-cust-kpi"><small>Total Products</small><b>{list.length}</b></div>
+  <div className="nt-cust-kpi"><small>{countLabel}</small><b>{shown.length}</b></div>
   <div className="nt-cust-kpi"><small>In Stock</small><b>{inStockCount}</b></div>
   <div className="nt-cust-kpi"><small>On Sale</small><b>{onSaleCount}</b></div>
  </div>
  <div className="nt-panel inv">
- <div className="nt-flex"><div><b>Product catalog · {shown.length}</b><small>{admin?"Connected to Supabase":status}</small></div><button className="nt-dark" onClick={()=>start(null)}>＋ Add product</button></div>
- <div className="nt-actions"><label><input type="search" value={q} placeholder="Search products" onChange={e=>search(e.target.value)}/></label><select aria-label="Filter products" onChange={e=>choose(e.target.value)}>{["All",...cats,"published","draft","unavailable"].map(s=><option key={s}>{s}</option>)}</select></div>
+ <div className="nt-flex"><div><b>Product catalog · {shown.length}</b><small>{admin?"Connected to Supabase":status}</small></div></div>
  <div role="status">{message}</div>
  {shown.map(p=><div className="nt-rank" key={p.i}>
  {p.photos?.length?<img alt="" src={p.photos[0]}/>:<span className="nt-symbol">N</span>}

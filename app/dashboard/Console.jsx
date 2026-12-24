@@ -176,8 +176,8 @@ export default function Console({preview,exitPreview}){
  },new Map()).values()).sort((a,b)=>b.lastOrderTs-a.lastOrderTs);
  const matches=s=>String(s||"").toLowerCase().includes(query.trim().toLowerCase());
  const shownCustomers=customerList.filter(c=>matches([c.name,c.phone,c.city,c.email,c.address].join(" ")));
- const repeatCustomerCount=customerList.filter(c=>c.ordersCount>1).length;
- const customerRevenue=customerList.reduce((s,c)=>s+c.totalSpent,0);
+ const repeatCustomerCount=shownCustomers.filter(c=>c.ordersCount>1).length;
+ const customerRevenue=shownCustomers.reduce((s,c)=>s+c.totalSpent,0);
  const series=Array.from({length:days},(_,i)=>{
   const dayStart=new Date();dayStart.setHours(0,0,0,0);dayStart.setDate(dayStart.getDate()-(days-i-1));
   const startMs=dayStart.getTime(),endMs=startMs+86400000;
@@ -203,11 +203,10 @@ export default function Console({preview,exitPreview}){
  const pendingActionCount=pendingOrders.length;
  const completedCount=completedOrders.length;
  const ordersPage=page==="Orders";
- const totalOrdersRevenue=allOrders.filter(o=>o.status!=="cancelled").reduce((s,o)=>s+Number(o.total||0),0);
- const pendingValue=pendingOrders.reduce((s,o)=>s+Number(o.total||0),0);
- const awaitingDispatchCount=pendingOrders.filter(o=>o.status==="accepted"||o.status==="processing").length;
- const completedValue=completedOrders.reduce((s,o)=>s+Number(o.total||0),0);
- const completedAov=completedOrders.length?Math.round(completedValue/completedOrders.length):0;
+ const shownOrdersRevenue=shownOrders.filter(o=>o.status!=="cancelled").reduce((s,o)=>s+Number(o.total||0),0);
+ const shownPendingInOrders=shownOrders.filter(o=>["accepted","processing","dispatched","out_for_delivery"].includes(o.status)).length;
+ const shownAwaitingDispatch=shownOrders.filter(o=>o.status==="accepted"||o.status==="processing").length;
+ const shownCompletedAov=shownOrders.length?Math.round(shownOrdersRevenue/shownOrders.length):0;
  const pipelineCounts=LIVE_STAGES.slice(0,5).map(s=>({
   ...s,
   count:allOrders.filter(o=>o.status===s.key).length
@@ -258,22 +257,22 @@ export default function Console({preview,exitPreview}){
  <div className="nt-axis">{points.map((_,i)=>i%Math.ceil(days/7)===0?<small key={i}>{date(days-1-i)}</small>:null)}</div></div>
  <div className="nt-panel"><div className="nt-flex"><b>Top products</b><button onClick={()=>go("Products")}>View all ↗</button></div>{top.map(({p,count})=><a className="nt-rank" href={"/#item-"+p.i} key={p.i}><Thumb p={p}/><div>{p.family||p.name}<small>{p.shade||p.cat}</small></div><b>{count} sold</b></a>)}</div></div></>}
  {ordersPage&&<div className="nt-cust-summary">
-  <div className="nt-cust-kpi"><small>Total Orders</small><b>{allOrders.length}</b></div>
-  <div className="nt-cust-kpi"><small>Active / Pending</small><b>{pendingActionCount}</b></div>
-  <div className="nt-cust-kpi"><small>Total Revenue</small><b>{money(totalOrdersRevenue)}</b></div>
+  <div className="nt-cust-kpi"><small>{filter==="All"?"Total Orders":filter}</small><b>{shownOrders.length}</b></div>
+  <div className="nt-cust-kpi"><small>Active / Pending</small><b>{shownPendingInOrders}</b></div>
+  <div className="nt-cust-kpi"><small>Total Revenue</small><b>{money(shownOrdersRevenue)}</b></div>
  </div>}
  {pendingPage&&<div className="nt-cust-summary">
-  <div className="nt-cust-kpi"><small>Pending Orders</small><b>{pendingActionCount}</b></div>
-  <div className="nt-cust-kpi"><small>Awaiting Dispatch</small><b>{awaitingDispatchCount}</b></div>
-  <div className="nt-cust-kpi"><small>Pending Value</small><b>{money(pendingValue)}</b></div>
+  <div className="nt-cust-kpi"><small>{filter==="All"?"Pending Orders":filter}</small><b>{shownOrders.length}</b></div>
+  <div className="nt-cust-kpi"><small>Awaiting Dispatch</small><b>{shownAwaitingDispatch}</b></div>
+  <div className="nt-cust-kpi"><small>Pending Value</small><b>{money(shownOrdersRevenue)}</b></div>
  </div>}
  {completedPage&&<div className="nt-cust-summary">
-  <div className="nt-cust-kpi"><small>Completed Orders</small><b>{completedCount}</b></div>
-  <div className="nt-cust-kpi"><small>Delivered Value</small><b>{money(completedValue)}</b></div>
-  <div className="nt-cust-kpi"><small>Avg Order Value</small><b>{money(completedAov)}</b></div>
+  <div className="nt-cust-kpi"><small>Completed Orders</small><b>{shownOrders.length}</b></div>
+  <div className="nt-cust-kpi"><small>Delivered Value</small><b>{money(shownOrdersRevenue)}</b></div>
+  <div className="nt-cust-kpi"><small>Avg Order Value</small><b>{money(shownCompletedAov)}</b></div>
  </div>}
  {customers&&<div className="nt-cust-summary">
-  <div className="nt-cust-kpi"><small>Total Customers</small><b>{customerList.length}</b></div>
+  <div className="nt-cust-kpi"><small>Total Customers</small><b>{shownCustomers.length}</b></div>
   <div className="nt-cust-kpi"><small>Repeat Buyers</small><b>{repeatCustomerCount}</b></div>
   <div className="nt-cust-kpi"><small>Customer Spend</small><b>{money(customerRevenue)}</b></div>
  </div>}
