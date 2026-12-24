@@ -6,8 +6,8 @@
 #ntdesk .nt-brand{height:76px;font-size:18px;font-weight:600;letter-spacing:-.7px;padding-left:8px}
 #ntdesk :is(.nt-brand b,.nt-avatar,.nt-symbol){display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#122d28;color:white}
 #ntdesk .nt-brand b{font:italic 25px Georgia}
-#ntdesk small{color:var(--muted);font-size:11px}
-#ntdesk .nt-rail small{margin:29px 12px 12px;letter-spacing:1.3px;font-size:10px}
+#ntdesk small{color:var(--muted);font-size:12px;font-weight:400;text-transform:none;letter-spacing:normal}
+#ntdesk .nt-rail small{margin:26px 12px 10px;letter-spacing:.08em;font-size:10.5px;font-weight:600;text-transform:uppercase}
 #ntdesk :is(.nt-tabs button,.nt-rail a){width:100%;padding:12px;color:#566263;border-radius:8px;margin:3px 0}
 #ntdesk .nt-rail a{margin-top:auto}
 #ntdesk .nt-tabs button:is(:hover,[aria-pressed=true]){color:#076e59;background:#e6f4ef}

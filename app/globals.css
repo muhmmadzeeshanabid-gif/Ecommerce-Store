@@ -3260,3 +3260,11 @@ img.fabricPhoto {
 .trackLookupForm button:disabled {
   opacity: 0.6;
 }
+.stepBody small,
+.historyTop small,
+.invoiceRow small,
+.bagOrderItemRow small {
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  font-weight: 400 !important;
+}
