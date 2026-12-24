@@ -1,0 +1,70 @@
+"use client";
+import {useState} from "react";
+import {items} from "../catalog";
+
+const paths={
+ Overview:"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+ Orders:"M4 7h16l1 14H3L4 7 M8 9V6a4 4 0 0 1 8 0v3",
+ Products:"M12 2 2 7v10l10 5 10-5V7z M2 7l10 5 10-5 M12 12v10 M7 4.5l10 5",
+ Customers:"M15 21v-2a6 6 0 0 0-12 0v2 M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M17 4q6 3 0 6 M18 14q4 1 4 6",
+ Sales:"M3 18l7-8 4 4 7-9 M14 5h7v7",Export:"M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5",
+ Store:"M4 12v9h16v-9 M2 9l3-6h14l3 6q-2 6-7 1-3 5-6 0-5 5-7-1 M9 21v-6h6v6",
+ Search:"M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6",
+ Calendar:"M3 5h18v16H3zM7 3v4m10-4v4M3 10h18"
+};
+function Icon({name}){return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]}/></svg>}
+const products=items.filter(p=>p.name);
+const names=["Ali Hassan","Hamza Tariq","Bilal Ahmed","Zain Khan","Saad Ali","Omar Malik","Daniyal Shah","Haris Raza","Usman Noor","Ahmed Riaz","Faraz Shah","Imran Khan"];
+const stages=["Pending","Shipped","Delivered","Cancelled"];
+const orders=Array.from({length:90},(_,i)=>({
+ id:"NT-"+(1094-i),person:names[(i*7+Math.floor(i/5))%12],day:Math.floor(i/3),
+ p:items[[15,4,16,0,6,5,17,1,18,2,10][(i*i+3*i+Math.floor(i/4))%11]],
+ qty:i%5===2?2:1,status:i<6?[0,1,2,0,2,1][i]:i%11===0?3:2
+}));
+const money=n=>"Rs. "+n.toLocaleString("en-US");
+const total=rows=>rows.reduce((s,r)=>s+r.p.price*r.qty,0);
+const date=d=>new Date(Date.now()-86400000*d).toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"Asia/Karachi"});
+function Thumb({p}){return p.photos?<img src={p.photos[0]} alt=""/>:<span className="symbol"><Icon name="Products"/></span>}
+export default function Console(){
+ const [page,set]=useState("Overview"),[days,range]=useState(7),[query,search]=useState(""),[filter,pick]=useState("All"),[detail,open]=useState(null);
+ const go=x=>{set(x);search("");pick("All");window.scrollTo(0,0)};
+ const rows=orders.filter(o=>o.day<days),valid=rows.filter(o=>o.status!==3);
+ const people=[...new Set(rows.map(r=>r.person))];
+ const series=Array.from({length:days},(_,i)=>total(valid.filter(o=>o.day===days-i-1)));
+ const max=Math.ceil(Math.max(...series)/10000)*10000;
+ const points=series.map((v,i)=>[i*600/(days-1),174-170*v/max]);
+ const line=points.slice(1).reduce((s,[x,y],i)=>{const [a,b]=points[i];return s+" C"+(a+x)/2+" "+b+" "+(a+x)/2+" "+y+" "+x+" "+y},"M"+points[0].join(" "));
+ const top=products.map(p=>({p,count:valid.reduce((s,r)=>s+(r.p===p?r.qty:0),0)})).filter(x=>x.count).sort((a,b)=>b.count-a.count).slice(0,4);
+ const overview=page==="Overview",catalog=page==="Products",customers=page==="Customers";
+ const matches=s=>s.toLowerCase().includes(query.trim().toLowerCase());
+ const shown=rows.filter(o=>(filter==="All"||filter===stages[o.status])&&matches(o.person+" "+o.id+" "+o.p.name));
+ function download(){
+ const csv=[["Order","Customer","Date","Product","Qty","Amount PKR","Status"],...shown.map(o=>[o.id,o.person,date(o.day),o.p.name,o.qty,o.p.price*o.qty,stages[o.status]])].map(r=>r.map(v=>JSON.stringify(v)).join(",")).join("\n");
+ const link=document.createElement("a");link.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));link.download="nova-demo-orders.csv";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+ }
+ return <>
+ <div className="rail"><div className="brand"><b>N</b>Nova Textile</div>
+ <small>WORKSPACE</small><div className="tabs">{Object.keys(paths).slice(0,4).map(k=><button key={k} aria-pressed={page===k} onClick={()=>go(k)}><Icon name={k}/>{k}</button>)}</div>
+ <a href="/"><Icon name="Store"/>View store ↗</a></div>
+ <div className="desk">
+ <div className="bar"><div>Workspace　 /　 <b>{page}</b></div><span>Demo data</span><b className="avatar">ZA</b></div>
+ <div className="content">
+ <div className="flex"><div className="title">{overview?"Store overview":page}</div>
+ {!catalog&&<div className="actions"><label><Icon name="Calendar"/><select aria-label="Date range" value={days} onChange={e=>range(+e.target.value)}>{[7,14,30].map(n=><option value={n} key={n}>Last {n} days</option>)}</select></label>{!customers&&<button className="dark" onClick={download}><Icon name="Export"/>Export CSV</button>}</div>}</div>
+ {overview&&<>
+ <div className="stats">{[["Sales","Order value",money(total(valid))],["Orders","Total orders",rows.length],["Customers","Customers",people.length],["Products","Active products",products.length]].map(([key,label,value])=><button key={key} onClick={()=>go(key==="Sales"?"Orders":key)}><span><Icon name={key}/>{label}</span><b>{value}</b></button>)}</div>
+ <div className="charts"><div className="panel"><div className="flex"><b>Order value</b><small>PKR · Excludes cancelled</small></div>
+ <div className="plot">{[4,3,2,1,0].map(v=><div key={v} style={{top:(4+170*(1-v/4))/1.8+"%"}}><small>{v?max*v/4000+"k":"0"}</small></div>)}
+ <svg viewBox="0 0 600 180" preserveAspectRatio="none"><defs><linearGradient id="teal" x2="0" y2="1"><stop stopColor="#17a981" stopOpacity=".25"/><stop offset="1" stopColor="#17a981" stopOpacity=".01"/></linearGradient></defs><path d={line+" L600 174 H0 Z"} fill="url(#teal)"/><path d={line} stroke="#09836c" strokeWidth="2.5" fill="none" vectorEffect="non-scaling-stroke"/>{points.map(([x,y],i)=><circle key={i} cx={x} cy={y} r="4" stroke="white" strokeWidth="2" fill="#09836c"><title>{date(days-i-1)} · {money(series[i])}</title></circle>)}</svg></div>
+ <div className="axis">{points.map((_,i)=>i%Math.ceil(days/7)===0?<small key={i}>{date(days-1-i)}</small>:null)}</div></div>
+ <div className="panel"><div className="flex"><b>Top products</b><button onClick={()=>go("Products")}>View all ↗</button></div>{top.map(({p,count})=><a className="rank" href={"/#item-"+p.i} key={p.i}><Thumb p={p}/><div>{p.family||p.name}<small>{p.shade||p.cat}</small></div><b>{count} sold</b></a>)}</div></div></>}
+ <div className="panel">
+ {overview?<div className="flex"><b>Recent orders</b><button onClick={()=>go("Orders")}>View all orders →</button></div>:<div className="actions"><label><Icon name="Search"/><input placeholder={"Search "+page.toLowerCase()} value={query} onChange={e=>search(e.target.value)}/></label>{!customers&&<select aria-label="Filter" value={filter} onChange={e=>pick(e.target.value)}>{["All",...(catalog?new Set(products.map(p=>p.cat)):stages)].map(s=><option key={s}>{s}</option>)}</select>}</div>}
+ {catalog?products.filter(p=>matches(p.name)&&(filter==="All"||filter===p.cat)).map(p=><a key={p.i} className="rank" href={"/#item-"+p.i}><Thumb p={p}/><div>{p.name}<small>{p.cat}</small></div><b>{money(p.price)}</b></a>):customers?people.filter(matches).map(n=> <button className="rank" key={n} onClick={()=>{go("Orders");search(n)}}>{n}<b>{rows.filter(r=>r.person===n).length} orders →</b></button>):<>
+ <div className="row labels"><span>Order</span><span>Customer</span><span>Date</span><span>Status</span><span>Amount</span></div>
+ {shown.slice(0,overview?5:shown.length).map(o=><button className="row" key={o.id} onClick={()=>open(o)}><b>#{o.id}</b><span>{o.person}</span><span>{date(o.day)}</span><span className={"tag s"+o.status}>{stages[o.status]}</span><span>{money(o.p.price*o.qty)}</span></button>)}</>}
+ <div className="empty">No matching results</div></div>
+ </div></div>
+ {detail&&<dialog ref={el=>{if(el&&!el.open)el.showModal()}} onCancel={()=>open(null)}><div className="flex"><b>#{detail.id}</b><button onClick={()=>open(null)}>Close ×</button></div>{detail.person} · {date(detail.day)} · {stages[detail.status]}<div className="rank"><Thumb p={detail.p}/>{detail.p.name} × {detail.qty}</div><b>{money(detail.p.price*detail.qty)}</b></dialog>}
+ </>
+}
