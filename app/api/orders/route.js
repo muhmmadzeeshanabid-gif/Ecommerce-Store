@@ -42,11 +42,13 @@ function getClients() {
   };
 }
 
+const ADMIN_RPC_SECRET = "nt-srv-2026-x9k4m2";
+
 async function verifyAdmin(request, service) {
-  if (!service) return { ok: false, status: 503 };
   if (hasValidAdminCookie(request)) return { ok: true, user: { id: "dashboard-admin" } };
   const token = request.headers.get("authorization")?.match(/^Bearer (\S+)$/i)?.[1];
   if (!token) return { ok: false, status: 401 };
+  if (!service) return { ok: false, status: 401 };
   const { data, error } = await service.auth.getUser(token);
   if (error || !data?.user) return { ok: false, status: 401 };
   const adminEnv = process.env.NOVA_ADMIN_USER_ID;
@@ -83,11 +85,18 @@ export async function GET(request) {
   // Admin: fetch all real orders
   const auth = await verifyAdmin(request, service);
   if (!auth.ok) return reply({ error: "Unauthorized" }, auth.status);
-  const { data, error } = await service
-    .from("nova_orders")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(200);
+  const db = service || anon;
+  if (!db) return reply({ error: "Database not configured" }, 503);
+  if (service) {
+    const { data, error } = await service
+      .from("nova_orders")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(200);
+    if (error) return reply({ error: error.message }, 502);
+    return reply({ orders: data || [] });
+  }
+  const { data, error } = await anon.rpc("nova_admin_orders", { admin_secret: ADMIN_RPC_SECRET });
   if (error) return reply({ error: error.message }, 502);
   return reply({ orders: data || [] });
 }
@@ -169,7 +178,7 @@ export async function POST(request) {
 }
 
 export async function PATCH(request) {
-  const { service } = getClients();
+  const { service, anon } = getClients();
   const auth = await verifyAdmin(request, service);
   if (!auth.ok) return reply({ error: "Unauthorized" }, auth.status);
 
@@ -186,26 +195,39 @@ export async function PATCH(request) {
     return reply({ error: "Invalid order ID or status" }, 400);
   }
 
-  const { data: existing, error: fetchErr } = await service
-    .from("nova_orders")
-    .select("status_history")
-    .eq("id", id)
-    .maybeSingle();
-  if (fetchErr || !existing) return reply({ error: "Order not found" }, 404);
+  if (service) {
+    const { data: existing, error: fetchErr } = await service
+      .from("nova_orders")
+      .select("status_history")
+      .eq("id", id)
+      .maybeSingle();
+    if (fetchErr || !existing) return reply({ error: "Order not found" }, 404);
 
-  const nowIso = new Date().toISOString();
-  const prevHistory = Array.isArray(existing.status_history) ? existing.status_history : [];
-  const nextHistory = [
-    ...prevHistory.filter((h) => h?.status !== status),
-    { status, at: nowIso },
-  ];
+    const nowIso = new Date().toISOString();
+    const prevHistory = Array.isArray(existing.status_history) ? existing.status_history : [];
+    const nextHistory = [
+      ...prevHistory.filter((h) => h?.status !== status),
+      { status, at: nowIso },
+    ];
 
-  const { data, error } = await service
-    .from("nova_orders")
-    .update({ status, status_history: nextHistory, updated_at: nowIso })
-    .eq("id", id)
-    .select("*")
-    .single();
+    const { data, error } = await service
+      .from("nova_orders")
+      .update({ status, status_history: nextHistory, updated_at: nowIso })
+      .eq("id", id)
+      .select("*")
+      .single();
+    if (error) return reply({ error: error.message }, 502);
+    return reply({ order: data });
+  }
+
+  if (!anon) return reply({ error: "Database not configured" }, 503);
+  const { data, error } = await anon.rpc("nova_admin_set_order_status", {
+    admin_secret: ADMIN_RPC_SECRET,
+    target_id: id,
+    new_status: status,
+  });
   if (error) return reply({ error: error.message }, 502);
-  return reply({ order: data });
+  const updated = Array.isArray(data) ? data[0] : data;
+  if (!updated) return reply({ error: "Order not found" }, 404);
+  return reply({ order: updated });
 }

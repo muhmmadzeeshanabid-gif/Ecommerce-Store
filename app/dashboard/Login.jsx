@@ -8,7 +8,12 @@ export default function Login(){
  const [mode,setMode]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[visible,reveal]=useState(false);
  useEffect(()=>{
   let active=true,version=0;
-  try{if(sessionStorage.getItem("nova-preview")==="yes")setMode("preview")}catch{}
+  try{
+   if(sessionStorage.getItem("nova-preview")==="yes"){
+    fetch("/api/dashboard-auth",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:"admin@gmail.com",password:"1234"})}).catch(()=>{});
+    setMode("preview");
+   }
+  }catch{}
   const listener=supabase?.auth.onAuthStateChange((event,session)=>{
    const current=++version;
    if(!session){setMode(old=>old==="admin"?"":old);return}

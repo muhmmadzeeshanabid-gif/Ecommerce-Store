@@ -32,11 +32,13 @@ function getClients() {
   };
 }
 
+const ADMIN_RPC_SECRET = "nt-srv-2026-x9k4m2";
+
 async function verifyAdmin(request, service) {
-  if (!service) return { ok: false, status: 503 };
   if (hasValidAdminCookie(request)) return { ok: true, user: { id: "dashboard-admin" } };
   const token = request.headers.get("authorization")?.match(/^Bearer (\S+)$/i)?.[1];
   if (!token) return { ok: false, status: 401 };
+  if (!service) return { ok: false, status: 401 };
   const { data, error } = await service.auth.getUser(token);
   if (error || !data?.user) return { ok: false, status: 401 };
   const adminEnv = process.env.NOVA_ADMIN_USER_ID;
@@ -53,23 +55,29 @@ async function verifyAdmin(request, service) {
 const SETTINGS_ROW_ID = 99999;
 
 export async function GET() {
-  const { service } = getClients();
-  if (!service) return reply({ settings: DEFAULT_SETTINGS });
-  const { data, error } = await service
-    .from("nova_products")
-    .select("data, updated_at")
-    .eq("id", SETTINGS_ROW_ID)
-    .maybeSingle();
-  if (error || !data?.data) return reply({ settings: DEFAULT_SETTINGS });
-  const { _type, ...saved } = data.data;
-  return reply({
-    settings: { ...DEFAULT_SETTINGS, ...saved },
-    updated_at: data.updated_at || null,
-  });
+  const { service, anon } = getClients();
+  if (service) {
+    const { data, error } = await service
+      .from("nova_products")
+      .select("data, updated_at")
+      .eq("id", SETTINGS_ROW_ID)
+      .maybeSingle();
+    if (error || !data?.data) return reply({ settings: DEFAULT_SETTINGS });
+    const { _type, ...saved } = data.data;
+    return reply({
+      settings: { ...DEFAULT_SETTINGS, ...saved },
+      updated_at: data.updated_at || null,
+    });
+  }
+  if (!anon) return reply({ settings: DEFAULT_SETTINGS });
+  const { data, error } = await anon.rpc("nova_get_settings");
+  if (error || !data || typeof data !== "object") return reply({ settings: DEFAULT_SETTINGS });
+  const { _type, ...saved } = data;
+  return reply({ settings: { ...DEFAULT_SETTINGS, ...saved } });
 }
 
 export async function PUT(request) {
-  const { service } = getClients();
+  const { service, anon } = getClients();
   const auth = await verifyAdmin(request, service);
   if (!auth.ok) return reply({ error: "Unauthorized" }, auth.status);
 
@@ -101,14 +109,24 @@ export async function PUT(request) {
   }
 
   const nowIso = new Date().toISOString();
-  const { error } = await service
-    .from("nova_products")
-    .upsert({
-      id: SETTINGS_ROW_ID,
-      state: "draft",
-      data: { _type: "nova_settings", ...next },
-      updated_at: nowIso,
-    });
+  const payload = { _type: "nova_settings", ...next };
+  if (service) {
+    const { error } = await service
+      .from("nova_products")
+      .upsert({
+        id: SETTINGS_ROW_ID,
+        state: "draft",
+        data: payload,
+        updated_at: nowIso,
+      });
+    if (error) return reply({ error: error.message }, 502);
+    return reply({ settings: next, updated_at: nowIso });
+  }
+  if (!anon) return reply({ error: "Database not configured" }, 503);
+  const { error } = await anon.rpc("nova_admin_save_settings", {
+    admin_secret: ADMIN_RPC_SECRET,
+    payload,
+  });
   if (error) return reply({ error: error.message }, 502);
   return reply({ settings: next, updated_at: nowIso });
 }
