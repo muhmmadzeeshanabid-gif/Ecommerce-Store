@@ -3774,3 +3774,52 @@ img.fabricPhoto {
 .profileMenuBtnLeft svg{color:#52524c;flex:none}
 .profileCountBadge{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 8px;border-radius:999px;background:#f0efe9;color:#171715;font-size:12px;font-weight:700}
 .logoutBtn{display:inline-flex!important;align-items:center;justify-content:center;gap:8px;border-radius:12px!important}
+
+/* === Navbar Profile Dropdown & Dedicated Order History Page === */
+.profileDrop{position:absolute;top:calc(100% + 10px);right:0;width:min(300px,90vw);background:#fff;border:1px solid #e6e4de;border-radius:16px;box-shadow:0 16px 42px rgba(0,0,0,.13);z-index:40;overflow:hidden;color:#171715;text-align:left}
+.profileDropHead{display:flex;align-items:center;gap:12px;padding:15px 16px;background:#f8f7f4;border-bottom:1px solid #eceae4}
+.avatarDrop{width:44px!important;height:44px!important;border-radius:50%!important;object-fit:cover;position:static!important;flex:none}
+.profileDropInfo{min-width:0;flex:1}
+.profileDropInfo b{display:block;font-size:14.5px;font-weight:700;color:#171715;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profileDropInfo span{display:block;font-size:12.5px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.profileDropMenu{display:grid;gap:6px;padding:10px}
+.profileDropMenu button{display:flex!important;align-items:center!important;justify-content:space-between!important;width:100%!important;height:auto!important;padding:11px 12px!important;border-radius:10px!important;border:1px solid transparent!important;background:transparent!important;color:#171715!important;font-size:13.5px!important;text-align:left;transition:background .15s}
+.profileDropMenu button:hover{background:#f5f4f0!important}
+.profileDropFoot{padding:10px;border-top:1px solid #eceae4}
+.profileDropLogout{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px;width:100%!important;height:auto!important;padding:10px 12px!important;border-radius:10px!important;background:#fef2f2!important;color:#b91c1c!important;font-size:13.5px!important;font-weight:600!important}
+.profileDropLogout:hover{background:#fee2e2!important}
+.profileDropConfirm{display:flex;flex-direction:column;gap:8px;padding:4px 2px;font-size:13px;color:#333;text-align:center}
+.profileDropConfirm>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.profileDropCancel,.profileDropYes{width:100%!important;height:auto!important;padding:8px 10px!important;border-radius:8px!important;font-size:12.5px!important;font-weight:600!important}
+.profileDropCancel{border:1px solid #ddd!important;background:#fff!important;color:#333!important}
+.profileDropYes{background:#b91c1c!important;color:#fff!important}
+
+.historyPage{max-width:1080px;margin:0 auto;padding-top:32px;padding-bottom:64px}
+.historyPageHead{margin-bottom:26px}
+.historyPageHead h1{margin:0 0 8px;font-size:clamp(26px,3.2vw,38px)}
+.historyPageHead p{margin:0;color:#5c5c56;font-size:15px}
+.historyEmptyBox{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:56px 24px;border:1px solid #e7e5df;border-radius:16px;background:#faf9f6;color:#555}
+.historyEmptyBox b{font-size:17px;color:#171715}
+.historyEmptyBox p{margin:0;font-size:14px;max-width:42ch}
+.historyPageGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
+.historyPageCard{display:flex;flex-direction:column;border:1px solid #e6e4de;border-radius:16px;background:#fff;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.03)}
+.historyPageTop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid #efede7}
+.historyPageTop b{display:block;font-size:15.5px;color:#171715}
+.historyPageTop small{display:block;font-size:12.5px;color:#6b6b64;margin-top:3px;text-transform:none;letter-spacing:0;font-weight:400}
+.historyPageItems{display:flex;flex-direction:column;gap:10px;padding:14px 0;flex:1}
+.historyPageLine{display:flex;align-items:center;gap:12px}
+.historyPageThumb{width:46px;height:56px;border-radius:8px;overflow:hidden;position:relative;flex:none;background:#f0eee8}
+.historyPageThumb img,.historyPageThumb>div{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.historyPageItemInfo{min-width:0;flex:1}
+.historyPageItemInfo b{display:block;font-size:14px;color:#171715;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.historyPageItemInfo small{display:block;font-size:12px;color:#6b6b64;margin-top:2px;text-transform:none;letter-spacing:0;font-weight:400}
+.historyPageLine>span{font-size:13.5px;font-weight:600;color:#171715;white-space:nowrap}
+.historyPageFoot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;border-top:1px solid #efede7}
+.historyPageTotal small{display:block;font-size:11.5px;color:#6b6b64;text-transform:none;letter-spacing:0;font-weight:500}
+.historyPageTotal b{font-size:17px;color:#171715}
+.historyInvoiceBtn{display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:10px;background:#171715;color:#fff;font-size:13.5px;font-weight:600;transition:opacity .15s}
+.historyInvoiceBtn:hover{opacity:.88}
+.historyInvoiceWrap{max-width:680px;margin:0 auto}
+@media(max-width:640px){
+ .historyPageGrid{grid-template-columns:1fr}
+}

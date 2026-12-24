@@ -47,7 +47,7 @@ function resizeImageToDataUrl(file) {
   });
 }
 
-function InvoiceView({ order, user, onBack }) {
+export function InvoiceView({ order, user, onBack }) {
   const subtotal = order.lines.reduce((sum, l) => sum + l.price * l.q, 0);
   const shipping = subtotal > 5000 ? 0 : 250;
   const total = subtotal + shipping;
@@ -130,6 +130,7 @@ export default function AuthModal({
   user,
   onLogin,
   onLogout,
+  onClose,
   historyOrders = [],
   initialView = "main",
 }) {
@@ -403,10 +404,11 @@ export default function AuthModal({
           onClick={() => {
             setError("");
             setNotice("");
-            setView("main");
+            if (initialView === "edit" && onClose) onClose();
+            else setView("main");
           }}
         >
-          ← Back to Profile
+          ← {initialView === "edit" ? "Close" : "Back to Profile"}
         </button>
         <h2>Edit Profile</h2>
         <div className="editAvatarRow">

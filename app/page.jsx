@@ -9,21 +9,24 @@ import {
   ClipboardCheck,
   Heart,
   Home,
+  LogOut,
   Mail,
   MapPin,
   Menu,
   Package,
   Receipt,
+  ReceiptText,
   Search,
   Send,
   ShoppingBag,
   Truck,
   User,
+  UserPen,
 } from "lucide-react";
 import {useCatalog} from "./useCatalog";
 import {defaults} from "./products";
 import Coin from "./Coin";
-import AuthModal, { makeAvatarDataUrl } from "./AuthModal";
+import AuthModal, { InvoiceView, makeAvatarDataUrl } from "./AuthModal";
 import { supabase } from "./supabase";
 import {
   items,
@@ -571,22 +574,32 @@ export default function Store() {
     record(nextOrders);
     try { localStorage.setItem("nova-orders", JSON.stringify(nextOrders)); } catch {}
   }
-  function visit(name){show("");toggle(false);location.hash=name}
-  const [menu,toggle]=useState(false), [query,search]=useState(""), [searchOpen,setSearchOpen]=useState(false);
+  function visit(name){show("");toggle(false);setProfileOpen(false);setSearchOpen(false);location.hash=name}
+  const [menu,toggle]=useState(false), [query,search]=useState(""), [searchOpen,setSearchOpen]=useState(false), [profileOpen,setProfileOpen]=useState(false), [confirmLogout,setConfirmLogout]=useState(false);
   const searchWrap = useRef(null);
   useEffect(() => {
-    if (!searchOpen) return;
+    if (!searchOpen && !profileOpen) return;
     const onDocClick = (e) => {
-      if (searchWrap.current && !searchWrap.current.contains(e.target)) setSearchOpen(false);
+      if (searchWrap.current && !searchWrap.current.contains(e.target)) {
+        setSearchOpen(false);
+        setProfileOpen(false);
+        setConfirmLogout(false);
+      }
     };
-    const onKey = (e) => { if (e.key === "Escape") setSearchOpen(false); };
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        setSearchOpen(false);
+        setProfileOpen(false);
+        setConfirmLogout(false);
+      }
+    };
     document.addEventListener("mousedown", onDocClick);
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("mousedown", onDocClick);
       document.removeEventListener("keydown", onKey);
     };
-  }, [searchOpen]);
+  }, [searchOpen, profileOpen]);
   const [subFilter, setSubFilter] = useState(""),
     [openNav, setOpenNav] = useState(""),
     [bagOrderQuery, setBagOrderQuery] = useState(""),
@@ -702,7 +715,7 @@ export default function Store() {
         show("");
         return;
       }
-      const dest=["#bag","#wishlist","#catalog","#checkout","#confirmed","#track"].includes(hash)?hash.slice(1):"";
+      const dest=["#bag","#wishlist","#catalog","#checkout","#confirmed","#track","#history"].includes(hash)?hash.slice(1):"";
       setPage(dest);setOpenNav("");toggle(false);
       open(p?.name ? p : null);
       show("");
@@ -738,6 +751,8 @@ export default function Store() {
       title = "Checkout | Nova Textile";
     } else if (page === "track") {
       title = "Track Your Order | Nova Textile";
+    } else if (page === "history") {
+      title = "Order History & Invoices | Nova Textile";
     } else if (page === "bag") {
       title = "Shopping Bag | Nova Textile";
     } else if (page === "wishlist") {
@@ -966,7 +981,42 @@ export default function Store() {
           <button type="button" className="navSale" onClick={()=>go("Sale","","sale")}>Sale</button>
         </nav>
         <div className="actions" ref={searchWrap}>
-          {["search","account","wishlist","track","bag"].map(t=><button key={t} className={t==="track"&&activeOrders.length>0?"trackActionBtn hasActive":undefined} aria-label={t==="account"&&user?user.name:t==="track"?"Track Order":t} aria-expanded={t==="search"?searchOpen:undefined} title={t==="account"&&user?user.name:t==="track"?(activeOrders.length>0?`Track Order (${activeOrders.length} active)`:"Track Order"):undefined} onClick={()=>{toggle(false);if(t==="search"){show("");setSearchOpen(v=>!v)}else if(["bag","wishlist","track"].includes(t)){setSearchOpen(false);visit(t)}else{setSearchOpen(false);show(t)}}}>{t==="account"&&user?<img className="avatarImg avatarNav" src={user.photo||makeAvatarDataUrl(user.name)} alt={user.name}/>:<Icon name={t}/>}{t==="wishlist"&&saved.length>0&&<sup>{saved.length}</sup>}{t==="track"&&activeOrders.length>0&&<sup className="trackLiveBadge">{activeOrders.length}</sup>}{t==="bag"&&cart.length>0&&<sup>{cart.reduce((n,p)=>n+p.q,0)}</sup>}</button>)}
+          {["search","account","wishlist","track","bag"].map(t=><button key={t} className={t==="track"&&activeOrders.length>0?"trackActionBtn hasActive":undefined} aria-label={t==="account"&&user?user.name:t==="track"?"Track Order":t} aria-expanded={t==="search"?searchOpen:t==="account"&&user?profileOpen:undefined} title={t==="account"&&user?user.name:t==="track"?(activeOrders.length>0?`Track Order (${activeOrders.length} active)`:"Track Order"):undefined} onClick={()=>{toggle(false);if(t==="search"){show("");setProfileOpen(false);setSearchOpen(v=>!v)}else if(t==="account"){setSearchOpen(false);if(user){setConfirmLogout(false);setProfileOpen(v=>!v)}else{show("account")}}else if(["bag","wishlist","track"].includes(t)){setSearchOpen(false);setProfileOpen(false);visit(t)}else{setSearchOpen(false);setProfileOpen(false);show(t)}}}>{t==="account"&&user?<img className="avatarImg avatarNav" src={user.photo||makeAvatarDataUrl(user.name)} alt={user.name}/>:<Icon name={t}/>}{t==="wishlist"&&saved.length>0&&<sup>{saved.length}</sup>}{t==="track"&&activeOrders.length>0&&<sup className="trackLiveBadge">{activeOrders.length}</sup>}{t==="bag"&&cart.length>0&&<sup>{cart.reduce((n,p)=>n+p.q,0)}</sup>}</button>)}
+          {profileOpen && user && (
+            <div className="profileDrop" role="dialog" aria-label="My Profile">
+              <div className="profileDropHead">
+                <img className="avatarImg avatarDrop" src={user.photo||makeAvatarDataUrl(user.name)} alt={user.name}/>
+                <div className="profileDropInfo">
+                  <b>{user.name}</b>
+                  <span>{user.email}</span>
+                </div>
+              </div>
+              <div className="profileDropMenu">
+                <button type="button" onClick={()=>{setProfileOpen(false);show("edit")}}>
+                  <span className="profileMenuBtnLeft"><UserPen size={16} strokeWidth={2} aria-hidden="true"/><span>Edit Profile</span></span>
+                </button>
+                <button type="button" onClick={()=>{setProfileOpen(false);visit("history")}}>
+                  <span className="profileMenuBtnLeft"><ReceiptText size={16} strokeWidth={2} aria-hidden="true"/><span>Order History &amp; Invoices</span></span>
+                  <span className="profileCountBadge">{historyOrders.length}</span>
+                </button>
+              </div>
+              <div className="profileDropFoot">
+                {confirmLogout ? (
+                  <div className="profileDropConfirm">
+                    <span>Logout from account?</span>
+                    <div>
+                      <button type="button" className="profileDropCancel" onClick={()=>setConfirmLogout(false)}>Cancel</button>
+                      <button type="button" className="profileDropYes" onClick={async()=>{setConfirmLogout(false);setProfileOpen(false);await handleLogout()}}>Logout</button>
+                    </div>
+                  </div>
+                ) : (
+                  <button type="button" className="profileDropLogout" onClick={()=>setConfirmLogout(true)}>
+                    <LogOut size={15} strokeWidth={2} aria-hidden="true"/><span>Logout</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
           {searchOpen && (
             <div className="searchDrop" role="dialog" aria-label="Search products">
               <div className="searchDropRow">
@@ -1007,7 +1057,8 @@ export default function Store() {
       </a>
       {page==="checkout" ? <div key="view-checkout"><Checkout lines={rows} submit={confirmOrder} direct={direct} user={user} settings={storeSettings}/></div> :
        page==="confirmed" ? <div key="view-confirmed"><Confirmation order={orders[0]} settings={storeSettings}/></div> :
-       page==="track" ? <div key="view-track"><Tracking orders={orders.filter(o=>!isOrderReceived(o))} historyCount={historyOrders.length} settings={storeSettings} onMarkReceived={markOrderReceived} onOpenHistory={()=>show("history")} onTrackFound={(found)=>{const next=[found,...orders.filter(x=>x.id!==found.id)].slice(0,20);record(next);try{localStorage.setItem("nova-orders",JSON.stringify(next))}catch{}}}/></div> :
+       page==="track" ? <div key="view-track"><Tracking orders={orders.filter(o=>!isOrderReceived(o))} historyCount={historyOrders.length} settings={storeSettings} onMarkReceived={markOrderReceived} onOpenHistory={()=>visit("history")} onTrackFound={(found)=>{const next=[found,...orders.filter(x=>x.id!==found.id)].slice(0,20);record(next);try{localStorage.setItem("nova-orders",JSON.stringify(next))}catch{}}}/></div> :
+       page==="history" ? <div key="view-history"><OrderHistoryPage orders={historyOrders} user={user}/></div> :
        page==="catalog" ? <div key="view-catalog" className="wrap" id="products"><a className="backShop" href="#products">← Back to store</a>
             {filters}
             <div id="grid" className="productGrid">
@@ -1036,7 +1087,7 @@ export default function Store() {
         <section className="wrap relatedItems"><h2>You May Also Like</h2>
           <div className="productGrid">{items.filter(p=>p.name&&p.i!==current.i).sort((a,b)=>Number(b.cat===current.cat)-Number(a.cat===current.cat)).slice(0,4).map(renderCard)}</div>
         </section></div>
-      ) : (!routeReady || (typeof window !== "undefined" && /^#(item-\d+|product\/|collection\/|bag$|wishlist$|catalog$|checkout$|confirmed$|track$)/i.test(window.location.hash))) ? (
+      ) : (!routeReady || (typeof window !== "undefined" && /^#(item-\d+|product\/|collection\/|bag$|wishlist$|catalog$|checkout$|confirmed$|track$|history$)/i.test(window.location.hash))) ? (
         <div key="view-loading" style={{ minHeight: "65vh" }} />
       ) : (
         <div key="view-home">
@@ -1071,7 +1122,7 @@ export default function Store() {
         {modal==="search"?<div className="find"><h2>Search</h2>
           <input autoFocus type="search" placeholder="Search products" value={query} onChange={e=>search(e.target.value)}/>
           {matches.length?matches.map(p=><a key={p.i} href={"#item-"+p.i} onClick={()=>show("")}>{p.name} ↗</a>):<p>No matching products</p>}
-        </div>:(modal==="account"||modal==="history")?<AuthModal key={modal} initialView={modal==="history"?"history":"main"} user={user} onLogin={handleLogin} onLogout={handleLogout} onClose={()=>show("")} onVisit={visit} savedCount={saved.length} bagCount={cart.reduce((n,p)=>n+p.q,0)} activeOrderCount={activeOrders.length} historyOrders={historyOrders}/>:null}
+        </div>:(modal==="account"||modal==="history"||modal==="edit")?<AuthModal key={modal} initialView={modal==="history"?"history":modal==="edit"?"edit":"main"} user={user} onLogin={handleLogin} onLogout={handleLogout} onClose={()=>show("")} onVisit={visit} savedCount={saved.length} bagCount={cart.reduce((n,p)=>n+p.q,0)} activeOrderCount={activeOrders.length} historyOrders={historyOrders}/>:null}
       </dialog>
     </>
   );
@@ -1582,4 +1633,66 @@ function Tracking({orders,historyCount,settings=DEFAULT_STORE_SETTINGS,onMarkRec
     </div>
   ) : <p style={{margin:"24px 0",textAlign:"center"}}>No active orders right now. Enter your Tracking ID above to track an order.</p>}
  </section>
+}
+function OrderHistoryPage({orders,user}){
+ const [selectedOrder,setSelectedOrder]=useState(null);
+ if(selectedOrder){
+  return <section className="wrap orderPage historyPage">
+   <div className="historyInvoiceWrap">
+    <InvoiceView order={selectedOrder} user={user} onBack={()=>setSelectedOrder(null)}/>
+   </div>
+  </section>;
+ }
+ return <section className="wrap orderPage historyPage">
+  <div className="historyPageHead">
+   <h1>Order History &amp; Invoices</h1>
+   <p>All your delivered &amp; completed Nova Textile orders. Open any order to view or print your invoice.</p>
+  </div>
+  {orders.length===0 ? (
+   <div className="historyEmptyBox">
+    <ReceiptText size={32} strokeWidth={1.6} aria-hidden="true"/>
+    <b>No completed orders yet</b>
+    <p>Once an order is delivered, it will appear here with its downloadable invoice.</p>
+   </div>
+  ) : (
+   <div className="historyPageGrid">
+    {orders.map((ord)=>{
+     const subtotal=ord.lines.reduce((s,l)=>s+l.price*l.q,0);
+     const total=subtotal+(subtotal>5000?0:250);
+     return <div className="historyPageCard" key={ord.id}>
+      <div className="historyPageTop">
+       <div>
+        <b>#{ord.id}</b>
+        <small>{ord.date} · {ord.payment||"Cash on Delivery (COD)"}</small>
+       </div>
+       <span className="invoiceStatus">Delivered</span>
+      </div>
+      <div className="historyPageItems">
+       {ord.lines.map((l,idx)=>{
+        const prod=items.find(p=>p.name===l.name);
+        return <div className="historyPageLine" key={idx}>
+         {prod&&<div className="historyPageThumb"><Photo i={prod.i} c={Math.max(0,shades.findIndex(c=>l.variant.startsWith(c)))}/></div>}
+         <div className="historyPageItemInfo">
+          <b>{l.name}</b>
+          <small>{l.variant} · Qty {l.q}</small>
+         </div>
+         <span>{money(l.price*l.q)}</span>
+        </div>;
+       })}
+      </div>
+      <div className="historyPageFoot">
+       <div className="historyPageTotal">
+        <small>Total Paid</small>
+        <b>{money(total)}</b>
+       </div>
+       <button type="button" className="historyInvoiceBtn" onClick={()=>setSelectedOrder(ord)}>
+        <ReceiptText size={15} strokeWidth={2} aria-hidden="true"/>
+        <span>View Invoice</span>
+       </button>
+      </div>
+     </div>;
+    })}
+   </div>
+  )}
+ </section>;
 }
