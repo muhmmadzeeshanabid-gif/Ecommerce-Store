@@ -174,6 +174,7 @@ export default function Console({preview,exitPreview}){
   }
   return map;
  },new Map()).values()).sort((a,b)=>b.lastOrderTs-a.lastOrderTs);
+ const matches=s=>String(s||"").toLowerCase().includes(query.trim().toLowerCase());
  const shownCustomers=customerList.filter(c=>matches([c.name,c.phone,c.city,c.email,c.address].join(" ")));
  const repeatCustomerCount=customerList.filter(c=>c.ordersCount>1).length;
  const customerRevenue=customerList.reduce((s,c)=>s+c.totalSpent,0);
@@ -187,7 +188,6 @@ export default function Console({preview,exitPreview}){
  const line=points.slice(1).reduce((s,[x,y],i)=>{const [a,b]=points[i];return s+" C"+(a+x)/2+" "+b+" "+(a+x)/2+" "+y+" "+x+" "+y},"M"+points[0].join(" "));
  const top=products.map(p=>({p,count:validOrders.reduce((s,r)=>s+(Array.isArray(r.lines)?r.lines.reduce((k,l)=>k+(l.name===p.name?Number(l.q||1):0),0):0),0)})).filter(x=>x.count).sort((a,b)=>b.count-a.count).slice(0,4);
  const overview=page==="Overview",catalog=page==="Products",customers=page==="Customers",pendingPage=page==="Pending",completedPage=page==="Completed";
- const matches=s=>String(s||"").toLowerCase().includes(query.trim().toLowerCase());
  const pendingOrders=allOrders.filter(o=>["accepted","processing","dispatched","out_for_delivery"].includes(o.status));
  const completedOrders=allOrders.filter(o=>o.status==="delivered");
  const pageOrderPool=pendingPage?pendingOrders:completedPage?completedOrders:allOrders;
