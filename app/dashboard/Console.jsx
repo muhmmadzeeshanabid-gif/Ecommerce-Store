@@ -1,5 +1,6 @@
 "use client";
-import {useState} from "react";
+import {useState,useEffect} from "react";
+import {Settings,Users,Tools,useControls,palette} from "./controls";
 import {items} from "../catalog";
 
 const paths={
@@ -7,6 +8,12 @@ const paths={
  Orders:"M4 7h16l1 14H3L4 7 M8 9V6a4 4 0 0 1 8 0v3",
  Products:"M12 2 2 7v10l10 5 10-5V7z M2 7l10 5 10-5 M12 12v10 M7 4.5l10 5",
  Customers:"M15 21v-2a6 6 0 0 0-12 0v2 M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M17 4q6 3 0 6 M18 14q4 1 4 6",
+ Users:"M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0",
+ Settings:"M3 6h5m4 0h9M3 18h9m4 0h5M8 4h4v4H8zM12 16h4v4h-4z",
+ Bell:"M4 17h16l-2-4V9a6 6 0 0 0-12 0v4z M10 20q2 3 4 0",
+ Moon:"M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z",
+ Sun:"M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1",
+ Menu:"M3 6h18M3 12h18M3 18h18",Left:"M15 6l-6 6 6 6",Right:"M9 6l6 6-6 6",
  Sales:"M3 18l7-8 4 4 7-9 M14 5h7v7",Export:"M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5",
  Store:"M4 12v9h16v-9 M2 9l3-6h14l3 6q-2 6-7 1-3 5-6 0-5 5-7-1 M9 21v-6h6v6",
  Search:"M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6",
@@ -27,7 +34,10 @@ const date=d=>new Date(Date.now()-86400000*d).toLocaleDateString("en-GB",{day:"n
 function Thumb({p}){return p.photos?<img src={p.photos[0]} alt=""/>:<span className="nt-symbol"><Icon name="Products"/></span>}
 export default function Console(){
  const [page,set]=useState("Overview"),[days,range]=useState(7),[query,search]=useState(""),[filter,pick]=useState("All"),[detail,open]=useState(null);
- const go=x=>{set(x);search("");pick("All");window.scrollTo(0,0)};
+ const ui=useControls();
+ useEffect(()=>{function route(){const tab=Object.keys(paths).slice(0,6).find(k=>"#"+k.toLowerCase()===location.hash);set(tab||"Overview");search("");pick("All");open(null)}route();window.addEventListener("hashchange",route);return ()=>window.removeEventListener("hashchange",route)},[]);
+ const accent=palette[ui.prefs.color];
+ const go=x=>{location.hash=x.toLowerCase();ui.pop("");ui.drawer(false);set(x);search("");pick("All");window.scrollTo(0,0)};
  const rows=orders.filter(o=>o.day<days),valid=rows.filter(o=>o.status!==3);
  const people=[...new Set(rows.map(r=>r.person))];
  const series=Array.from({length:days},(_,i)=>total(valid.filter(o=>o.day===days-i-1)));
@@ -42,20 +52,22 @@ export default function Console(){
  const csv=[["Order","Customer","Date","Product","Qty","Amount PKR","Status"],...shown.map(o=>[o.id,o.person,date(o.day),o.p.name,o.qty,o.p.price*o.qty,stages[o.status]])].map(r=>r.map(v=>JSON.stringify(v)).join(",")).join("\n");
  const link=document.createElement("a");link.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));link.download="nova-demo-orders.csv";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
  }
- return <>
- <div className="nt-rail"><div className="nt-brand"><b>N</b>Nova Textile</div>
- <small>WORKSPACE</small><div className="nt-tabs">{Object.keys(paths).slice(0,4).map(k=><button key={k} aria-pressed={page===k} onClick={()=>go(k)}><Icon name={k}/>{k}</button>)}</div>
- <a href="/"><Icon name="Store"/>View store ↗</a></div>
+ return <div className={["nt-shell",ui.prefs.dark?"night":"",ui.prefs.collapsed?"mini":"",ui.mobile?"opened":""].join(" ")} style={{"--accent":accent}}>
+ {ui.mobile&&<button className="nt-shade" aria-label="Dismiss sidebar" onClick={ui.toggle}/>}
+ <div className="nt-rail"><div className="nt-brand"><b>N</b><em>Nova Textile</em><button aria-label="Toggle sidebar" onClick={ui.toggle}><Icon name={ui.prefs.collapsed&&!ui.mobile?"Right":"Left"}/></button></div>
+ <small>WORKSPACE</small><div className="nt-tabs">{Object.keys(paths).slice(0,6).map(k=><button key={k} title={k} aria-label={k} aria-pressed={page===k} onClick={()=>go(k)}><Icon name={k}/><em>{k}</em></button>)}</div>
+ <a href="/" title="View store"><Icon name="Store"/><em>View store ↗</em></a></div>
  <div className="nt-desk">
- <div className="nt-bar"><div>Workspace　 /　 <b>{page}</b></div><span>Demo data</span><b className="nt-avatar">ZA</b></div>
+ <div className="nt-bar"><button aria-label="Menu" onClick={ui.toggle}><Icon name="Menu"/></button><b>{page}</b>{page!=="Settings"&&page!=="Users"&&!catalog&&<span>Demo data</span>}<Tools ui={ui} Icon={Icon} go={go}/></div>
  <div className="nt-content">
  <div className="nt-flex"><div className="nt-title">{overview?"Store overview":page}</div>
- {!catalog&&<div className="nt-actions"><label><Icon name="Calendar"/><select aria-label="Date range" value={days} onChange={e=>range(+e.target.value)}>{[7,14,30].map(n=><option value={n} key={n}>Last {n} days</option>)}</select></label>{!customers&&<button className="nt-dark" onClick={download}><Icon name="Export"/>Export CSV</button>}</div>}</div>
+ {page!=="Settings"&&page!=="Users"&&!catalog&&<div className="nt-actions"><label><Icon name="Calendar"/><select aria-label="Date range" value={days} onChange={e=>range(+e.target.value)}>{[7,14,30].map(n=><option value={n} key={n}>Last {n} days</option>)}</select></label>{!customers&&<button className="nt-dark" onClick={download}><Icon name="Export"/>Export CSV</button>}</div>}</div>
+ {page==="Settings"?<Settings ui={ui}/>:page==="Users"?<Users ui={ui} key={ui.me?.id||"guest"}/>:<>
  {overview&&<>
  <div className="nt-stats">{[["Sales","Order value",money(total(valid))],["Orders","Total orders",rows.length],["Customers","Customers",people.length],["Products","Active products",products.length]].map(([key,label,value])=><button key={key} onClick={()=>go(key==="Sales"?"Orders":key)}><span><Icon name={key}/>{label}</span><b>{value}</b></button>)}</div>
  <div className="nt-charts"><div className="nt-panel"><div className="nt-flex"><b>Order value</b><small>PKR · Excludes cancelled</small></div>
  <div className="nt-plot">{[4,3,2,1,0].map(v=><div key={v} style={{top:(4+170*(1-v/4))/1.8+"%"}}><small>{v?max*v/4000+"k":"0"}</small></div>)}
- <svg viewBox="0 0 600 180" preserveAspectRatio="none"><defs><linearGradient id="teal" x2="0" y2="1"><stop stopColor="#17a981" stopOpacity=".25"/><stop offset="1" stopColor="#17a981" stopOpacity=".01"/></linearGradient></defs><path d={line+" L600 174 H0 Z"} fill="url(#teal)"/><path d={line} stroke="#09836c" strokeWidth="2.5" fill="none" vectorEffect="non-scaling-stroke"/>{points.map(([x,y],i)=><circle key={i} cx={x} cy={y} r="4" stroke="white" strokeWidth="2" fill="#09836c"><title>{date(days-i-1)} · {money(series[i])}</title></circle>)}</svg></div>
+ <svg viewBox="0 0 600 180" preserveAspectRatio="none"><defs><linearGradient id="teal" x2="0" y2="1"><stop stopColor={accent} stopOpacity=".25"/><stop offset="1" stopColor={accent} stopOpacity=".01"/></linearGradient></defs><path d={line+" L600 174 H0 Z"} fill="url(#teal)"/><path d={line} stroke={accent} strokeWidth="2.5" fill="none" vectorEffect="non-scaling-stroke"/>{points.map(([x,y],i)=><circle key={i} cx={x} cy={y} r="4" stroke="white" strokeWidth="2" fill={accent}><title>{date(days-i-1)} · {money(series[i])}</title></circle>)}</svg></div>
  <div className="nt-axis">{points.map((_,i)=>i%Math.ceil(days/7)===0?<small key={i}>{date(days-1-i)}</small>:null)}</div></div>
  <div className="nt-panel"><div className="nt-flex"><b>Top products</b><button onClick={()=>go("Products")}>View all ↗</button></div>{top.map(({p,count})=><a className="nt-rank" href={"/#item-"+p.i} key={p.i}><Thumb p={p}/><div>{p.family||p.name}<small>{p.shade||p.cat}</small></div><b>{count} sold</b></a>)}</div></div></>}
  <div className="nt-panel">
@@ -63,8 +75,8 @@ export default function Console(){
  {catalog?products.filter(p=>matches(p.name)&&(filter==="All"||filter===p.cat)).map(p=><a key={p.i} className="nt-rank" href={"/#item-"+p.i}><Thumb p={p}/><div>{p.name}<small>{p.cat}</small></div><b>{money(p.price)}</b></a>):customers?people.filter(matches).map(n=> <button className="nt-rank" key={n} onClick={()=>{go("Orders");search(n)}}>{n}<b>{rows.filter(r=>r.person===n).length} orders →</b></button>):<>
  <div className="nt-row nt-labels"><span>Order</span><span>Customer</span><span>Date</span><span>Status</span><span>Amount</span></div>
  {shown.slice(0,overview?5:shown.length).map(o=><button className="nt-row" key={o.id} onClick={()=>open(o)}><b>#{o.id}</b><span>{o.person}</span><span>{date(o.day)}</span><span className={"nt-tag s"+o.status}>{stages[o.status]}</span><span>{money(o.p.price*o.qty)}</span></button>)}</>}
- <div className="nt-empty">No matching results</div></div>
+ <div className="nt-empty">No matching results</div></div></>}
  </div></div>
  {detail&&<dialog ref={el=>{if(el&&!el.open)el.showModal()}} onCancel={()=>open(null)}><div className="nt-flex"><b>#{detail.id}</b><button onClick={()=>open(null)}>Close ×</button></div>{detail.person} · {date(detail.day)} · {stages[detail.status]}<div className="nt-rank"><Thumb p={detail.p}/>{detail.p.name} × {detail.qty}</div><b>{money(detail.p.price*detail.qty)}</b></dialog>}
- </>
+ </div>
 }
