@@ -431,10 +431,12 @@
  #ntdesk .mini .nt-rail-prof-main{justify-content:center}
 }
 
+#ntdesk .studio-tabs{display:inline-flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;scroll-snap-type:x proximity;touch-action:pan-x;scrollbar-width:none;-ms-overflow-style:none;gap:6px!important;padding:6px!important;border-radius:999px!important;max-width:100%!important;border:1px solid var(--line)!important;background:var(--surface)!important}
+#ntdesk .studio-tabs::-webkit-scrollbar{display:none}
+#ntdesk .studio-tabs button{flex:0 0 auto!important;scroll-snap-align:center}
 @media(max-width:900px){
- #ntdesk .studio-tabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none;gap:4px!important;padding:5px!important;border-radius:999px!important;width:100%!important;max-width:100%!important;margin:0 0 18px!important}
- #ntdesk .studio-tabs::-webkit-scrollbar{display:none}
- #ntdesk .studio-tabs button{flex:0 0 auto!important;padding:8px 14px!important;font-size:12.5px!important;gap:6px!important}
+ #ntdesk .studio-tabs{display:flex!important;width:100%!important;gap:4px!important;padding:5px!important;margin:0 0 18px!important}
+ #ntdesk .studio-tabs button{padding:8px 14px!important;font-size:12.5px!important;gap:6px!important}
 }
 
 #ntdesk .studio-grid.studio-single{grid-template-columns:1fr!important}

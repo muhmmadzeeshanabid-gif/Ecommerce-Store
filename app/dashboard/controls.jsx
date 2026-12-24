@@ -227,7 +227,7 @@ export function Settings({ui}){
   {label:"Account",icon:<ShieldCheck size={15} strokeWidth={2}/>},
  ];
  return <div className="studio">
-  <div className="studio-tabs">{tabList.map((t,i)=><button key={t.label} type="button" aria-pressed={tab===i} onClick={()=>select(i)}>{t.icon}<span>{t.label}</span></button>)}</div>
+  <div className="studio-tabs">{tabList.map((t,i)=><button key={t.label} type="button" aria-pressed={tab===i} onClick={e=>{select(i);e.currentTarget.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"})}}>{t.icon}<span>{t.label}</span></button>)}</div>
   <MediaEditor ui={ui} tab={tab}/>
   <form className="nt-settings-grid" hidden={tab<2} onSubmit={saveStoreSettings}>
   <div hidden={tab!==2} className="studio-pair">
