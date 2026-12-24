@@ -1,17 +1,19 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
+import { ArrowDown, ArrowUp, Pencil, Plus, Trash2, Upload } from "lucide-react";
 import {supabase} from "../supabase";
 import {items} from "../catalog";
 import {useMedia} from "../media";
 import {useCatalog} from "../useCatalog";
 
-const icons={
- up:"M5 15l7-7 7 7",down:"M5 9l7 7 7-7",remove:"M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7",
- edit:"M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4",
- add:"M12 4v16M4 12h16",upload:"M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6"
-}
 function Glyph({name}){
- return <svg width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d={icons[name]}/></svg>
+ const props={size:16,strokeWidth:2,"aria-hidden":true};
+ if(name==="up")return <ArrowUp {...props}/>;
+ if(name==="down")return <ArrowDown {...props}/>;
+ if(name==="remove")return <Trash2 {...props}/>;
+ if(name==="edit")return <Pencil size={14} strokeWidth={2} aria-hidden="true"/>;
+ if(name==="add")return <Plus {...props}/>;
+ return <Upload {...props}/>;
 }
 export default function MediaEditor({ui,tab}){
  const data=useMedia();

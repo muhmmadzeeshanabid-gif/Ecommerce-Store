@@ -47,7 +47,7 @@ const DEFAULT_STORE_SETTINGS = {
   jazzcash_enabled: false,
   jazzcash_number: "",
   jazzcash_name: "",
-  card_enabled: true,
+  card_enabled: false,
 };
 const money = (n) => "Rs. " + n.toLocaleString("en-US");
 const categories = [
@@ -1301,26 +1301,11 @@ function OrderSummary({lines,settings=DEFAULT_STORE_SETTINGS}){
  </aside>
 }
 function Checkout({lines,submit,direct,user,settings=DEFAULT_STORE_SETTINGS}){
- const defaultMethod = settings.cod_enabled ? "cod" : settings.jazzcash_enabled ? "jazzcash" : "card";
  const [error,setError]=useState("");
- const [method,setMethod]=useState(defaultMethod);
- const [cardNum,setCardNum]=useState("");
- const [cardExp,setCardExp]=useState("");
- const [cardCvv,setCardCvv]=useState("");
- const [cardName,setCardName]=useState(user?.name||"");
+ const [method,setMethod]=useState("cod");
  const [jcTid,setJcTid]=useState("");
  const [copiedJc,setCopiedJc]=useState(false);
  if(!lines.length)return <EmptyOrder/>;
- const digits = cardNum.replace(/\D/g, "");
- const cardBrand = digits.startsWith("4") ? "Visa" : /^(5[1-5]|2[2-7])/.test(digits) ? "Mastercard" : "Card";
- function formatCard(val){
-   const d=val.replace(/\D/g,"").slice(0,16);
-   return d.replace(/(.{4})/g,"$1 ").trim();
- }
- function formatExp(val){
-   const d=val.replace(/\D/g,"").slice(0,4);
-   return d.length>2?d.slice(0,2)+"/"+d.slice(2):d;
- }
  function place(e){
    e.preventDefault();
    setError("");
@@ -1328,16 +1313,10 @@ function Checkout({lines,submit,direct,user,settings=DEFAULT_STORE_SETTINGS}){
    if(!/^(?:[+]92|0)3[0-9]{9}$/.test(form.get("phone").replace(/[ -]/g,"")))return setError("Enter a mobile number such as 0310 8289013.");
    if(["name","address","city"].some(k=>!form.get(k).trim()))return setError("Please complete your delivery details.");
    let paymentLabel = "Cash on Delivery (COD)";
-   if (method === "jazzcash") {
+   if (method === "jazzcash" && settings.jazzcash_enabled) {
      const cleanTid = jcTid.trim();
      if (cleanTid.length < 4) return setError("Please enter your JazzCash Transaction ID (TID).");
      paymentLabel = "JazzCash (TID: " + cleanTid + ")";
-   } else if (method === "card") {
-     if (cardName.trim().length < 2) return setError("Please enter the cardholder name.");
-     if (digits.length < 16) return setError("Please enter a valid 16-digit card number.");
-     if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(cardExp)) return setError("Enter card expiry in MM/YY format.");
-     if (!/^\d{3,4}$/.test(cardCvv)) return setError("Enter a valid 3 or 4 digit CVV.");
-     paymentLabel = cardBrand + " •••• " + digits.slice(-4);
    }
    submit({
      payment: paymentLabel,
@@ -1372,25 +1351,16 @@ function Checkout({lines,submit,direct,user,settings=DEFAULT_STORE_SETTINGS}){
     </div>
     <h2>Payment Method</h2>
     <div className="payOptions">
-      {settings.cod_enabled && (
-        <label className={"codChoice" + (method==="cod"?" activePay":"")}>
-          <input type="radio" name="payment" value="cod" checked={method==="cod"} onChange={()=>setMethod("cod")}/>
-          Cash on Delivery
-          <span>COD</span>
-        </label>
-      )}
+      <label className={"codChoice" + (method==="cod"?" activePay":"")}>
+        <input type="radio" name="payment" value="cod" checked={method==="cod"} onChange={()=>setMethod("cod")}/>
+        Cash on Delivery
+        <span>COD</span>
+      </label>
       {settings.jazzcash_enabled && (
         <label className={"codChoice" + (method==="jazzcash"?" activePay":"")}>
           <input type="radio" name="payment" value="jazzcash" checked={method==="jazzcash"} onChange={()=>setMethod("jazzcash")}/>
           JazzCash Transfer
           <span>0% Fee</span>
-        </label>
-      )}
-      {settings.card_enabled && (
-        <label className={"codChoice" + (method==="card"?" activePay":"")}>
-          <input type="radio" name="payment" value="card" checked={method==="card"} onChange={()=>setMethod("card")}/>
-          Credit / Debit Card
-          <span className="cardBadges">VISA · MC</span>
         </label>
       )}
     </div>
@@ -1411,27 +1381,8 @@ function Checkout({lines,submit,direct,user,settings=DEFAULT_STORE_SETTINGS}){
         </div>
       </div>
     )}
-    {method==="card" && settings.card_enabled && (
-      <div className="cardPanel">
-        <div className="fields">
-          <label className="wide">Cardholder name
-            <input type="text" required value={cardName} onChange={e=>setCardName(e.target.value)} placeholder="Name on card"/>
-          </label>
-          <label className="wide">Card number {digits.length>0 && <small className="cardTypeTag">{cardBrand}</small>}
-            <input inputMode="numeric" required value={cardNum} onChange={e=>setCardNum(formatCard(e.target.value))} placeholder="4242 4242 4242 4242" maxLength={19}/>
-          </label>
-          <label>Expiry (MM/YY)
-            <input inputMode="numeric" required value={cardExp} onChange={e=>setCardExp(formatExp(e.target.value))} placeholder="08/28" maxLength={5}/>
-          </label>
-          <label>CVV
-            <input type="password" inputMode="numeric" required value={cardCvv} onChange={e=>setCardCvv(e.target.value.replace(/\D/g,"").slice(0,4))} placeholder="123" maxLength={4}/>
-          </label>
-        </div>
-        <p className="cardSafeNote">🔒 Encrypted payment preview — no real charge is made.</p>
-      </div>
-    )}
    </div>
-   <div><OrderSummary lines={lines} settings={settings}/>{error&&<p role="alert" className="authErr">{error}</p>}<button className="cart">{method==="card"?"Pay & Confirm Order →":method==="jazzcash"?"Confirm JazzCash Order →":"Confirm Order (COD) →"}</button></div>
+   <div><OrderSummary lines={lines} settings={settings}/>{error&&<p role="alert" className="authErr">{error}</p>}<button className="cart">{method==="jazzcash"?"Confirm JazzCash Order →":"Confirm Order (COD) →"}</button></div>
   </form>
  </section>
 }

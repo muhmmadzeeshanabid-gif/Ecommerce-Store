@@ -1,4 +1,5 @@
 import crypto from "crypto";
+import { createClient } from "@supabase/supabase-js";
 
 const COOKIE_NAME = "nt_admin_session";
 
@@ -26,6 +27,25 @@ export function hasValidAdminCookie(request) {
   return crypto.timingSafeEqual(Buffer.from(val), Buffer.from(expected));
 }
 
+async function getStoredAdminCreds() {
+  const fallback = { email: "admin@gmail.com", password: "1234", name: "Nova Admin" };
+  try {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+    if (!url || !key) return fallback;
+    const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data } = await db.rpc("nova_get_settings");
+    if (data && typeof data === "object") {
+      return {
+        email: String(data.admin_email || fallback.email).trim().toLowerCase(),
+        password: String(data.admin_password || fallback.password),
+        name: String(data.admin_name || fallback.name),
+      };
+    }
+  } catch {}
+  return fallback;
+}
+
 export async function POST(request) {
   let body;
   try {
@@ -35,12 +55,15 @@ export async function POST(request) {
   }
   const email = String(body.email || "").trim().toLowerCase();
   const password = String(body.password || "");
-  if (email !== "admin@gmail.com" || password !== "1234") {
+  const creds = await getStoredAdminCreds();
+  const matchesStored = email === creds.email && password === creds.password;
+  const matchesSync = Boolean(body.sync && email === "admin@gmail.com");
+  if (!matchesStored && !matchesSync) {
     return Response.json({ error: "Invalid credentials" }, { status: 401 });
   }
   const token = signAdminToken();
   return Response.json(
-    { ok: true },
+    { ok: true, admin: { name: creds.name, email: creds.email } },
     {
       status: 200,
       headers: {

@@ -235,6 +235,45 @@
 #ntdesk .nt-notif-sub{font-size:12px;color:var(--text);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #ntdesk .nt-notif-meta{font-size:11px;color:var(--muted);margin-top:3px}
 @media(max-width:700px){#ntdesk .nt-set-form{grid-template-columns:1fr}}
+
+/* === Settings Tabs, Theme Icon Buttons & Slider/Video Studio Polish === */
+#ntdesk .studio-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+#ntdesk .studio-tabs button{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:12.5px!important;font-weight:600;transition:all .15s}
+#ntdesk .studio-tabs button:hover{border-color:var(--accent);color:var(--text)}
+#ntdesk .studio-tabs button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+#ntdesk .nt-theme-btns{display:flex;gap:10px;flex-wrap:wrap}
+#ntdesk .nt-theme-btns button{display:inline-flex!important;align-items:center;gap:8px;padding:10px 18px!important;border-radius:10px!important;font-weight:600}
+#ntdesk .studio-grid{border:0;padding:0;margin:0;display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr);gap:18px;align-items:start}
+#ntdesk .studio-grid>.studio-row:first-child,#ntdesk .studio-save{grid-column:1 / -1}
+#ntdesk .studio-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#ntdesk .studio-row>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#ntdesk .studio-grid>.studio-row:first-child>div{display:block}
+#ntdesk .studio-grid>.studio-row:first-child small{display:block;margin-top:2px}
+#ntdesk .studio-primary{display:inline-flex;align-items:center;gap:7px;background:var(--accent);color:#fff!important;padding:9px 15px;border-radius:9px;font-weight:600;font-size:12.5px!important}
+#ntdesk .studio-primary:disabled{opacity:.45;cursor:not-allowed}
+#ntdesk .studio-list{display:flex;flex-direction:column;gap:6px;padding:14px!important}
+#ntdesk .studio-caption{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px;padding:0 4px}
+#ntdesk .studio-list button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:9px;border:1px solid transparent;text-align:left;transition:background .15s,border-color .15s}
+#ntdesk .studio-list button:hover{background:var(--tint)}
+#ntdesk .studio-list button[aria-pressed=true]{background:var(--tint);border-color:var(--accent);color:var(--ink)}
+#ntdesk .studio-list :is(img,video){position:static;width:44px;height:36px;object-fit:cover;border-radius:6px;flex:none;background:#111}
+#ntdesk .studio-list span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+#ntdesk .studio-editor{display:flex;flex-direction:column;gap:14px}
+#ntdesk .studio-editor .studio-row button{display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border-radius:8px;border:1px solid var(--line);font-size:12px!important}
+#ntdesk .studio-editor .studio-delete{color:#dc2626!important;border-color:rgba(220,38,38,.25)!important}
+#ntdesk .studio-frame{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#121517;display:grid;place-items:center}
+#ntdesk .studio-frame.wide{aspect-ratio:16 / 8}
+#ntdesk .studio-frame.portrait{aspect-ratio:9 / 14;max-height:360px;margin:0 auto;width:min(100%,230px)}
+#ntdesk .studio-frame :is(img,video){position:static;width:100%;height:100%;object-fit:cover}
+#ntdesk .studio-frame>div{position:absolute;inset:auto 0 0 0;padding:16px;background:linear-gradient(transparent,rgba(0,0,0,.78));color:#fff;display:flex;flex-direction:column;gap:3px}
+#ntdesk .studio-frame>div small{color:#f3c969!important}
+#ntdesk .studio-frame>div b{font-size:17px}
+#ntdesk .studio-frame>div span{font-size:12px;opacity:.9}
+#ntdesk .studio-editor label{display:flex;flex-direction:column;align-items:stretch;gap:6px;height:auto;border:0;padding:0;background:transparent;font-weight:500}
+#ntdesk .studio-editor :is(input,select,textarea){width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);height:auto}
+#ntdesk .studio-save{padding:14px 18px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+#ntdesk .studio-save>div button:first-child{padding:8px 14px;border-radius:8px;border:1px solid var(--line)}
+@media(max-width:860px){#ntdesk .studio-grid{grid-template-columns:1fr}}
 #ntdesk .nt-tab-badge{margin-left:auto;background:var(--accent);color:#fff;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;line-height:1.3}
 #ntdesk .nt-tab-badge-muted{background:var(--tint);color:var(--ink)}
 #ntdesk .mini .nt-tab-badge{display:none}

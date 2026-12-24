@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
+import { Film, Image, Moon, Palette, ShieldCheck, Store, Sun, Truck } from "lucide-react";
 import MediaEditor from "./MediaEditor";
 import {supabase} from "../supabase";
 
@@ -169,8 +170,11 @@ export function Settings({ui}){
   jazzcash_enabled:false,
   jazzcash_number:"",
   jazzcash_name:"",
-  card_enabled:true,
+  card_enabled:false,
+  admin_name:"Nova Admin",
+  admin_email:"admin@gmail.com",
  });
+ const [newPass,setNewPass]=useState(""),[confirmPass,setConfirmPass]=useState("");
  const [loaded,setLoaded]=useState(false),[busy,setBusy]=useState(false),[msg,setMsg]=useState(""),[err,setErr]=useState("");
  useEffect(()=>{
   let stop=false;
@@ -182,7 +186,12 @@ export function Settings({ui}){
  const setField=(k,v)=>setForm(p=>({...p,[k]:v}));
  async function saveStoreSettings(e){
   e.preventDefault();
-  setBusy(true);setErr("");setMsg("");
+  setErr("");setMsg("");
+  if(newPass){
+   if(newPass.length<4)return setErr("New password must be at least 4 characters.");
+   if(newPass!==confirmPass)return setErr("Passwords do not match.");
+  }
+  setBusy(true);
   try{
    const headers={"Content-Type":"application/json"};
    if(session?.access_token)headers.Authorization="Bearer "+session.access_token;
@@ -190,17 +199,25 @@ export function Settings({ui}){
     method:"PUT",
     credentials:"include",
     headers,
-    body:JSON.stringify(form)
+    body:JSON.stringify({...form,new_password:newPass||undefined})
    });
    const data=await res.json();
    if(!res.ok)throw new Error(data?.error||"Could not save settings.");
    if(data?.settings)setForm(data.settings);
-   setMsg("Store settings saved & synced to live website ✓");
+   setNewPass("");setConfirmPass("");
+   setMsg("Settings saved & synced to live website ✓");
   }catch(e){setErr(e.message||"Save failed.")}finally{setBusy(false)}
  }
- const activePays=[form.cod_enabled&&"COD",form.jazzcash_enabled&&"JazzCash",form.card_enabled&&"Card"].filter(Boolean).join(" · ")||"COD";
+ const tabList=[
+  {label:"Hero Slider",icon:<Image size={15} strokeWidth={2}/>},
+  {label:"Shop the Look",icon:<Film size={15} strokeWidth={2}/>},
+  {label:"Store Details",icon:<Store size={15} strokeWidth={2}/>},
+  {label:"Checkout",icon:<Truck size={15} strokeWidth={2}/>},
+  {label:"Appearance",icon:<Palette size={15} strokeWidth={2}/>},
+  {label:"Account",icon:<ShieldCheck size={15} strokeWidth={2}/>},
+ ];
  return <div className="studio">
-  <div className="studio-tabs">{["Hero slider","Shop the Look","Store details","Checkout","Appearance"].map((name,i)=><button key={name} aria-pressed={tab===i} onClick={()=>select(i)}>{name}</button>)}</div>
+  <div className="studio-tabs">{tabList.map((t,i)=><button key={t.label} type="button" aria-pressed={tab===i} onClick={()=>select(i)}>{t.icon}<span>{t.label}</span></button>)}</div>
   <MediaEditor ui={ui} tab={tab}/>
   <form className="nt-settings-grid" hidden={tab<2} onSubmit={saveStoreSettings}>
   <div hidden={tab!==2} className="studio-pair">
@@ -246,17 +263,21 @@ export function Settings({ui}){
      <label>JazzCash Number<input type="text" value={form.jazzcash_number} onChange={e=>setField("jazzcash_number",e.target.value)} placeholder="0300 1234567"/></label>
      <label>JazzCash Account Name<input type="text" value={form.jazzcash_name} onChange={e=>setField("jazzcash_name",e.target.value)} placeholder="Account holder name"/></label>
     </>}
-    <div className="nt-toggle-row">
-     <div><b>Credit / Debit Card</b><small style={{display:"block"}}>Visa / Mastercard option at checkout</small></div>
-     <input type="checkbox" checked={!!form.card_enabled} onChange={e=>setField("card_enabled",e.target.checked)}/>
-    </div>
    </div>
   </SettingBlock>
 
   </div>
+  <div hidden={tab!==5}><SettingBlock title="Admin Account &amp; Security">
+   <small>Update your dashboard display name, login email, and password</small>
+   <div className="nt-set-form">
+    <label>Admin Name<input type="text" value={form.admin_name} onChange={e=>setField("admin_name",e.target.value)} placeholder="Nova Admin"/></label>
+    <label>Admin Login Email<input type="email" value={form.admin_email} onChange={e=>setField("admin_email",e.target.value)} placeholder="admin@gmail.com"/></label>
+    <label>New Password<input type="password" autoComplete="new-password" value={newPass} onChange={e=>setNewPass(e.target.value)} placeholder="Leave blank to keep current"/></label>
+    <label>Confirm New Password<input type="password" autoComplete="new-password" value={confirmPass} onChange={e=>setConfirmPass(e.target.value)} placeholder="Re-enter new password"/></label>
+   </div>
+  </SettingBlock></div>
   <div hidden={tab===4}><div className="nt-save-bar" style={{marginTop:"2px"}}>
-   <button type="submit" className="nt-dark" disabled={busy||!loaded||!session}>{busy?"Saving…":"Save Store Settings"}</button>
-   {!session&&<small>Preview mode — sign in as admin to save changes.</small>}
+   <button type="submit" className="nt-dark" disabled={busy||!loaded}>{busy?"Saving…":"Save Settings"}</button>
    {msg&&<span style={{color:"#087b66",fontWeight:600,fontSize:"12.5px"}}>{msg}</span>}
    {err&&<span role="alert" style={{color:"#dc5151",fontWeight:600,fontSize:"12.5px"}}>{err}</span>}
   </div>
@@ -264,7 +285,7 @@ export function Settings({ui}){
   </div>
   <div hidden={tab!==4}><SettingBlock title="Dashboard Appearance">
    <div className="nt-settings" style={{paddingTop:"12px"}}>
-    <div className="nt-note" style={{borderTop:0,paddingTop:0}}>Theme<div>{["Light","Dark"].map((name,i)=><button type="button" key={name} aria-pressed={prefs.dark===!!i} onClick={()=>update({dark:!!i})}>{name}</button>)}</div></div>
+    <div className="nt-note" style={{borderTop:0,paddingTop:0}}>Theme<div className="nt-theme-btns">{[{name:"Light",icon:<Sun size={15} strokeWidth={2}/>},{name:"Dark",icon:<Moon size={15} strokeWidth={2}/>}].map((t,i)=><button type="button" key={t.name} aria-pressed={prefs.dark===!!i} onClick={()=>update({dark:!!i})}>{t.icon}<span>{t.name}</span></button>)}</div></div>
     <div className="nt-note">Accent colour<div>{Object.entries(palette).map(([name,color])=><button type="button" aria-pressed={prefs.color===name} key={name} onClick={()=>update({color:name})}><i style={{background:color}}/>{name}</button>)}</div></div>
     <button type="button" className="nt-dark" style={{padding:"9px 16px",borderRadius:"8px"}} onClick={()=>update({dark:false,color:"Jade",collapsed:false})}>Restore defaults</button>
    </div>

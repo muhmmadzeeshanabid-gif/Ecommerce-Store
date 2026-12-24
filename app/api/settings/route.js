@@ -15,7 +15,9 @@ export const DEFAULT_SETTINGS = {
   jazzcash_enabled: false,
   jazzcash_number: "",
   jazzcash_name: "",
-  card_enabled: true,
+  card_enabled: false,
+  admin_name: "Nova Admin",
+  admin_email: "admin@gmail.com",
 };
 
 const reply = (body, status = 200) =>
@@ -63,7 +65,7 @@ export async function GET() {
       .eq("id", SETTINGS_ROW_ID)
       .maybeSingle();
     if (error || !data?.data) return reply({ settings: DEFAULT_SETTINGS });
-    const { _type, ...saved } = data.data;
+    const { _type, admin_password, ...saved } = data.data;
     return reply({
       settings: { ...DEFAULT_SETTINGS, ...saved },
       updated_at: data.updated_at || null,
@@ -72,7 +74,7 @@ export async function GET() {
   if (!anon) return reply({ settings: DEFAULT_SETTINGS });
   const { data, error } = await anon.rpc("nova_get_settings");
   if (error || !data || typeof data !== "object") return reply({ settings: DEFAULT_SETTINGS });
-  const { _type, ...saved } = data;
+  const { _type, admin_password, ...saved } = data;
   return reply({ settings: { ...DEFAULT_SETTINGS, ...saved } });
 }
 
@@ -88,6 +90,15 @@ export async function PUT(request) {
     return reply({ error: "Invalid JSON" }, 400);
   }
 
+  let existingPass = "1234";
+  try {
+    const existing = service
+      ? (await service.from("nova_products").select("data").eq("id", SETTINGS_ROW_ID).maybeSingle()).data?.data
+      : (await anon?.rpc("nova_get_settings"))?.data;
+    if (existing?.admin_password) existingPass = String(existing.admin_password);
+  } catch {}
+
+  const newPass = String(body.new_password || "").trim();
   const next = {
     store_name: String(body.store_name || DEFAULT_SETTINGS.store_name).trim().slice(0, 80),
     whatsapp: String(body.whatsapp || DEFAULT_SETTINGS.whatsapp).trim().slice(0, 30),
@@ -98,18 +109,17 @@ export async function PUT(request) {
     delivery_fee: Math.max(0, Math.min(10000, Math.round(Number(body.delivery_fee) || 0))),
     free_shipping_above: Math.max(0, Math.min(500000, Math.round(Number(body.free_shipping_above) || 0))),
     delivery_eta: String(body.delivery_eta || DEFAULT_SETTINGS.delivery_eta).trim().slice(0, 80),
-    cod_enabled: Boolean(body.cod_enabled),
+    cod_enabled: true,
     jazzcash_enabled: Boolean(body.jazzcash_enabled),
     jazzcash_number: String(body.jazzcash_number || "").trim().slice(0, 30),
     jazzcash_name: String(body.jazzcash_name || "").trim().slice(0, 80),
-    card_enabled: Boolean(body.card_enabled),
+    card_enabled: false,
+    admin_name: String(body.admin_name || DEFAULT_SETTINGS.admin_name).trim().slice(0, 80),
+    admin_email: String(body.admin_email || DEFAULT_SETTINGS.admin_email).trim().toLowerCase().slice(0, 120),
   };
-  if (!next.cod_enabled && !next.jazzcash_enabled && !next.card_enabled) {
-    next.cod_enabled = true;
-  }
 
   const nowIso = new Date().toISOString();
-  const payload = { _type: "nova_settings", ...next };
+  const payload = { _type: "nova_settings", ...next, admin_password: newPass.length >= 4 ? newPass : existingPass };
   if (service) {
     const { error } = await service
       .from("nova_products")

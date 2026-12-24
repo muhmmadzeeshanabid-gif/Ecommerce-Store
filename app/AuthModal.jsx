@@ -609,6 +609,7 @@ export default function AuthModal({
 
           <form
             className="authForm"
+            autoComplete="off"
             onSubmit={tab === "login" ? handleLoginSubmit : handleSignupSubmit}
           >
             {tab === "signup" && (
@@ -616,6 +617,8 @@ export default function AuthModal({
                 Full name
                 <input
                   type="text"
+                  name="customer_full_name"
+                  autoComplete="off"
                   required
                   placeholder="Enter your full name"
                   value={name}
@@ -627,6 +630,10 @@ export default function AuthModal({
               Email
               <input
                 type="email"
+                name="customer_email_field"
+                autoComplete="off"
+                readOnly
+                onFocus={(e) => e.currentTarget.removeAttribute("readonly")}
                 required
                 placeholder="you@gmail.com"
                 value={email}
@@ -637,6 +644,10 @@ export default function AuthModal({
               Password
               <input
                 type="password"
+                name="customer_pass_field"
+                autoComplete="new-password"
+                readOnly
+                onFocus={(e) => e.currentTarget.removeAttribute("readonly")}
                 required
                 minLength={6}
                 placeholder={

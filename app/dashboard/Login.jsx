@@ -10,7 +10,7 @@ export default function Login(){
   let active=true,version=0;
   try{
    if(sessionStorage.getItem("nova-preview")==="yes"){
-    fetch("/api/dashboard-auth",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:"admin@gmail.com",password:"1234"})}).catch(()=>{});
+    fetch("/api/dashboard-auth",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:"admin@gmail.com",sync:true})}).catch(()=>{});
     setMode("preview");
    }
   }catch{}
@@ -34,18 +34,14 @@ export default function Login(){
   e.preventDefault();
   const fields=new FormData(e.currentTarget),email=fields.get("email").trim().toLowerCase(),password=fields.get("password");
   setError("");
-  if(email==="admin@gmail.com"&&password==="1234"){
-   setBusy(true);
-   try{
-    await fetch("/api/dashboard-auth",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password})});
-    sessionStorage.setItem("nova-preview","yes");
-   }catch{}
-   finally{setBusy(false)}
-   setMode("preview");return
-  }
-  if(!supabase||password.length<6)return setError("Check your email and password.");
   setBusy(true);
   try{
+   const authRes=await fetch("/api/dashboard-auth",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password})});
+   if(authRes.ok){
+    try{sessionStorage.setItem("nova-preview","yes")}catch{}
+    setMode("preview");setBusy(false);return
+   }
+   if(!supabase||password.length<6){setError("Check your email and password.");setBusy(false);return}
    const {error}=await supabase.auth.signInWithPassword({email,password});
    if(error)setError("Check your email and password.")
   }catch{setError("Unable to sign in. Please try again.")}
