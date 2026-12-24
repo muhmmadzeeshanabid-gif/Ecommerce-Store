@@ -649,6 +649,7 @@ export default function Store() {
     [modal, show] = useState(""),
     [direct, buy] = useState(null),
     [current, open] = useState(null),
+    [routeReady, setRouteReady] = useState(false),
     dialog = useRef();
   useEffect(()=>{if(ready)try{localStorage.setItem("nova-v1",JSON.stringify({saved,cart}))}catch{}},[ready,saved,cart]);
   useEffect(() => {
@@ -677,7 +678,8 @@ export default function Store() {
         toggle(false);
         open(null);
         show("");
-        requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "instant" }));
+        setRouteReady(true);
+        window.scrollTo({ top: 0, behavior: "instant" });
         return;
       }
       const prodMatch = hash.match(/^#product\/([a-z0-9-]+)$/i);
@@ -689,11 +691,12 @@ export default function Store() {
       setPage(dest);setOpenNav("");toggle(false);
       open(p?.name ? p : null);
       show("");
-      requestAnimationFrame(() => {
-        if (p || dest || !hash || hash === "#top")
-          window.scrollTo({ top: 0, behavior: "instant" });
-        else document.getElementById(hash.slice(1))?.scrollIntoView();
-      });
+      setRouteReady(true);
+      if (p || dest || !hash || hash === "#top") {
+        window.scrollTo({ top: 0, behavior: "instant" });
+      } else {
+        requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView());
+      }
     }
     route();
     window.addEventListener("hashchange", route);
@@ -998,6 +1001,8 @@ export default function Store() {
         <section className="wrap relatedItems"><h2>You May Also Like</h2>
           <div className="productGrid">{items.filter(p=>p.name&&p.i!==current.i).sort((a,b)=>Number(b.cat===current.cat)-Number(a.cat===current.cat)).slice(0,4).map(renderCard)}</div>
         </section></>
+      ) : !routeReady ? (
+        <div style={{ minHeight: "65vh" }} />
       ) : (
         <>
           {media.hero.entries.length>0&&<Hero key={media.hero.revision||"initial"} slides={media.hero.entries}/>}

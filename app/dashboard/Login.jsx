@@ -5,7 +5,7 @@ import Coin from "../Coin";
 import Console from "./Console";
 
 export default function Login(){
- const [mode,setMode]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[visible,reveal]=useState(false);
+ const [mode,setMode]=useState(""),[checked,setChecked]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(""),[visible,reveal]=useState(false);
  useEffect(()=>{
   let active=true,version=0;
   try{
@@ -14,6 +14,7 @@ export default function Login(){
     setMode("preview");
    }
   }catch{}
+  setChecked(true);
   const listener=supabase?.auth.onAuthStateChange((event,session)=>{
    const current=++version;
    if(!session){setMode(old=>old==="admin"?"":old);return}
@@ -48,6 +49,7 @@ export default function Login(){
   finally{setBusy(false)}
  }
  if(mode)return <Console key={mode} preview={mode==="preview"} exitPreview={async()=>{try{await fetch("/api/dashboard-auth",{method:"DELETE"});sessionStorage.removeItem("nova-preview")}catch{}setMode("");setError("");reveal(false)}}/>;
+ if(!checked)return <div className="nt-login" aria-busy="true"/>;
  return <div className="nt-login">
  <form onSubmit={login}>
   <div className="nt-word"><Coin/><span>Nova <span className="nt-gold">Textile</span></span></div>
