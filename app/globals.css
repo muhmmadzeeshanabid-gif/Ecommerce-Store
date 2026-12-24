@@ -1819,19 +1819,26 @@ main > section {
 .catHead {
   text-align: center;
   margin: 0 auto clamp(24px, 3vw, 36px);
-  max-width: 720px;
+  max-width: 960px;
 }
 .catHead h2 {
-  font: 700 clamp(26px, 2.7vw, 38px)/1.18 Arial, sans-serif;
-  letter-spacing: -0.02em;
-  color: #111;
+  font-family: var(--font-heading, "Poppins"), "Poppins", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 700;
+  font-size: clamp(22px, 2.2vw, 30px);
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  color: #121212;
   margin: 0 0 10px;
 }
 .catSub {
-  font: 600 clamp(13px, 1.05vw, 15px)/1.5 Arial, sans-serif;
-  color: #2c2c2a;
+  font-family: var(--font-heading, "Poppins"), "Poppins", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 700;
+  font-size: clamp(12px, 1.05vw, 14px);
+  line-height: 1.4;
+  letter-spacing: 0.03em;
+  color: #121212;
   margin: 0 auto;
-  max-width: 62ch;
+  max-width: 920px;
 }
 #cats {
   display: flex !important;
@@ -1934,7 +1941,7 @@ main > section {
     flex: 0 0 76% !important;
   }
   .catHead h2 {
-    font-size: clamp(24px, 6.8vw, 30px);
+    font-size: clamp(20px, 5.6vw, 24px);
   }
 }
 
@@ -2696,14 +2703,8 @@ main > section {
   }
 }
 
-/* === Global Typography: Plus Jakarta Sans === */
+/* === Global Typography: Poppins (Headings) + Assistant (Body) — matching shahidafridistore.com === */
 body,
-h1,
-h2,
-h3,
-h4,
-strong,
-.brand,
 button,
 input,
 select,
@@ -2715,6 +2716,18 @@ em,
 b,
 small,
 li,
+#product .aboutItem p,
+#looks .lookCard a {
+  font-family: var(--font-body, "Assistant"), "Assistant", -apple-system, BlinkMacSystemFont, sans-serif !important;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+strong,
+.brand,
 #sale em,
 #clock b,
 .productGrid h3,
@@ -2725,10 +2738,8 @@ li,
 .orderPage h2,
 .profileInfo h3,
 .invoiceBrand h3,
-#product .aboutItem h3,
-#product .aboutItem p,
-#looks .lookCard a {
-  font-family: var(--font-jakarta), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif !important;
+#product .aboutItem h3 {
+  font-family: var(--font-heading, "Poppins"), "Poppins", -apple-system, BlinkMacSystemFont, sans-serif !important;
 }
 
 /* === Match Section Headings (All Products, Best Sellers, Shop the Look, Reviews) to Explore Our Collection === */
@@ -2736,18 +2747,18 @@ li,
 #best h2,
 #looks h2,
 #reviews h2 {
-  font-size: clamp(26px, 2.7vw, 38px) !important;
+  font-size: clamp(22px, 2.2vw, 30px) !important;
   font-weight: 700 !important;
-  line-height: 1.18 !important;
-  letter-spacing: -0.02em !important;
-  color: #111;
+  line-height: 1.3 !important;
+  letter-spacing: 0.02em !important;
+  color: #121212;
 }
 @media (max-width: 760px) {
   #products h2,
   #best h2,
   #looks h2,
   #reviews h2 {
-    font-size: clamp(24px, 6.8vw, 30px) !important;
+    font-size: clamp(20px, 5.6vw, 24px) !important;
   }
 }
 

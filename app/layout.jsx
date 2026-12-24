@@ -1,10 +1,17 @@
-﻿import { Plus_Jakarta_Sans } from "next/font/google";
+﻿import { Assistant, Poppins } from "next/font/google";
 import "./globals.css";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const assistant = Assistant({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-jakarta",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-body",
+  display: "swap",
+});
+
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
+  variable: "--font-heading",
   display: "swap",
 });
 
@@ -82,8 +89,8 @@ const jsonLd = {
 
 export default function Layout({ children }) {
   return (
-    <html lang="en" className={plusJakartaSans.variable}>
-      <body className={plusJakartaSans.className}>
+    <html lang="en" className={`${assistant.variable} ${poppins.variable}`}>
+      <body className={`${assistant.className} ${assistant.variable} ${poppins.variable}`}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
