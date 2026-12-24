@@ -7,6 +7,7 @@ import {
   Check,
   CheckCircle2,
   ClipboardCheck,
+  Download,
   Heart,
   Home,
   LogOut,
@@ -22,6 +23,7 @@ import {
   Truck,
   User,
   UserPen,
+  X,
 } from "lucide-react";
 import {useCatalog} from "./useCatalog";
 import {defaults} from "./products";
@@ -752,7 +754,7 @@ export default function Store() {
     } else if (page === "track") {
       title = "Track Your Order | Nova Textile";
     } else if (page === "history") {
-      title = "Order History & Invoices | Nova Textile";
+      title = "Order History | Nova Textile";
     } else if (page === "bag") {
       title = "Shopping Bag | Nova Textile";
     } else if (page === "wishlist") {
@@ -996,24 +998,14 @@ export default function Store() {
                   <span className="profileMenuBtnLeft"><UserPen size={16} strokeWidth={2} aria-hidden="true"/><span>Edit Profile</span></span>
                 </button>
                 <button type="button" onClick={()=>{setProfileOpen(false);visit("history")}}>
-                  <span className="profileMenuBtnLeft"><ReceiptText size={16} strokeWidth={2} aria-hidden="true"/><span>Order History &amp; Invoices</span></span>
+                  <span className="profileMenuBtnLeft"><ReceiptText size={16} strokeWidth={2} aria-hidden="true"/><span>Order History</span></span>
                   <span className="profileCountBadge">{historyOrders.length}</span>
                 </button>
               </div>
               <div className="profileDropFoot">
-                {confirmLogout ? (
-                  <div className="profileDropConfirm">
-                    <span>Logout from account?</span>
-                    <div>
-                      <button type="button" className="profileDropCancel" onClick={()=>setConfirmLogout(false)}>Cancel</button>
-                      <button type="button" className="profileDropYes" onClick={async()=>{setConfirmLogout(false);setProfileOpen(false);await handleLogout()}}>Logout</button>
-                    </div>
-                  </div>
-                ) : (
-                  <button type="button" className="profileDropLogout" onClick={()=>setConfirmLogout(true)}>
-                    <LogOut size={15} strokeWidth={2} aria-hidden="true"/><span>Logout</span>
-                  </button>
-                )}
+                <button type="button" className="profileDropLogout" onClick={()=>{setProfileOpen(false);setConfirmLogout(true)}}>
+                  <LogOut size={15} strokeWidth={2} aria-hidden="true"/><span>Logout</span>
+                </button>
               </div>
             </div>
           )}
@@ -1113,6 +1105,19 @@ export default function Store() {
         </div>
       )}
       <StoreFooter show={show} go={go}/>
+      {confirmLogout && (
+        <div className="ntCenterOverlay" role="alertdialog" aria-modal="true" aria-label="Confirm logout" onClick={(e)=>{if(e.target===e.currentTarget)setConfirmLogout(false)}}>
+          <div className="ntLogoutModal">
+            <div className="ntLogoutIcon"><LogOut size={22} strokeWidth={2} aria-hidden="true"/></div>
+            <h3>Logout?</h3>
+            <p>Are you sure you want to sign out of your Nova Textile account?</p>
+            <div className="ntLogoutBtns">
+              <button type="button" className="ntLogoutCancel" onClick={()=>setConfirmLogout(false)}>Cancel</button>
+              <button type="button" className="ntLogoutConfirm" onClick={async()=>{setConfirmLogout(false);await handleLogout()}}>Logout</button>
+            </div>
+          </div>
+        </div>
+      )}
       <dialog id="drawer" ref={dialog} onCancel={() => show("")} onClick={(e) => { if (e.target === dialog.current) show(""); }}>
         <button className="drawerClose" type="button" aria-label="Close" onClick={() => show("")}>
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -1634,25 +1639,42 @@ function Tracking({orders,historyCount,settings=DEFAULT_STORE_SETTINGS,onMarkRec
   ) : <p style={{margin:"24px 0",textAlign:"center"}}>No active orders right now. Enter your Tracking ID above to track an order.</p>}
  </section>
 }
+function downloadReceiptInvoice(order, user) {
+  const subtotal = order.lines.reduce((s, l) => s + l.price * l.q, 0);
+  const shipping = subtotal > 5000 ? 0 : 250;
+  const total = subtotal + shipping;
+  const rowsHtml = order.lines
+    .map(
+      (l) =>
+        `<tr><td style="padding:10px 0;border-bottom:1px dashed #d8d5cc"><b>${l.name}</b><br/><small style="color:#666">${l.variant || ""} · Qty ${l.q}</small></td><td style="padding:10px 0;border-bottom:1px dashed #d8d5cc;text-align:right;font-weight:700">Rs. ${(l.price * l.q).toLocaleString("en-US")}</td></tr>`,
+    )
+    .join("");
+  const w = window.open("", "_blank", "width=560,height=780");
+  if (!w) {
+    window.print();
+    return;
+  }
+  w.document.write(`<!doctype html><html><head><title>Invoice #${order.id} - Nova Textile</title><style>body{font-family:Arial,sans-serif;background:#f4f3ef;margin:0;padding:28px;color:#171715}.sheet{background:#fff;max-width:460px;margin:auto;padding:28px;border-radius:6px;box-shadow:0 8px 28px rgba(0,0,0,.08)}.top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px dashed #d8d5cc;padding-bottom:16px;margin-bottom:16px}h1{margin:0;font-size:22px}.badge{background:#e7f7ef;color:#0d7a47;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12.5px;margin-bottom:16px}.meta small{display:block;color:#777}table{width:100%;border-collapse:collapse;font-size:13.5px}.sum{display:flex;justify-content:space-between;padding:8px 0;font-size:13.5px;border-bottom:1px dashed #d8d5cc}.tot{display:flex;justify-content:space-between;padding-top:12px;font-size:17px;font-weight:700}@media print{body{background:#fff;padding:0}.sheet{box-shadow:none}}</style></head><body><div class="sheet"><div class="top"><div><h1>Nova Textile</h1><div style="color:#666;font-size:12px;margin-top:3px">Unstitched Menswear · Pakistan</div></div><span class="badge">Delivered</span></div><div class="meta"><div><small>Order ID</small><b>#${order.id}</b></div><div><small>Date</small><b>${order.date}</b></div><div><small>Customer</small><b>${order.customer || user?.name || "Nova Customer"}</b></div><div><small>Payment</small><b>${order.payment || "Cash on Delivery"}</b></div></div><table><tbody>${rowsHtml}</tbody></table><div class="sum"><span>Subtotal</span><b>Rs. ${subtotal.toLocaleString("en-US")}</b></div><div class="sum"><span>Delivery</span><b>${shipping ? "Rs. " + shipping.toLocaleString("en-US") : "Free"}</b></div><div class="tot"><span>Total Paid</span><span>Rs. ${total.toLocaleString("en-US")}</span></div></div><script>window.onload=()=>{window.print()}</script></body></html>`);
+  w.document.close();
+}
 function OrderHistoryPage({orders,user}){
  const [selectedOrder,setSelectedOrder]=useState(null);
- if(selectedOrder){
-  return <section className="wrap orderPage historyPage">
-   <div className="historyInvoiceWrap">
-    <InvoiceView order={selectedOrder} user={user} onBack={()=>setSelectedOrder(null)}/>
-   </div>
-  </section>;
- }
+ useEffect(()=>{
+  if(!selectedOrder)return;
+  const onKey=e=>{if(e.key==="Escape")setSelectedOrder(null)};
+  document.addEventListener("keydown",onKey);
+  return ()=>document.removeEventListener("keydown",onKey);
+ },[selectedOrder]);
  return <section className="wrap orderPage historyPage">
   <div className="historyPageHead">
-   <h1>Order History &amp; Invoices</h1>
-   <p>All your delivered &amp; completed Nova Textile orders. Open any order to view or print your invoice.</p>
+   <h1>Order History</h1>
+   <p>All your delivered &amp; completed Nova Textile orders.</p>
   </div>
   {orders.length===0 ? (
    <div className="historyEmptyBox">
     <ReceiptText size={32} strokeWidth={1.6} aria-hidden="true"/>
     <b>No completed orders yet</b>
-    <p>Once an order is delivered, it will appear here with its downloadable invoice.</p>
+    <p>Once an order is delivered, it will appear here with its invoice.</p>
    </div>
   ) : (
    <div className="historyPageGrid">
@@ -1694,5 +1716,47 @@ function OrderHistoryPage({orders,user}){
     })}
    </div>
   )}
+  {selectedOrder&&(()=>{
+   const subtotal=selectedOrder.lines.reduce((s,l)=>s+l.price*l.q,0);
+   const shipping=subtotal>5000?0:250;
+   const total=subtotal+shipping;
+   return <div className="ntCenterOverlay" role="dialog" aria-modal="true" aria-label={"Invoice "+selectedOrder.id} onClick={e=>{if(e.target===e.currentTarget)setSelectedOrder(null)}}>
+    <div className="receiptModalWrap">
+     <div className="receiptModalBar">
+      <button type="button" className="receiptDownloadBtn" onClick={()=>downloadReceiptInvoice(selectedOrder,user)}>
+       <Download size={15} strokeWidth={2.2} aria-hidden="true"/>
+       <span>Download</span>
+      </button>
+      <button type="button" className="receiptCloseBtn" aria-label="Close invoice" onClick={()=>setSelectedOrder(null)}>
+       <X size={18} strokeWidth={2.2} aria-hidden="true"/>
+      </button>
+     </div>
+     <div className="receipt historyReceiptCard">
+      <div className="historyReceiptBrand">
+       <div>
+        <h2>Nova Textile</h2>
+        <small>Invoice #{selectedOrder.id} · {selectedOrder.date}</small>
+       </div>
+       <span className="invoiceStatus">Delivered</span>
+      </div>
+      <div className="historyReceiptMeta">
+       <div><small>Customer</small><b>{selectedOrder.customer||user?.name||"Nova Customer"}</b></div>
+       <div><small>Payment</small><b>{selectedOrder.payment||"Cash on Delivery"}</b></div>
+      </div>
+      {selectedOrder.lines.map((l,j)=>{
+       const product=items.find(p=>p.name===l.name);
+       return <div className="receiptLine" key={j}>
+        {product&&<div className="receiptPhoto"><Photo i={product.i} c={Math.max(0,shades.findIndex(c=>l.variant.startsWith(c)))}/></div>}
+        <div><b>{l.name}</b><p>{l.variant} · Qty {l.q}</p></div>
+        <b>{money(l.price*l.q)}</b>
+       </div>;
+      })}
+      <div className="sum"><span>Subtotal</span><b>{money(subtotal)}</b></div>
+      <div className="sum"><span>Delivery</span><b>{shipping?money(shipping):"Free"}</b></div>
+      <div className="sum finalSum"><span>Total Paid</span><b>{money(total)}</b></div>
+     </div>
+    </div>
+   </div>;
+  })()}
  </section>;
 }

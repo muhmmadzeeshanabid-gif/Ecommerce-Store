@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { LogOut, ReceiptText, UserPen } from "lucide-react";
+import { ArrowLeft, LogOut, ReceiptText, UserPen } from "lucide-react";
 import { supabase } from "./supabase";
 
 const money = (n) => "Rs. " + n.toLocaleString("en-US");
@@ -400,7 +400,8 @@ export default function AuthModal({
       <div className="authBox">
         <button
           type="button"
-          className="authBackLink invoiceBack"
+          className="authBackIconBtn"
+          aria-label="Back"
           onClick={() => {
             setError("");
             setNotice("");
@@ -408,7 +409,7 @@ export default function AuthModal({
             else setView("main");
           }}
         >
-          ← {initialView === "edit" ? "Close" : "Back to Profile"}
+          <ArrowLeft size={18} strokeWidth={2.2} aria-hidden="true" />
         </button>
         <h2>Edit Profile</h2>
         <div className="editAvatarRow">
@@ -488,7 +489,7 @@ export default function AuthModal({
           <button type="button" onClick={() => setView("history")}>
             <span className="profileMenuBtnLeft">
               <ReceiptText size={16} strokeWidth={2} aria-hidden="true" />
-              <span>Order History &amp; Invoices</span>
+              <span>Order History</span>
             </span>
             <span className="profileCountBadge">{historyOrders.length}</span>
           </button>
