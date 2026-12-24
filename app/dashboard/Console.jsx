@@ -82,29 +82,7 @@ function Thumb({p}){return p.photos?<img src={p.photos[0]} alt=""/>:<span classN
 export default function Console({preview,exitPreview}){
  const [page,set]=useState("Overview"),[days,range]=useState(7),[query,search]=useState(""),[filter,pick]=useState("All"),[detail,open]=useState(null),[savingStatus,setSavingStatus]=useState(false),[statusErr,setStatusErr]=useState("");
  const controls=useControls(); const ui=preview?{...controls,exitPreview}:controls;
- const isLive=ui.ordersAccess==="live";
- const localRealOrders=(ui.orders||[]).map(o=>{
-  const ls=Array.isArray(o.lines)?o.lines:[];
-  const sub=ls.reduce((s,l)=>s+Number(l.price||0)*Number(l.q||1),0);
-  const ship=sub>5000?0:250;
-  return {
-   id:o.id,
-   customer_name:o.customer||"Store Customer",
-   phone:o.phone||"—",
-   email:o.email||"",
-   address:o.address||"—",
-   city:o.city||"—",
-   province:o.province||"",
-   postal_code:o.postal_code||"",
-   payment_method:o.payment||"Cash on Delivery (COD)",
-   lines:ls,
-   subtotal:sub,shipping:ship,total:sub+ship,
-   status:o.status||(o.received?"delivered":"accepted"),
-   created_at:new Date(Number(o.createdAt)||Date.now()).toISOString(),
-   _local:true
-  };
- });
- const allOrders=isLive?ui.liveOrders:[...localRealOrders,...orders];
+ const allOrders=Array.isArray(ui.liveOrders)?ui.liveOrders:[];
  async function updateOrderStatus(orderId,newStatus){
   if(savingStatus)return;
   setSavingStatus(true);setStatusErr("");
@@ -120,7 +98,11 @@ export default function Console({preview,exitPreview}){
    const json=await res.json();
    if(!res.ok)throw new Error(json?.error||"Could not update order status.");
    const updated=json.order;
-   ui.setLiveOrders(prev=>prev.map(o=>o.id===orderId?updated:o));
+   ui.setLiveOrders(prev=>{
+    const next=prev.map(o=>o.id===orderId?updated:o);
+    try{sessionStorage.setItem("nt-live-orders-cache",JSON.stringify(next))}catch{}
+    return next;
+   });
    ui.setOrders?.(prev=>{
     const next=prev.map(o=>o.id===orderId?{...o,status:updated.status,status_history:updated.status_history||[],received:updated.status==="delivered"}:o);
     try{localStorage.setItem("nova-orders",JSON.stringify(next))}catch{}

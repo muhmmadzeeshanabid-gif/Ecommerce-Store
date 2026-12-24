@@ -12,7 +12,10 @@ function profile(u){
 export function useControls(){
  const [prefs,save]=useState({dark:false,color:"Jade",collapsed:false});
  const [mobile,drawer]=useState(false),[panel,pop]=useState(""),[session,sign]=useState(null),[adminUser,setAdminUser]=useState({name:"Nova Admin",email:"admin@gmail.com"});
- const [orders,setOrders]=useState([]),[liveOrders,setLiveOrders]=useState([]),[ordersAccess,setOrdersAccess]=useState("demo"),[seen,read]=useState(0),[clearedAt,setClearedAt]=useState(0);
+ const [orders,setOrders]=useState([]),[liveOrders,setLiveOrders]=useState(()=>{
+  if(typeof window==="undefined")return [];
+  try{const c=JSON.parse(sessionStorage.getItem("nt-live-orders-cache")||"[]");return Array.isArray(c)?c:[]}catch{return []}
+ }),[ordersAccess,setOrdersAccess]=useState("loading"),[seen,read]=useState(0),[clearedAt,setClearedAt]=useState(0);
  const update=patch=>save(prev=>{
    const next={...prev,...patch};
    try{localStorage.setItem("nt-display",JSON.stringify(next))}catch{}
@@ -52,9 +55,14 @@ export function useControls(){
     if(stop)return;
     if(res.ok){
      const data=await res.json();
-     if(!stop){setLiveOrders(Array.isArray(data?.orders)?data.orders:[]);setOrdersAccess("live")}
+     const rows=Array.isArray(data?.orders)?data.orders:[];
+     if(!stop){
+      setLiveOrders(rows);
+      setOrdersAccess("live");
+      try{sessionStorage.setItem("nt-live-orders-cache",JSON.stringify(rows))}catch{}
+     }
     }else if(res.status===403||res.status===401){
-     if(!stop)setOrdersAccess("demo");
+     if(!stop)setOrdersAccess("unauthorized");
     }
    }catch{}
   }
@@ -69,32 +77,16 @@ export function useControls(){
   try{read(Number(localStorage.getItem(key))||0)}catch{read(0)}
   try{setClearedAt(Number(localStorage.getItem(clearKey))||0)}catch{setClearedAt(0)}
  },[key,clearKey]);
- const rawEvents=(ordersAccess==="live"
-  ? liveOrders.map(o=>({
-     id:o.id,
-     type:"order",
-     title:`New Order #${o.id}`,
-     detail:`${o.customer_name}${o.city?" · "+o.city:""}${o.phone?" · "+o.phone:""}`,
-     amount:`Rs. ${Number(o.total||0).toLocaleString("en-US")}`,
-     meta:`${(Array.isArray(o.lines)?o.lines.reduce((n,l)=>n+Number(l.q||1),0):1)} item(s) · ${o.payment_method||"COD"}`,
-     time:Date.parse(o.created_at)||Date.now(),
-     orderId:o.id
-   }))
-  : orders.map(o=>{
-     const sub=(Array.isArray(o.lines)?o.lines:[]).reduce((s,l)=>s+Number(l.price||0)*Number(l.q||1),0);
-     const tot=sub+(sub>5000?0:250);
-     return {
-      id:o.id,
-      type:"order",
-      title:`New Order #${o.id}`,
-      detail:`${o.customer||"Store Customer"}${o.city?" · "+o.city:""}${o.phone?" · "+o.phone:""}`,
-      amount:`Rs. ${tot.toLocaleString("en-US")}`,
-      meta:`${(Array.isArray(o.lines)?o.lines.reduce((n,l)=>n+Number(l.q||1),0):1)} item(s) · ${o.payment||"COD"}`,
-      time:Number(o.createdAt)||Date.now(),
-      orderId:o.id
-     };
-   })
- );
+ const rawEvents=liveOrders.map(o=>({
+   id:o.id,
+   type:"order",
+   title:`New Order #${o.id}`,
+   detail:`${o.customer_name}${o.city?" · "+o.city:""}${o.phone?" · "+o.phone:""}`,
+   amount:`Rs. ${Number(o.total||0).toLocaleString("en-US")}`,
+   meta:`${(Array.isArray(o.lines)?o.lines.reduce((n,l)=>n+Number(l.q||1),0):1)} item(s) · ${o.payment_method||"COD"}`,
+   time:Date.parse(o.created_at)||Date.now(),
+   orderId:o.id
+ }));
  const events=rawEvents.filter(e=>e.time>clearedAt).sort((a,b)=>b.time-a.time);
  function toggle(){if(matchMedia("(max-width:1050px)").matches)drawer(x=>!x);else update({collapsed:!prefs.collapsed});pop("")}
  return {
