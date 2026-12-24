@@ -37,7 +37,7 @@ export default function Console(){
  const ui=useControls();
  useEffect(()=>{function route(){const tab=Object.keys(paths).slice(0,6).find(k=>"#"+k.toLowerCase()===location.hash);set(tab||"Overview");search("");pick("All");open(null)}route();window.addEventListener("hashchange",route);return ()=>window.removeEventListener("hashchange",route)},[]);
  const accent=palette[ui.prefs.color];
- const go=x=>{location.hash=x.toLowerCase();ui.pop("");ui.drawer(false);set(x);search("");pick("All");window.scrollTo(0,0)};
+ const go=x=>{if(location.hash!=="#"+x.toLowerCase())history.pushState(null,"","#"+x.toLowerCase());ui.pop("");ui.drawer(false);set(x);search("");pick("All");window.scrollTo(0,0)};
  const rows=orders.filter(o=>o.day<days),valid=rows.filter(o=>o.status!==3);
  const people=[...new Set(rows.map(r=>r.person))];
  const series=Array.from({length:days},(_,i)=>total(valid.filter(o=>o.day===days-i-1)));
