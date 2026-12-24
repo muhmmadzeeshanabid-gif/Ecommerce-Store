@@ -1,4 +1,4 @@
-﻿import { Assistant, Poppins } from "next/font/google";
+import { Assistant, Poppins } from "next/font/google";
 import "./globals.css";
 
 const assistant = Assistant({
@@ -90,7 +90,7 @@ const jsonLd = {
 export default function Layout({ children }) {
   return (
     <html lang="en" className={`${assistant.variable} ${poppins.variable}`}>
-      <body className={assistant.className}>
+      <body className={`${assistant.className} ${assistant.variable} ${poppins.variable}`}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
