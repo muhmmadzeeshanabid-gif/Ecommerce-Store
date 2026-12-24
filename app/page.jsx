@@ -690,12 +690,42 @@ export default function Store() {
   async function confirmOrder(meta = {}){
     if(outdated(rows))return alert("Price or availability changed. Please review your bag.");
     const nowIso = new Date().toISOString();
+    const n2 = String(meta.customer||"").replace(/[^a-zA-Z]/g,"").toUpperCase().slice(0,2).padEnd(2,"X");
+    const c2 = String(meta.city||"").replace(/[^a-zA-Z]/g,"").toUpperCase().slice(0,2).padEnd(2,"X");
+    const p2 = String(meta.phone||"").replace(/\D/g,"").slice(-2).padStart(2,"0");
+    let finalId = `NT-${n2}${c2}-${p2}${crypto.randomUUID().slice(0,2).toUpperCase()}`;
+    let finalHistory = [{status:"accepted",at:nowIso}];
+    try {
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customer_name: meta.customer || "",
+          phone: meta.phone || "",
+          email: meta.email || "",
+          address: meta.address || "",
+          city: meta.city || "",
+          province: meta.province || "",
+          postal_code: meta.postal_code || "",
+          payment_method: meta.payment || "Cash on Delivery (COD)",
+          lines: rows,
+          user_id: user?.id || null,
+        }),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        if (json?.order?.id) {
+          finalId = json.order.id;
+          if (Array.isArray(json.order.status_history)) finalHistory = json.order.status_history;
+        }
+      }
+    } catch {}
     const order={
-      id:"NT-"+crypto.randomUUID().slice(0,8).toUpperCase(),
+      id:finalId,
       date:new Date().toLocaleDateString("en-GB"),
       createdAt:Date.now(),
       status:"accepted",
-      status_history:[{status:"accepted",at:nowIso}],
+      status_history:finalHistory,
       payment:meta.payment||"Cash on Delivery (COD)",
       customer:meta.customer||"",
       phone:meta.phone||"",
@@ -705,25 +735,6 @@ export default function Store() {
       province:meta.province||"",
       lines:rows
     };
-    try {
-      await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          id: order.id,
-          customer_name: order.customer,
-          phone: order.phone,
-          email: order.email,
-          address: order.address,
-          city: order.city,
-          province: order.province,
-          postal_code: meta.postal_code || "",
-          payment_method: order.payment,
-          lines: order.lines,
-          user_id: user?.id || null,
-        }),
-      });
-    } catch {}
     const nextOrders=[order,...orders].slice(0,20);
     record(nextOrders);
     setHideTracker(false);
@@ -1398,7 +1409,7 @@ function Tracking({orders,historyCount,onMarkReceived,onOpenHistory,onTrackFound
   <form className="trackLookupForm" onSubmit={handleLookup}>
     <input
       type="text"
-      placeholder="Enter Order ID (e.g. NT-A1B2C3D4)"
+      placeholder="Enter Tracking ID (e.g. NT-ZELA-13K7)"
       value={lookupId}
       onChange={(e)=>setLookupId(e.target.value)}
     />

@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { createClient } from "@supabase/supabase-js";
 
 const VALID_STATUSES = [
@@ -8,6 +9,22 @@ const VALID_STATUSES = [
   "delivered",
   "cancelled",
 ];
+
+const ID_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+function randomCode(len = 2) {
+  const bytes = crypto.randomBytes(len);
+  let out = "";
+  for (let i = 0; i < len; i++) out += ID_ALPHABET[bytes[i] % ID_ALPHABET.length];
+  return out;
+}
+
+function makeTrackingId(name, city, phone, suffixLen = 2) {
+  const n = String(name || "").replace(/[^a-zA-Z]/g, "").toUpperCase().slice(0, 2).padEnd(2, "X");
+  const c = String(city || "").replace(/[^a-zA-Z]/g, "").toUpperCase().slice(0, 2).padEnd(2, "X");
+  const p = String(phone || "").replace(/\D/g, "").slice(-2).padStart(2, "0");
+  return `NT-${n}${c}-${p}${randomCode(suffixLen)}`;
+}
 
 const reply = (body, status = 200) =>
   Response.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
@@ -85,7 +102,6 @@ export async function POST(request) {
     return reply({ error: "Invalid JSON" }, 400);
   }
 
-  const id = String(body.id || "").trim().toUpperCase();
   const customer_name = String(body.customer_name || "").trim();
   const phone = String(body.phone || "").trim();
   const email = String(body.email || "").trim();
@@ -96,7 +112,6 @@ export async function POST(request) {
   const payment_method = String(body.payment_method || "Cash on Delivery (COD)").trim();
   const lines = Array.isArray(body.lines) ? body.lines : [];
 
-  if (!/^NT-[A-Z0-9-]{4,20}$/.test(id)) return reply({ error: "Invalid order ID" }, 400);
   if (customer_name.length < 2 || !phone || !address || !city || !lines.length) {
     return reply({ error: "Missing required order details" }, 400);
   }
@@ -112,30 +127,43 @@ export async function POST(request) {
   const total = subtotal + shipping;
   const nowIso = new Date().toISOString();
 
-  const row = {
-    id,
-    customer_name,
-    phone,
-    email,
-    address,
-    city,
-    province,
-    postal_code,
-    payment_method,
-    lines: cleanLines,
-    subtotal,
-    shipping,
-    total,
-    status: "accepted",
-    status_history: [{ status: "accepted", at: nowIso }],
-    user_id: body.user_id || null,
-    created_at: nowIso,
-    updated_at: nowIso,
-  };
+  // Generate a short, guaranteed-unique tracking ID mixing Name + City + Phone + random code
+  let savedRow = null;
+  let lastError = null;
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const id = makeTrackingId(customer_name, city, phone, attempt < 5 ? 2 : 3);
+    const row = {
+      id,
+      customer_name,
+      phone,
+      email,
+      address,
+      city,
+      province,
+      postal_code,
+      payment_method,
+      lines: cleanLines,
+      subtotal,
+      shipping,
+      total,
+      status: "accepted",
+      status_history: [{ status: "accepted", at: nowIso }],
+      user_id: body.user_id || null,
+      created_at: nowIso,
+      updated_at: nowIso,
+    };
+    const { error } = await db.from("nova_orders").insert(row);
+    if (!error) {
+      savedRow = row;
+      break;
+    }
+    lastError = error;
+    // Retry only on unique primary-key collision (Postgres code 23505)
+    if (error.code !== "23505") break;
+  }
 
-  const { error } = await db.from("nova_orders").insert(row);
-  if (error) return reply({ error: error.message }, 502);
-  return reply({ order: row }, 201);
+  if (!savedRow) return reply({ error: lastError?.message || "Could not create order" }, 502);
+  return reply({ order: savedRow }, 201);
 }
 
 export async function PATCH(request) {
