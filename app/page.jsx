@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import {useCatalog} from "./useCatalog";
+import {defaults} from "./products";
 import Coin from "./Coin";
 import AuthModal, { makeAvatarDataUrl } from "./AuthModal";
 import { supabase } from "./supabase";
@@ -148,6 +150,8 @@ function LiveStepper({ order, liveNow, onMarkReceived }) {
 const colours=["Mocha","Black","Charcoal","Merlot"];
 const tone = (i) => (i === 6 || i === 12 ? 1 : i === 4 || i === 13 ? 2 : 0);
 function Photo({ i, c = tone(i), v = 0 }) {
+  const product=items[i];
+  if(product?.photos?.length)return <img className="fabricPhoto" alt={product.name} src={product.photos[v]||product.photos[0]} loading="lazy"/>;
   if(i>=15){
     const n=i-15;
     return <div className="editorial" style={{backgroundPosition:(n%3)*50+"% "+[0,48,100][Math.floor(n/3)]+"%",backgroundSize:"303% "+[328,282,306][Math.floor(n/3)]+"%",transform:"scale("+[1,1.32,1.65][v]+")",transformOrigin:v===1?"50% 24%":"50% 64%"}}/>;
@@ -294,11 +298,11 @@ function Product({ p, quick, add, liked, like }) {
     [q, quantity] = useState(1),
     [v, view] = useState(0),
     [zoom, change] = useState(false);
-  const colourName=colours[i-15]||shades[c];
+  const colourName=p.shade||colours[i-15]||shades[c];
   const options = rates[i],
     price = options?.[l] ?? p.price,
     line = {
-      name,
+      name,productId:i,cut:l,
       price,
       q,
       variant: options
@@ -327,7 +331,7 @@ function Product({ p, quick, add, liked, like }) {
               </div>
             </div>
             <div className="photos" id="thumbs">
-              {(options && i<15 ? [0,2,3,4] : [0,1,2]).map((j,index) => (
+              {(p.photos?.length?p.photos.map((_,j)=>j):options && i<15 ? [0,2,3,4] : [0,1,2]).map((j,index) => (
                 <button
                   key={j}
                   aria-label={"Photo " + (index + 1)}
@@ -356,7 +360,7 @@ function Product({ p, quick, add, liked, like }) {
             <>
               <p>Colour · {colourName}</p>
               <div className="opts">
-                {hues.map((h, j) => i>=12 && j!==tone(i)?null:(
+                {p.shade ? <button className="selected" aria-pressed="true">{p.shade}</button>:hues.map((h, j) => i>=12 && j!==tone(i)?null:(
                   <button
                     key={h}
                     aria-label={colours[i-15]||shades[j]}
@@ -380,7 +384,7 @@ function Product({ p, quick, add, liked, like }) {
               </div>
             </>
           ) : (
-            <p>{line.variant}</p>
+            <p>{line.variant} {p.shade}</p>
           )}
           Quantity{" "}
           <div className="qty">
@@ -389,7 +393,7 @@ function Product({ p, quick, add, liked, like }) {
             <button onClick={() => quantity(Math.min(99, q + 1))}>+</button>
           </div>
           <h3>Total {money(q * price)}</h3>
-          <div className="purchase">
+          {p.stock===false?<p role="status">Out of stock</p>:<div className="purchase">
             <button className="cart" onClick={() => add(line)}>
               Add to Cart
             </button>
@@ -398,11 +402,11 @@ function Product({ p, quick, add, liked, like }) {
                 Buy Now
               </button>
             )}
-          </div>
+          </div>}
           {!quick&&<button className="wishText" onClick={like} aria-pressed={liked}><Icon name="wishlist"/>{liked?"Saved to wishlist":"Save to wishlist"}</button>}
           <div className="aboutItem">
             <h3>{options?"About this suit":"Product details"}</h3>
-            <p>{({
+            <p>{p.description || (p.photos?.length ? name : "") || ({
              0:"A relaxed linen shalwar kameez with a clean band collar and a straight cut. For the look shown, ask your tailor for a short button placket and a loose shalwar.",
              4:"A cotton suit suited to everyday wear. The simple neckline and straight sleeves keep the focus on the fabric. Pair it with a matching shalwar.",
              6:"A classic blended fabric for a tailored shalwar kameez. Try a stand collar and neatly finished cuffs for a more formal look.",
@@ -427,18 +431,10 @@ function Product({ p, quick, add, liked, like }) {
     </div>
   );
 }
-const suitTitles={
-  0:"Linen Fabric – Summer Suit – Sage",
-  4:"Ivory Cotton – Classic Suit – Ivory",
-  6:"Classic Blended Fabric – Midnight Navy",
-  15:"Wash & Wear – Classic Suit – Mocha",
-  16:"Karandi – Textured Winter Suit – Black",
-  17:"Dobby – Woven Suit – Charcoal Grey",
-  18:"Khaddar – Winter Suit – Merlot"
-};
+const suitTitles={};
 function Card({ p, save, saved }) {
   const { i,name,rating,price,off }=p;
-  const url="#product/"+slugify(suitTitles[i]||name);
+  const url=p.state||!slugify(name)?"#item-"+i:"#product/"+slugify(name);
   const title=suitTitles[i]||name;
   return (
     <div>
@@ -447,15 +443,15 @@ function Card({ p, save, saved }) {
         <button className="heart" aria-label={"Save " + name} onClick={save}>
           {saved ? "♥" : "♡"}
         </button>
-        {off && <span className="badge">Sale</span>}
+        {p.stock===false?<span className="badge">Out of stock</span>:off && <span className="badge">Sale</span>}
       </div>
       <h3><a href={url}>{title}</a></h3>
       <div className="itemKind">{rates[i]?"Unstitched":p.cat}</div>
-      <div className="itemScore" aria-label={rating+" out of 5"}>
+      {rating>0&&<div className="itemScore" aria-label={rating+" out of 5"}>
         <span aria-hidden="true" style={{"--score":rating*20+"%"}}>★★★★★</span>{rating.toFixed(1)}
-      </div>
+      </div>}
       <div className="price">
-        {off&&<del>{money(Math.round(price/(1-off/100)))}</del>}
+        {off&&<del>{money(p.original||Math.round(price/(1-off/100)))}</del>}
         <b>{money(price)}</b>
         {off&&<span>{off}% OFF</span>}
       </div>
@@ -463,6 +459,7 @@ function Card({ p, save, saved }) {
   );
 }
 export default function Store() {
+  const revision=useCatalog();
   const [orders,record]=useState([]);
   const [user,setUser]=useState(null);
   const [page,setPage]=useState(""),[ready,init]=useState(false);
@@ -473,8 +470,8 @@ export default function Store() {
      if(Array.isArray(recent))record(recent);
      buy(JSON.parse(sessionStorage.getItem("nova-now")||"null"));
      const data=JSON.parse(localStorage.getItem("nova-v1")||"{}");
-     if(Array.isArray(data.saved))save(data.saved.filter(id=>items[id]?.name));
-     if(Array.isArray(data.cart))update(data.cart.filter(l=>items.some(p=>p.name&&p.name===l.name)));
+     if(Array.isArray(data.saved))save(data.saved.filter(Number.isInteger));
+     if(Array.isArray(data.cart))update(data.cart.filter(l=>l?.name&&l?.variant));
     }catch{}
     init(true);
   },[]);
@@ -589,7 +586,7 @@ export default function Store() {
     route();
     window.addEventListener("hashchange", route);
     return () => window.removeEventListener("hashchange", route);
-  }, []);
+  }, [revision]);
   useEffect(() => {
     let title = "Nova Textile | Pakistani Unstitched Menswear, Watches & Fragrances";
     let desc = "Shop premium Pakistani unstitched menswear fabrics, luxury watches, fragrances, and cufflinks with nationwide delivery.";
@@ -625,12 +622,22 @@ export default function Store() {
     location.hash = "collection/" + (slug || slugify(t));
     window.scrollTo(0,0);
   }
+  function outdated(lines){
+    return lines.some(line=>{
+      const product=items.find(x=>x.name===line.name);
+      if(!product||product.stock===false)return true;
+      const cut=line.cut??lengths.findIndex(t=>line.variant.endsWith(t));
+      return (rates[product.i]?.[cut]??product.price)!==line.price;
+    });
+  }
   function checkout(line){
+    if(outdated(line?[line]:cart))return alert("Your bag has changed. Remove unavailable items and add them again.");
     buy(line);
     try{sessionStorage.setItem("nova-now",JSON.stringify(line))}catch{}
     visit("checkout");
   }
   function confirmOrder(meta = {}){
+    if(outdated(rows))return alert("Price or availability changed. Please review your bag.");
     const order={
       id:"NT-"+crypto.randomUUID().slice(0,8).toUpperCase(),
       date:new Date().toLocaleDateString("en-GB"),
@@ -793,7 +800,7 @@ export default function Store() {
                 {matches.length ? matches.slice(0, 8).map((p) => (
                   <a
                     key={p.i}
-                    href={"#product/" + slugify(suitTitles[p.i] || p.name)}
+                    href={"#item-"+p.i}
                     onClick={() => setSearchOpen(false)}
                   >
                     <div className="searchThumb"><Photo i={p.i} /></div>
@@ -825,9 +832,10 @@ export default function Store() {
  : page ? <div className="wrap shopping">
        <button onClick={()=>go("All Products")}>← Continue shopping</button>
        <h1>{page==="bag"?"Shopping bag":"My wishlist"}</h1>
-       {page==="wishlist" ? saved.length ? <div className="productGrid">{saved.map(id=>renderCard(items[id]))}</div> : <p>Tap the heart on a product to save it here.</p>
+       {page==="wishlist" ? saved.length ? <div className="productGrid">{saved.filter(id=>items[id]?.name).map(id=>renderCard(items[id]))}</div> : <p>Tap the heart on a product to save it here.</p>
        : cart.length ? <div className="basket"><div>{cart.map((l,j)=>{
         const p=items.find(x=>x.name===l.name);
+        if(!p||outdated([l]))return <div className="bagLine" key={j}>{l.name} · Price or availability changed <button onClick={()=>update(cart.filter((_,k)=>k!==j))}>Remove</button></div>;
         const adjust=n=>update(cart.map((x,k)=>k===j?{...x,q:Math.max(1,x.q+n)}:x));
         return <div className="bagLine" key={j}>
          <a className="bagPhoto" href={"#item-"+p.i}><Photo i={p.i} c={Math.max(0,shades.findIndex(c=>l.variant.startsWith(c)))}/></a>
@@ -885,7 +893,7 @@ export default function Store() {
         )}
       </div> : current ? (
         <>
-        <Product key={current.i} p={current} add={add} liked={saved.includes(current.i)} like={()=>save(saved.includes(current.i)?saved.filter(i=>i!==current.i):[...saved,current.i])}/>
+        <Product key={current.i+"-"+(current.version||current.name)} p={current} add={add} liked={saved.includes(current.i)} like={()=>save(saved.includes(current.i)?saved.filter(i=>i!==current.i):[...saved,current.i])}/>
         <section className="wrap relatedItems"><h2>You May Also Like</h2>
           <div className="productGrid">{items.filter(p=>p.name&&p.i!==current.i).sort((a,b)=>Number(b.cat===current.cat)-Number(a.cat===current.cat)).slice(0,4).map(renderCard)}</div>
         </section></>
@@ -895,11 +903,11 @@ export default function Store() {
           <Categories go={go}/>
           <div className="wrap" id="products">
             {filters}
-            <div className="productGrid">{(filter==="All Products"&&!order?featured.map(i=>items[i]):list.slice(0,12)).map(renderCard)}</div>
+            <div className="productGrid">{(filter==="All Products"&&!order?[...list.filter(p=>p.i>=1000).reverse(),...featured.map(i=>items[i]).filter(p=>p.name),...list.filter(p=>p.i<1000&&!featured.includes(p.i))].slice(0,12):list.slice(0,12)).map(renderCard)}</div>
             {!list.length&&<p>Save a product using the heart to see it here.</p>}
             <button className="viewMore" onClick={()=>go(filter)}>View More</button>
           </div>
-          <BestSellers renderCard={renderCard}/>
+          {items.some(p=>p.name&&(p.best??defaults.includes(p.i)))&&<BestSellers renderCard={renderCard}/>}
           <Looks />
           <div id="sale">
             <h2>Weekly Sale</h2>
@@ -1112,6 +1120,7 @@ function BestSellers({renderCard}){
  const track=useRef(null), [hold,setHold]=useState(false);
  function slide(dir){
    const el=track.current;
+   if(!el||el.children.length<2)return;
    const delta=el.children[1].offsetLeft-el.children[0].offsetLeft;
    const max=el.scrollWidth-el.clientWidth;
    const left=dir>0&&el.scrollLeft>=max-2?0:dir<0&&el.scrollLeft<2?max:el.scrollLeft+dir*delta;
@@ -1131,7 +1140,7 @@ function BestSellers({renderCard}){
     <button className="ctrl" aria-label="Next best seller" onClick={()=>slide(1)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
    </div></div>
    <div className="productGrid" ref={track} onTouchStart={()=>setHold(true)} onTouchEnd={()=>setHold(false)} onTouchCancel={()=>setHold(false)}>
-   {[0,1,2,5,4,10,6].map(i=>renderCard(items[i]))}
+   {items.filter(p=>p.name&&(p.best??defaults.includes(p.i))).map(renderCard)}
    </div>
  </section>
 }

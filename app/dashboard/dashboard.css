@@ -110,3 +110,17 @@
 #ntdesk .nt-bar,#ntdesk .nt-tools{gap:4px}
 #ntdesk .nt-bar span{padding:3px 5px}
 #ntdesk .nt-pop{position:fixed;top:62px;right:4vw}}
+#ntdesk .inv small{display:block;color:var(--muted);font-size:12px}
+#ntdesk .inv .nt-rank{border-bottom:1px solid var(--line);padding:13px 0;overflow-wrap:anywhere}
+#ntdesk .inv .nt-rank button{padding:6px 10px;background:var(--tint);color:var(--ink);border-radius:7px}
+#ntdesk .nt-edit{width:min(610px,96vw);max-height:92dvh;overflow:auto;color:var(--text);background:var(--surface)}
+#ntdesk .nt-edit fieldset{border:0;padding:0;margin:0;min-width:0}
+#ntdesk .nt-edit label{display:block;height:auto;border:0;padding:0;margin-bottom:14px;font-weight:500}
+#ntdesk .nt-edit :is(input,select,textarea){font:inherit;width:100%;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:9px;margin-top:4px;height:auto}
+#ntdesk .nt-edit input[type=checkbox]{width:auto;margin-right:8px;accent-color:var(--accent)}
+#ntdesk .nt-edit .nt-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#ntdesk .nt-edit img{position:static;width:52px;height:65px;vertical-align:middle;margin:0 5px}
+#ntdesk .nt-edit .nt-gallery{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#ntdesk .inv button.nt-dark{color:white;padding:8px 14px}
+#ntdesk .inv button:disabled{opacity:.45;cursor:not-allowed}
+#ntdesk .nt-edit [role=alert],#ntdesk .nt-edit .nt-flex:last-child button[type=button]{color:#dc5151}

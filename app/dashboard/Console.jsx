@@ -1,5 +1,6 @@
 "use client";
 import {useState,useEffect} from "react";
+import Inventory from "./Inventory";
 import {Settings,Users,Tools,useControls,palette} from "./controls";
 import {items} from "../catalog";
 
@@ -62,7 +63,7 @@ export default function Console(){
  <div className="nt-content">
  <div className="nt-flex"><div className="nt-title">{overview?"Store overview":page}</div>
  {page!=="Settings"&&page!=="Users"&&!catalog&&<div className="nt-actions"><label><Icon name="Calendar"/><select aria-label="Date range" value={days} onChange={e=>range(+e.target.value)}>{[7,14,30].map(n=><option value={n} key={n}>Last {n} days</option>)}</select></label>{!customers&&<button className="nt-dark" onClick={download}><Icon name="Export"/>Export CSV</button>}</div>}</div>
- {page==="Settings"?<Settings ui={ui}/>:page==="Users"?<Users ui={ui} key={ui.me?.id||"guest"}/>:<>
+ {catalog?<Inventory ui={ui} key={ui.me?.id||"guest"}/>:page==="Settings"?<Settings ui={ui}/>:page==="Users"?<Users ui={ui} key={ui.me?.id||"guest"}/>:<>
  {overview&&<>
  <div className="nt-stats">{[["Sales","Order value",money(total(valid))],["Orders","Total orders",rows.length],["Customers","Customers",people.length],["Products","Active products",products.length]].map(([key,label,value])=><button key={key} onClick={()=>go(key==="Sales"?"Orders":key)}><span><Icon name={key}/>{label}</span><b>{value}</b></button>)}</div>
  <div className="nt-charts"><div className="nt-panel"><div className="nt-flex"><b>Order value</b><small>PKR · Excludes cancelled</small></div>
