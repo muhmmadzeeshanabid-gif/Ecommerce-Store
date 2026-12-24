@@ -24,7 +24,7 @@ const orders=Array.from({length:90},(_,i)=>({
 const money=n=>"Rs. "+n.toLocaleString("en-US");
 const total=rows=>rows.reduce((s,r)=>s+r.p.price*r.qty,0);
 const date=d=>new Date(Date.now()-86400000*d).toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"Asia/Karachi"});
-function Thumb({p}){return p.photos?<img src={p.photos[0]} alt=""/>:<span className="symbol"><Icon name="Products"/></span>}
+function Thumb({p}){return p.photos?<img src={p.photos[0]} alt=""/>:<span className="nt-symbol"><Icon name="Products"/></span>}
 export default function Console(){
  const [page,set]=useState("Overview"),[days,range]=useState(7),[query,search]=useState(""),[filter,pick]=useState("All"),[detail,open]=useState(null);
  const go=x=>{set(x);search("");pick("All");window.scrollTo(0,0)};
@@ -43,28 +43,28 @@ export default function Console(){
  const link=document.createElement("a");link.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));link.download="nova-demo-orders.csv";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
  }
  return <>
- <div className="rail"><div className="brand"><b>N</b>Nova Textile</div>
- <small>WORKSPACE</small><div className="tabs">{Object.keys(paths).slice(0,4).map(k=><button key={k} aria-pressed={page===k} onClick={()=>go(k)}><Icon name={k}/>{k}</button>)}</div>
+ <div className="nt-rail"><div className="nt-brand"><b>N</b>Nova Textile</div>
+ <small>WORKSPACE</small><div className="nt-tabs">{Object.keys(paths).slice(0,4).map(k=><button key={k} aria-pressed={page===k} onClick={()=>go(k)}><Icon name={k}/>{k}</button>)}</div>
  <a href="/"><Icon name="Store"/>View store ↗</a></div>
- <div className="desk">
- <div className="bar"><div>Workspace　 /　 <b>{page}</b></div><span>Demo data</span><b className="avatar">ZA</b></div>
- <div className="content">
- <div className="flex"><div className="title">{overview?"Store overview":page}</div>
- {!catalog&&<div className="actions"><label><Icon name="Calendar"/><select aria-label="Date range" value={days} onChange={e=>range(+e.target.value)}>{[7,14,30].map(n=><option value={n} key={n}>Last {n} days</option>)}</select></label>{!customers&&<button className="dark" onClick={download}><Icon name="Export"/>Export CSV</button>}</div>}</div>
+ <div className="nt-desk">
+ <div className="nt-bar"><div>Workspace　 /　 <b>{page}</b></div><span>Demo data</span><b className="nt-avatar">ZA</b></div>
+ <div className="nt-content">
+ <div className="nt-flex"><div className="nt-title">{overview?"Store overview":page}</div>
+ {!catalog&&<div className="nt-actions"><label><Icon name="Calendar"/><select aria-label="Date range" value={days} onChange={e=>range(+e.target.value)}>{[7,14,30].map(n=><option value={n} key={n}>Last {n} days</option>)}</select></label>{!customers&&<button className="nt-dark" onClick={download}><Icon name="Export"/>Export CSV</button>}</div>}</div>
  {overview&&<>
- <div className="stats">{[["Sales","Order value",money(total(valid))],["Orders","Total orders",rows.length],["Customers","Customers",people.length],["Products","Active products",products.length]].map(([key,label,value])=><button key={key} onClick={()=>go(key==="Sales"?"Orders":key)}><span><Icon name={key}/>{label}</span><b>{value}</b></button>)}</div>
- <div className="charts"><div className="panel"><div className="flex"><b>Order value</b><small>PKR · Excludes cancelled</small></div>
- <div className="plot">{[4,3,2,1,0].map(v=><div key={v} style={{top:(4+170*(1-v/4))/1.8+"%"}}><small>{v?max*v/4000+"k":"0"}</small></div>)}
+ <div className="nt-stats">{[["Sales","Order value",money(total(valid))],["Orders","Total orders",rows.length],["Customers","Customers",people.length],["Products","Active products",products.length]].map(([key,label,value])=><button key={key} onClick={()=>go(key==="Sales"?"Orders":key)}><span><Icon name={key}/>{label}</span><b>{value}</b></button>)}</div>
+ <div className="nt-charts"><div className="nt-panel"><div className="nt-flex"><b>Order value</b><small>PKR · Excludes cancelled</small></div>
+ <div className="nt-plot">{[4,3,2,1,0].map(v=><div key={v} style={{top:(4+170*(1-v/4))/1.8+"%"}}><small>{v?max*v/4000+"k":"0"}</small></div>)}
  <svg viewBox="0 0 600 180" preserveAspectRatio="none"><defs><linearGradient id="teal" x2="0" y2="1"><stop stopColor="#17a981" stopOpacity=".25"/><stop offset="1" stopColor="#17a981" stopOpacity=".01"/></linearGradient></defs><path d={line+" L600 174 H0 Z"} fill="url(#teal)"/><path d={line} stroke="#09836c" strokeWidth="2.5" fill="none" vectorEffect="non-scaling-stroke"/>{points.map(([x,y],i)=><circle key={i} cx={x} cy={y} r="4" stroke="white" strokeWidth="2" fill="#09836c"><title>{date(days-i-1)} · {money(series[i])}</title></circle>)}</svg></div>
- <div className="axis">{points.map((_,i)=>i%Math.ceil(days/7)===0?<small key={i}>{date(days-1-i)}</small>:null)}</div></div>
- <div className="panel"><div className="flex"><b>Top products</b><button onClick={()=>go("Products")}>View all ↗</button></div>{top.map(({p,count})=><a className="rank" href={"/#item-"+p.i} key={p.i}><Thumb p={p}/><div>{p.family||p.name}<small>{p.shade||p.cat}</small></div><b>{count} sold</b></a>)}</div></div></>}
- <div className="panel">
- {overview?<div className="flex"><b>Recent orders</b><button onClick={()=>go("Orders")}>View all orders →</button></div>:<div className="actions"><label><Icon name="Search"/><input placeholder={"Search "+page.toLowerCase()} value={query} onChange={e=>search(e.target.value)}/></label>{!customers&&<select aria-label="Filter" value={filter} onChange={e=>pick(e.target.value)}>{["All",...(catalog?new Set(products.map(p=>p.cat)):stages)].map(s=><option key={s}>{s}</option>)}</select>}</div>}
- {catalog?products.filter(p=>matches(p.name)&&(filter==="All"||filter===p.cat)).map(p=><a key={p.i} className="rank" href={"/#item-"+p.i}><Thumb p={p}/><div>{p.name}<small>{p.cat}</small></div><b>{money(p.price)}</b></a>):customers?people.filter(matches).map(n=> <button className="rank" key={n} onClick={()=>{go("Orders");search(n)}}>{n}<b>{rows.filter(r=>r.person===n).length} orders →</b></button>):<>
- <div className="row labels"><span>Order</span><span>Customer</span><span>Date</span><span>Status</span><span>Amount</span></div>
- {shown.slice(0,overview?5:shown.length).map(o=><button className="row" key={o.id} onClick={()=>open(o)}><b>#{o.id}</b><span>{o.person}</span><span>{date(o.day)}</span><span className={"tag s"+o.status}>{stages[o.status]}</span><span>{money(o.p.price*o.qty)}</span></button>)}</>}
- <div className="empty">No matching results</div></div>
+ <div className="nt-axis">{points.map((_,i)=>i%Math.ceil(days/7)===0?<small key={i}>{date(days-1-i)}</small>:null)}</div></div>
+ <div className="nt-panel"><div className="nt-flex"><b>Top products</b><button onClick={()=>go("Products")}>View all ↗</button></div>{top.map(({p,count})=><a className="nt-rank" href={"/#item-"+p.i} key={p.i}><Thumb p={p}/><div>{p.family||p.name}<small>{p.shade||p.cat}</small></div><b>{count} sold</b></a>)}</div></div></>}
+ <div className="nt-panel">
+ {overview?<div className="nt-flex"><b>Recent orders</b><button onClick={()=>go("Orders")}>View all orders →</button></div>:<div className="nt-actions"><label><Icon name="Search"/><input placeholder={"Search "+page.toLowerCase()} value={query} onChange={e=>search(e.target.value)}/></label>{!customers&&<select aria-label="Filter" value={filter} onChange={e=>pick(e.target.value)}>{["All",...(catalog?new Set(products.map(p=>p.cat)):stages)].map(s=><option key={s}>{s}</option>)}</select>}</div>}
+ {catalog?products.filter(p=>matches(p.name)&&(filter==="All"||filter===p.cat)).map(p=><a key={p.i} className="nt-rank" href={"/#item-"+p.i}><Thumb p={p}/><div>{p.name}<small>{p.cat}</small></div><b>{money(p.price)}</b></a>):customers?people.filter(matches).map(n=> <button className="nt-rank" key={n} onClick={()=>{go("Orders");search(n)}}>{n}<b>{rows.filter(r=>r.person===n).length} orders →</b></button>):<>
+ <div className="nt-row nt-labels"><span>Order</span><span>Customer</span><span>Date</span><span>Status</span><span>Amount</span></div>
+ {shown.slice(0,overview?5:shown.length).map(o=><button className="nt-row" key={o.id} onClick={()=>open(o)}><b>#{o.id}</b><span>{o.person}</span><span>{date(o.day)}</span><span className={"nt-tag s"+o.status}>{stages[o.status]}</span><span>{money(o.p.price*o.qty)}</span></button>)}</>}
+ <div className="nt-empty">No matching results</div></div>
  </div></div>
- {detail&&<dialog ref={el=>{if(el&&!el.open)el.showModal()}} onCancel={()=>open(null)}><div className="flex"><b>#{detail.id}</b><button onClick={()=>open(null)}>Close ×</button></div>{detail.person} · {date(detail.day)} · {stages[detail.status]}<div className="rank"><Thumb p={detail.p}/>{detail.p.name} × {detail.qty}</div><b>{money(detail.p.price*detail.qty)}</b></dialog>}
+ {detail&&<dialog ref={el=>{if(el&&!el.open)el.showModal()}} onCancel={()=>open(null)}><div className="nt-flex"><b>#{detail.id}</b><button onClick={()=>open(null)}>Close ×</button></div>{detail.person} · {date(detail.day)} · {stages[detail.status]}<div className="nt-rank"><Thumb p={detail.p}/>{detail.p.name} × {detail.qty}</div><b>{money(detail.p.price*detail.qty)}</b></dialog>}
  </>
 }

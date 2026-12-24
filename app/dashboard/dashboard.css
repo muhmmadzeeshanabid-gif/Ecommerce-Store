@@ -1,76 +1,76 @@
 #ntdesk{--line:#e4e8e8;--muted:#687477;--font-jakarta:var(--face);background:#f7f9f9;color:#172426;font:13px/1.5 var(--face);min-height:100vh;text-align:left}
 #ntdesk :is(button,a,select,input){font:inherit!important;font-family:var(--face)!important;color:inherit;letter-spacing:normal;text-decoration:none;padding:0;border:0;background:none;cursor:pointer;text-transform:none}
 #ntdesk b{font-weight:600}
-#ntdesk .rail{position:fixed;inset:0 auto 0 0;width:214px;padding:0 16px 24px;background:white;border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:3}
-#ntdesk :is(.brand,.bar,.flex,.actions,label,.tabs button,.rail a,.dark,.rank,.stats span){display:flex;align-items:center;gap:11px}
-#ntdesk .brand{height:76px;font-size:18px;font-weight:600;letter-spacing:-.7px;padding-left:8px}
-#ntdesk :is(.brand b,.avatar,.symbol){display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#122d28;color:white}
-#ntdesk .brand b{font:italic 25px Georgia}
+#ntdesk .nt-rail{position:fixed;inset:0 auto 0 0;width:214px;padding:0 16px 24px;background:white;border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:3}
+#ntdesk :is(.nt-brand,.nt-bar,.nt-flex,.nt-actions,label,.nt-tabs button,.nt-rail a,.nt-dark,.nt-rank,.nt-stats span){display:flex;align-items:center;gap:11px}
+#ntdesk .nt-brand{height:76px;font-size:18px;font-weight:600;letter-spacing:-.7px;padding-left:8px}
+#ntdesk :is(.nt-brand b,.nt-avatar,.nt-symbol){display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#122d28;color:white}
+#ntdesk .nt-brand b{font:italic 25px Georgia}
 #ntdesk small{color:var(--muted);font-size:11px}
-#ntdesk .rail small{margin:29px 12px 12px;letter-spacing:1.3px;font-size:10px}
-#ntdesk :is(.tabs button,.rail a){width:100%;padding:12px;color:#566263;border-radius:8px;margin:3px 0}
-#ntdesk .rail a{margin-top:auto}
-#ntdesk .tabs button:is(:hover,[aria-pressed=true]){color:#076e59;background:#e6f4ef}
-#ntdesk .desk{margin-left:214px}
-#ntdesk .bar{height:68px;background:white;border-bottom:1px solid var(--line);padding:0 3.5%;color:var(--muted)}
-#ntdesk .bar span{margin-left:auto;background:#fff5dd;color:#895817;padding:4px 10px;border-radius:20px;font-size:11px}
-#ntdesk .avatar{border-radius:50%;background:#e0efeb;color:#246654;font-size:12px}
-#ntdesk .content{max-width:1510px;margin:auto;padding:30px 3.5% 60px}
-#ntdesk .flex{justify-content:space-between;flex-wrap:wrap;font-size:15px;margin-bottom:18px}
-#ntdesk .flex button{font-size:12px!important;color:#14715f}
-#ntdesk .title{font-size:26px;font-weight:600;letter-spacing:-1px}
-#ntdesk :is(label,.dark,.actions>select){background:white;padding:0 12px;border:1px solid #dde3e3;border-radius:8px;height:38px;font-size:12px!important}
-#ntdesk .dark{background:#162422;color:white;border:none}
+#ntdesk .nt-rail small{margin:29px 12px 12px;letter-spacing:1.3px;font-size:10px}
+#ntdesk :is(.nt-tabs button,.nt-rail a){width:100%;padding:12px;color:#566263;border-radius:8px;margin:3px 0}
+#ntdesk .nt-rail a{margin-top:auto}
+#ntdesk .nt-tabs button:is(:hover,[aria-pressed=true]){color:#076e59;background:#e6f4ef}
+#ntdesk .nt-desk{margin-left:214px}
+#ntdesk .nt-bar{height:68px;background:white;border-bottom:1px solid var(--line);padding:0 3.5%;color:var(--muted)}
+#ntdesk .nt-bar span{margin-left:auto;background:#fff5dd;color:#895817;padding:4px 10px;border-radius:20px;font-size:11px}
+#ntdesk .nt-avatar{border-radius:50%;background:#e0efeb;color:#246654;font-size:12px}
+#ntdesk .nt-content{max-width:1510px;margin:auto;padding:30px 3.5% 60px}
+#ntdesk .nt-flex{justify-content:space-between;flex-wrap:wrap;font-size:15px;margin-bottom:18px}
+#ntdesk .nt-flex button{font-size:12px!important;color:#14715f}
+#ntdesk .nt-title{font-size:26px;font-weight:600;letter-spacing:-1px}
+#ntdesk :is(label,.nt-dark,.nt-actions>select){background:white;padding:0 12px;border:1px solid #dde3e3;border-radius:8px;height:38px;font-size:12px!important}
+#ntdesk .nt-dark{background:#162422;color:white;border:none}
 #ntdesk :is(select,input){min-width:0;width:auto;height:34px;appearance:auto}
 #ntdesk input{cursor:text}
-#ntdesk .actions{flex-wrap:wrap;font-size:12px}
-#ntdesk :is(.stats,.charts){display:grid;gap:16px;grid-template-columns:repeat(4,1fr);margin-bottom:18px}
-#ntdesk .charts{grid-template-columns:1.8fr minmax(310px,1fr)}
-#ntdesk :is(.panel,.stats button,dialog){background:white;border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 2px 4px #1a382905;text-align:left;min-width:0}
-#ntdesk .stats span{color:var(--muted);font-size:13px}
-#ntdesk .stats b{display:block;margin-top:13px;font-size:clamp(20px,1.85vw,30px);letter-spacing:-1px}
-#ntdesk .plot{position:relative;height:180px;margin:28px 8px 8px 36px}
-#ntdesk .plot div{position:absolute;width:100%;border-top:1px dashed var(--line)}
-#ntdesk .plot small{position:absolute;right:102%;top:-9px}
-#ntdesk .plot svg{position:relative;width:100%;height:100%;overflow:visible}
-#ntdesk .axis{display:flex;justify-content:space-between;margin-left:26px}
-#ntdesk .rank{width:100%;padding:9px 0;line-height:1.45}
-#ntdesk .rank img,#ntdesk .symbol{position:static;width:38px;height:44px;object-fit:cover;object-position:top;border-radius:6px;background:#eee;color:#666;flex-shrink:0}
-#ntdesk .rank small{display:block;margin-top:2px}
-#ntdesk .rank b{margin-left:auto;white-space:nowrap;font-size:12px}
-#ntdesk .row{width:100%;display:grid;grid-template-columns:1fr 1.5fr 1fr 1fr 1fr;align-items:center;padding:14px 10px;text-align:left;border-bottom:1px solid #eff1f1}
-#ntdesk .row span:last-child{text-align:right}
-#ntdesk .labels{background:#f7f9f9;color:var(--muted);font-size:12px;margin-top:14px;border-radius:6px}
-#ntdesk :is(.row,.rank):hover{background:#f8faf9}
-#ntdesk .tag{width:fit-content;padding:4px 10px;font-size:11px;border-radius:15px;color:#086c50;background:#e2f7ed}
+#ntdesk .nt-actions{flex-wrap:wrap;font-size:12px}
+#ntdesk :is(.nt-stats,.nt-charts){display:grid;gap:16px;grid-template-columns:repeat(4,1fr);margin-bottom:18px}
+#ntdesk .nt-charts{grid-template-columns:1.8fr minmax(310px,1fr)}
+#ntdesk :is(.nt-panel,.nt-stats button,dialog){background:white;border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 2px 4px #1a382905;text-align:left;min-width:0}
+#ntdesk .nt-stats span{color:var(--muted);font-size:13px}
+#ntdesk .nt-stats b{display:block;margin-top:13px;font-size:clamp(20px,1.85vw,30px);letter-spacing:-1px}
+#ntdesk .nt-plot{position:relative;height:180px;margin:28px 8px 8px 36px}
+#ntdesk .nt-plot div{position:absolute;width:100%;border-top:1px dashed var(--line)}
+#ntdesk .nt-plot small{position:absolute;right:102%;top:-9px}
+#ntdesk .nt-plot svg{position:relative;width:100%;height:100%;overflow:visible}
+#ntdesk .nt-axis{display:flex;justify-content:space-between;margin-left:26px}
+#ntdesk .nt-rank{width:100%;padding:9px 0;line-height:1.45}
+#ntdesk .nt-rank img,#ntdesk .nt-symbol{position:static;width:38px;height:44px;object-fit:cover;object-position:top;border-radius:6px;background:#eee;color:#666;flex-shrink:0}
+#ntdesk .nt-rank small{display:block;margin-top:2px}
+#ntdesk .nt-rank b{margin-left:auto;white-space:nowrap;font-size:12px}
+#ntdesk .nt-row{width:100%;display:grid;grid-template-columns:1fr 1.5fr 1fr 1fr 1fr;align-items:center;padding:14px 10px;text-align:left;border-bottom:1px solid #eff1f1}
+#ntdesk .nt-row span:last-child{text-align:right}
+#ntdesk .nt-labels{background:#f7f9f9;color:var(--muted);font-size:12px;margin-top:14px;border-radius:6px}
+#ntdesk :is(.nt-row,.nt-rank):hover{background:#f8faf9}
+#ntdesk .nt-tag{width:fit-content;padding:4px 10px;font-size:11px;border-radius:15px;color:#086c50;background:#e2f7ed}
 #ntdesk .s0{color:#97600f;background:#fff2d9}
 #ntdesk .s1{color:#3a61af;background:#edf3ff}
 #ntdesk .s3{color:#a54444;background:#fee}
-#ntdesk .empty{padding:30px;text-align:center}
-#ntdesk :is(.rank,button.row)~.empty{display:none}
+#ntdesk .nt-empty{padding:30px;text-align:center}
+#ntdesk :is(.nt-rank,button.nt-row)~.nt-empty{display:none}
 #ntdesk dialog{width:min(410px,94vw);height:auto;margin:auto;font:inherit;color:inherit}
 #ntdesk dialog::backdrop{background:#12242655}
 @media(max-width:1050px){
-#ntdesk .rail{position:static;width:auto;padding:0 3%;display:block}
-#ntdesk .rail small,#ntdesk .bar{display:none}
-#ntdesk .brand{height:60px}
-#ntdesk .brand:after{content:"Demo data";font-size:11px;color:#996318;letter-spacing:0}
-#ntdesk .rail a{position:absolute;top:10px;right:2%;width:auto}
-#ntdesk .tabs{display:flex;justify-content:space-between}
-#ntdesk .tabs button{width:auto}
-#ntdesk .desk{margin:0}}
+#ntdesk .nt-rail{position:static;width:auto;padding:0 3%;display:block}
+#ntdesk .nt-rail small,#ntdesk .nt-bar{display:none}
+#ntdesk .nt-brand{height:60px}
+#ntdesk .nt-brand:after{content:"Demo data";font-size:11px;color:#996318;letter-spacing:0}
+#ntdesk .nt-rail a{position:absolute;top:10px;right:2%;width:auto}
+#ntdesk .nt-tabs{display:flex;justify-content:space-between}
+#ntdesk .nt-tabs button{width:auto}
+#ntdesk .nt-desk{margin:0}}
 @media(max-width:760px){
-#ntdesk .charts{grid-template-columns:1fr}
-#ntdesk .stats{grid-template-columns:1fr 1fr;gap:9px}
-#ntdesk :is(.panel,.stats button){padding:13px}
-#ntdesk .tabs button{flex-direction:column;gap:3px;padding:8px 5px;font-size:11px!important;flex:1}
-#ntdesk .stats span{font-size:11px;gap:6px}
-#ntdesk .stats b{font-size:18px}
-#ntdesk .row{grid-template-columns:1fr 1fr 1fr;font-size:11px!important;padding:12px 0}
-#ntdesk .row span:nth-child(3){display:none}
-#ntdesk button.row span:nth-child(2){grid-row:2;grid-column:1/3;color:var(--muted)}
-#ntdesk .labels span:nth-child(2){display:none}
-#ntdesk .axis small:nth-child(even){display:none}
-#ntdesk .actions{gap:6px}
-#ntdesk .content{padding-top:18px}
-#ntdesk .rail a svg{display:none}}
+#ntdesk .nt-charts{grid-template-columns:1fr}
+#ntdesk .nt-stats{grid-template-columns:1fr 1fr;gap:9px}
+#ntdesk :is(.nt-panel,.nt-stats button){padding:13px}
+#ntdesk .nt-tabs button{flex-direction:column;gap:3px;padding:8px 5px;font-size:11px!important;flex:1}
+#ntdesk .nt-stats span{font-size:11px;gap:6px}
+#ntdesk .nt-stats b{font-size:18px}
+#ntdesk .nt-row{grid-template-columns:1fr 1fr 1fr;font-size:11px!important;padding:12px 0}
+#ntdesk .nt-row span:nth-child(3){display:none}
+#ntdesk button.nt-row span:nth-child(2){grid-row:2;grid-column:1/3;color:var(--muted)}
+#ntdesk .nt-labels span:nth-child(2){display:none}
+#ntdesk .nt-axis small:nth-child(even){display:none}
+#ntdesk .nt-actions{gap:6px}
+#ntdesk .nt-content{padding-top:18px}
+#ntdesk .nt-rail a svg{display:none}}
