@@ -83,7 +83,7 @@ export function useControls(){
  const events=rawEvents.filter(e=>e.time>clearedAt).sort((a,b)=>b.time-a.time);
  function toggle(){if(matchMedia("(max-width:1050px)").matches)drawer(x=>!x);else update({collapsed:!prefs.collapsed});pop("")}
  return {
-  prefs,update,session,me,panel,pop,mobile,drawer,toggle,events,seen,liveOrders,setLiveOrders,ordersAccess,
+  prefs,update,session,me,panel,pop,mobile,drawer,toggle,events,seen,orders,setOrders,liveOrders,setLiveOrders,ordersAccess,
   mark(){const now=Date.now();read(now);try{localStorage.setItem(key,String(now))}catch{}},
   clearAll(){const now=Date.now();setClearedAt(now);read(now);try{localStorage.setItem(clearKey,String(now));localStorage.setItem(key,String(now))}catch{}}
  }
@@ -100,7 +100,7 @@ export function Tools({ui,Icon,go}){
    {unread>0&&<span className="nt-bell-count">{unread>9?"9+":unread}</span>}
   </button>
   <button className="nt-avatar" aria-label="Profile" aria-expanded={panel==="Profile"} onClick={()=>flip("Profile")}>{me?initials:<Icon name="Users"/>}</button>
-  {panel&&<div className="nt-pop nt-panel">{panel==="Alerts"?<div className="nt-notif-card">
+  {panel&&<div className={"nt-pop nt-panel"+(panel==="Profile"?" nt-pop-sm":"")}>{panel==="Alerts"?<div className="nt-notif-card">
    <div className="nt-notif-head">
     <div>
      <b>Notifications {unread>0&&<span className="nt-notif-pill">{unread} new</span>}</b>
@@ -129,15 +129,12 @@ export function Tools({ui,Icon,go}){
    <div className="nt-prof-head">
     <div className="nt-prof-avatar">{initials}</div>
     <div className="nt-prof-info">
-     <b>{me?.name||(me?"Store Admin":"Nova Admin")}</b>
-     <small>{me?.email||"Preview Mode · Read only"}</small>
-     <span className="nt-role-pill">{me?"Administrator":"Preview"}</span>
+     <b>{me?.name||"Nova Admin"}</b>
+     {me?.email&&<small>{me.email}</small>}
     </div>
    </div>
    <div className="nt-prof-menu">
-    <button type="button" onClick={()=>go("Users")}><Icon name="Users"/><span>Users &amp; Accounts</span></button>
-    <button type="button" onClick={()=>go("Settings")}><Icon name="Settings"/><span>Store Settings</span></button>
-    <a href="/"><Icon name="Store"/><span>Open Storefront ↗</span></a>
+    <button type="button" onClick={()=>go("Settings")}><Icon name="Settings"/><span>Settings</span></button>
    </div>
    <div className="nt-prof-foot">
     {ui.exitPreview?<button type="button" className="nt-logout-btn" onClick={ui.exitPreview}>
