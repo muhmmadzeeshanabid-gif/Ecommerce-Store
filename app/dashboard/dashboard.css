@@ -448,3 +448,12 @@
 #ntdesk .studio-url-box input{margin:0!important;padding:0!important;border:0!important;height:36px!important;background:transparent!important;flex:1;min-width:0;outline:none!important}
 #ntdesk .studio-upload-btn{display:inline-flex!important;align-items:center;gap:7px;height:40px;padding:0 14px!important;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:12.5px!important;font-weight:600;white-space:nowrap;flex:none}
 #ntdesk .studio-upload-btn:hover{border-color:var(--accent);background:var(--tint);color:var(--ink)}
+
+#ntdesk .nt-view-store-btn{display:flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;width:100%!important;padding:11px 14px!important;border-radius:11px!important;background:var(--accent)!important;color:#fff!important;font-weight:600!important;font-size:13.5px!important;box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 28%,transparent);transition:opacity .15s,transform .12s}
+#ntdesk .nt-view-store-btn:hover{opacity:.92;transform:translateY(-1px)}
+#ntdesk .nt-view-store-btn svg{color:#fff!important;flex:none}
+#ntdesk .nt-view-store-ext{margin-left:auto;opacity:.85}
+@media(min-width:1051px){
+ #ntdesk .mini .nt-view-store-btn{padding:11px 0!important}
+ #ntdesk .mini .nt-view-store-ext{display:none!important}
+}

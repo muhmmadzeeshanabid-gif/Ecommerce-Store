@@ -1,6 +1,6 @@
 "use client";
 import {useState,useEffect} from "react";
-import { ArrowRight, ArrowUpRight, LogOut, MapPin, MessageCircle, Phone, ShoppingBag, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ExternalLink, LogOut, MapPin, MessageCircle, Phone, ShoppingBag, Store as StoreIcon, X } from "lucide-react";
 import Inventory from "./Inventory";
 import {Settings,Users,Tools,useControls,palette} from "./controls";
 import {items} from "../catalog";
@@ -198,6 +198,11 @@ export default function Console({preview,exitPreview}){
  <div className="nt-rail"><div className="nt-brand"><Coin/><em><span className="nt-brand-word">Nova <span className="nt-gold">Textile</span></span></em><button type="button" className="nt-rail-close" aria-label="Close sidebar" onClick={ui.toggle}><X size={18} strokeWidth={2.2} aria-hidden="true"/></button></div>
  <small>WORKSPACE</small><div className="nt-tabs">{SIDEBAR_TABS.map(k=><button key={k} title={k} aria-label={k} aria-pressed={page===k} onClick={()=>go(k)}><Icon name={k}/><em>{k}</em>{k==="Pending"&&pendingActionCount>0&&<span className="nt-tab-badge">{pendingActionCount}</span>}{k==="Completed"&&completedCount>0&&<span className="nt-tab-badge nt-tab-badge-muted">{completedCount}</span>}</button>)}</div>
  <div className="nt-rail-bottom">
+  <a href="/" className="nt-view-store-btn" title="View Store">
+   <StoreIcon size={16} strokeWidth={2} aria-hidden="true"/>
+   <em>View Store</em>
+   <ExternalLink size={14} strokeWidth={2} className="nt-view-store-ext" aria-hidden="true"/>
+  </a>
   <div className="nt-rail-profile">
    <button type="button" className="nt-rail-prof-main" title={adminName+" · "+adminEmail} onClick={()=>{ui.setSettingsTab?.(5);go("Settings")}}>
     <span className="nt-rail-avatar" aria-hidden="true">{adminInitials}</span>
@@ -210,7 +215,6 @@ export default function Console({preview,exitPreview}){
     <LogOut size={16} strokeWidth={2} aria-hidden="true"/>
    </button>}
   </div>
-  <a href="/" title="View store"><Icon name="Store"/><em>View store ↗</em></a>
  </div></div>
  <div className="nt-desk">
  <div className="nt-bar"><button aria-label="Menu" onClick={ui.toggle}><Icon name="Menu"/></button><b>{page}</b><Tools ui={ui} Icon={Icon} go={go}/></div>
