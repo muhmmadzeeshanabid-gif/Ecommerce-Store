@@ -1145,6 +1145,11 @@ function reply(q){
 function StoreFooter({show,go}){
  const [hint,showHint]=useState(true);
  const [subEmail,setSubEmail]=useState(""),[subMsg,setSubMsg]=useState(""),[subErr,setSubErr]=useState("");
+ useEffect(()=>{
+   if(!subMsg)return;
+   const t=setTimeout(()=>setSubMsg(""),10000);
+   return ()=>clearTimeout(t);
+ },[subMsg]);
  function handleSubscribe(e){
    e.preventDefault();
    setSubErr("");setSubMsg("");
