@@ -207,20 +207,6 @@ export default function Console({preview,exitPreview}){
  const shownPendingInOrders=shownOrders.filter(o=>["accepted","processing","dispatched","out_for_delivery"].includes(o.status)).length;
  const shownAwaitingDispatch=shownOrders.filter(o=>o.status==="accepted"||o.status==="processing").length;
  const shownCompletedAov=shownOrders.length?Math.round(shownOrdersRevenue/shownOrders.length):0;
- const pipelineCounts=LIVE_STAGES.slice(0,5).map(s=>({
-  ...s,
-  count:allOrders.filter(o=>o.status===s.key).length
- }));
- const codCount=validOrders.filter(o=>/cod|cash/i.test(o.payment_method||"")).length;
- const cardCount=Math.max(0,validOrders.length-codCount);
- const aov=validOrders.length?Math.round(validOrders.reduce((s,o)=>s+Number(o.total||0),0)/validOrders.length):0;
- const catSummary=[
-  {label:"Unstitched Fabrics",cat:"Clothing",count:products.filter(p=>p.cat==="Clothing").length},
-  {label:"Watches",cat:"Watches",count:products.filter(p=>p.cat==="Watches").length},
-  {label:"Fragrances",cat:"Fragrances",count:products.filter(p=>p.cat==="Fragrances").length},
-  {label:"Cufflinks",cat:"Cufflinks",count:products.filter(p=>p.cat==="Cufflinks").length},
- ];
- const onSaleCount=products.filter(p=>Number(p.off)>0).length;
  return <div className={["nt-shell",ui.prefs.dark?"night":"",ui.prefs.collapsed?"mini":"",ui.mobile?"opened":""].join(" ")} style={{"--accent":accent}}>
  {ui.mobile&&<button className="nt-shade" aria-label="Dismiss sidebar" onClick={ui.toggle}/>}
  <div className="nt-rail"><div className="nt-brand"><Coin/><em><span className="nt-brand-word">Nova <span className="nt-gold">Textile</span></span></em></div>
@@ -234,23 +220,6 @@ export default function Console({preview,exitPreview}){
  {catalog?<Inventory ui={ui} key={ui.me?.id||"guest"}/>:page==="Settings"?<Settings ui={ui}/>:page==="Users"?<Users ui={ui} key={ui.me?.id||"guest"}/>:<>
  {overview&&<>
  <div className="nt-stats">{[["Sales","Order value",money(validOrders.reduce((s,o)=>s+Number(o.total||0),0))],["Orders","Total orders",rangedOrders.length],["Customers","Customers",people.length],["Products","Active products",products.length]].map(([key,label,value])=><button key={key} onClick={()=>go(key==="Sales"?"Orders":key)}><span><Icon name={key}/>{label}</span><b>{value}</b></button>)}</div>
- <div className="nt-insights">
-  <div className="nt-panel">
-   <div className="nt-flex" style={{marginBottom:"10px"}}><b>Store insights</b><small>Payments &amp; averages</small></div>
-   <div className="nt-mini-metrics">
-    <div><small>Avg Order Value</small><b>{money(aov)}</b></div>
-    <div><small>Cash on Delivery</small><b>{codCount} orders</b></div>
-    <div><small>Card Payments</small><b>{cardCount} orders</b></div>
-    <div><small>Items on Sale</small><b>{onSaleCount} active</b></div>
-   </div>
-  </div>
-  <div className="nt-panel">
-   <div className="nt-flex" style={{marginBottom:"10px"}}><b>Catalog by category</b><button onClick={()=>go("Products")}>Manage catalog →</button></div>
-   <div className="nt-mini-metrics">
-    {catSummary.map(c=><div key={c.cat}><small>{c.label}</small><b>{c.count} items</b></div>)}
-   </div>
-  </div>
- </div>
  <div className="nt-charts"><div className="nt-panel"><div className="nt-flex"><b>Order value</b><small>PKR · Excludes cancelled</small></div>
  <div className="nt-plot">{[4,3,2,1,0].map(v=><div key={v} style={{top:(4+170*(1-v/4))/1.8+"%"}}><small>{v?max*v/4000+"k":"0"}</small></div>)}
  <svg viewBox="0 0 600 180" preserveAspectRatio="none"><defs><linearGradient id="teal" x2="0" y2="1"><stop stopColor={accent} stopOpacity=".25"/><stop offset="1" stopColor={accent} stopOpacity=".01"/></linearGradient></defs><path d={line+" L600 174 H0 Z"} fill="url(#teal)"/><path d={line} stroke={accent} strokeWidth="2.5" fill="none" vectorEffect="non-scaling-stroke"/>{points.map(([x,y],i)=><circle key={i} cx={x} cy={y} r="4" stroke="white" strokeWidth="2" fill={accent}><title>{date(days-i-1)} · {money(series[i])}</title></circle>)}</svg></div>
