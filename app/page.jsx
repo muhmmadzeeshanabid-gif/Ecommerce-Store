@@ -74,35 +74,44 @@ const navMenus = [
   },
 ];
 const ORDER_STAGES = [
-  { label: "Confirmed", detail: "Order received & verified", pct: 20, offsetSec: 0 },
-  { label: "Processing", detail: "Fabric cut & quality check", pct: 40, offsetSec: 12 },
-  { label: "Dispatched", detail: "Packed & handed to courier", pct: 60, offsetSec: 25 },
-  { label: "Out for Delivery", detail: "Rider is on the way to your address", pct: 80, offsetSec: 40 },
-  { label: "Delivered", detail: "Order delivered successfully", pct: 100, offsetSec: 60 },
+  { key: "accepted", label: "Accepted by Shop", detail: "Your order has been accepted by Nova Textile", pct: 20 },
+  { key: "processing", label: "Processing", detail: "Fabric cut, quality check & packing in progress", pct: 40 },
+  { key: "dispatched", label: "Dispatched", detail: "Parcel packed & handed to courier", pct: 60 },
+  { key: "out_for_delivery", label: "Out for Delivery", detail: "Rider is on the way to your address", pct: 80 },
+  { key: "delivered", label: "Delivered", detail: "Order delivered successfully", pct: 100 },
 ];
-function getOrderStageIndex(order, now) {
-  if (!order?.createdAt) return 0;
-  const elapsed = Math.max(0, Math.floor((now - order.createdAt) / 1000));
-  if (elapsed >= 60) return 4;
-  if (elapsed >= 40) return 3;
-  if (elapsed >= 25) return 2;
-  if (elapsed >= 12) return 1;
-  return 0;
+function getOrderStageIndex(order) {
+  const status = String(order?.status || "accepted").toLowerCase();
+  const idx = ORDER_STAGES.findIndex((s) => s.key === status);
+  return idx >= 0 ? idx : 0;
 }
-function isOrderReceived(order, now) {
+function isOrderReceived(order) {
   if (!order) return false;
-  if (order.received) return true;
-  if (!order.createdAt) return true;
-  return now - order.createdAt >= 68000;
+  return Boolean(order.received || order.status === "delivered");
 }
-function formatStepTime(createdAt, offsetSec) {
-  if (!createdAt) return "";
-  return new Date(createdAt + offsetSec * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+function formatStageTime(order, stageKey) {
+  const hist = Array.isArray(order?.status_history) ? order.status_history : [];
+  const hit = hist.find((h) => h?.status === stageKey);
+  const raw = hit?.at || (stageKey === "accepted" ? order?.createdAt || order?.created_at : null);
+  if (!raw) return "";
+  const d = new Date(raw);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
-function LiveStepper({ order, liveNow, onMarkReceived }) {
-  const sIdx = getOrderStageIndex(order, liveNow);
+function LiveStepper({ order, onMarkReceived }) {
+  const isCancelled = order?.status === "cancelled";
+  const sIdx = getOrderStageIndex(order);
   const st = ORDER_STAGES[sIdx];
   const isDelivered = sIdx === ORDER_STAGES.length - 1;
+  if (isCancelled) {
+    return (
+      <div className="liveStepperWrap">
+        <div className="bagOrderLive" style={{ color: "#b91c1c" }}>
+          <span><b>Order Cancelled</b> — Please contact Nova Textile support on WhatsApp for assistance.</span>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="liveStepperWrap">
       <div className="bagOrderLive">
@@ -114,6 +123,11 @@ function LiveStepper({ order, liveNow, onMarkReceived }) {
           {isDelivered ? "Completed" : st.pct + "%"}
         </span>
       </div>
+      {!isDelivered && (
+        <div className="deliveryEtaPill">
+          Estimated Delivery: <b>3 to 7 working days</b> after shop acceptance
+        </div>
+      )}
       <div className="bagOrderTrackBar" aria-hidden="true">
         <span style={{ width: st.pct + "%" }} />
       </div>
@@ -121,8 +135,9 @@ function LiveStepper({ order, liveNow, onMarkReceived }) {
         {ORDER_STAGES.map((step, idx) => {
           const done = idx < sIdx || (isDelivered && idx === sIdx);
           const active = idx === sIdx && !isDelivered;
+          const timeLabel = formatStageTime(order, step.key);
           return (
-            <li key={step.label} className={done ? "stepDone" : active ? "stepActive" : "stepPending"}>
+            <li key={step.key} className={done ? "stepDone" : active ? "stepActive" : "stepPending"}>
               <span className="stepCircle" aria-hidden="true">
                 {done ? "✓" : idx + 1}
               </span>
@@ -130,7 +145,7 @@ function LiveStepper({ order, liveNow, onMarkReceived }) {
                 <div className="stepRow">
                   <b>{step.label}</b>
                   <span className="stepTime">
-                    {done || active ? formatStepTime(order.createdAt, step.offsetSec) : "Pending"}
+                    {done || active ? (timeLabel || "Updated") : "Pending"}
                   </span>
                 </div>
                 <small>{step.detail}</small>
@@ -139,7 +154,7 @@ function LiveStepper({ order, liveNow, onMarkReceived }) {
           );
         })}
       </ol>
-      {sIdx >= 3 && onMarkReceived && (
+      {sIdx >= 3 && !isDelivered && onMarkReceived && (
         <button type="button" className="confirmRecvBtn" onClick={() => onMarkReceived(order.id)}>
           Confirm Order Received ✓ (Move to History &amp; Invoice)
         </button>
@@ -523,13 +538,49 @@ export default function Store() {
   const [subFilter, setSubFilter] = useState(""),
     [openNav, setOpenNav] = useState(""),
     [bagOrderQuery, setBagOrderQuery] = useState(""),
-    [hideTracker, setHideTracker] = useState(false),
-    [liveNow, setLiveNow] = useState(() => Date.now());
+    [hideTracker, setHideTracker] = useState(false);
+  const orderIdsKey = orders.map((o) => o.id).join(",");
   useEffect(() => {
-    if (!orders.length) return;
-    const id = setInterval(() => setLiveNow(Date.now()), 3000);
-    return () => clearInterval(id);
-  }, [orders.length]);
+    if (!orderIdsKey) return;
+    let stop = false;
+    async function syncOrders() {
+      if (stop || document.hidden) return;
+      try {
+        const res = await fetch("/api/orders?ids=" + encodeURIComponent(orderIdsKey), { cache: "no-store" });
+        if (!res.ok || stop) return;
+        const json = await res.json();
+        const remote = Array.isArray(json?.orders) ? json.orders : [];
+        if (!remote.length || stop) return;
+        const byId = new Map(remote.map((r) => [r.id, r]));
+        record((prev) => {
+          let changed = false;
+          const next = prev.map((o) => {
+            const r = byId.get(o.id);
+            if (!r) return o;
+            const sameStatus = o.status === r.status && JSON.stringify(o.status_history || []) === JSON.stringify(r.status_history || []);
+            if (sameStatus) return o;
+            changed = true;
+            return {
+              ...o,
+              status: r.status || o.status || "accepted",
+              status_history: r.status_history || o.status_history || [],
+              received: r.status === "delivered" ? true : o.received,
+              updatedAt: r.updated_at || o.updatedAt,
+            };
+          });
+          if (changed) {
+            try { localStorage.setItem("nova-orders", JSON.stringify(next)); } catch {}
+            return next;
+          }
+          return prev;
+        });
+      } catch {}
+    }
+    syncOrders();
+    const id = setInterval(syncOrders, 10000);
+    window.addEventListener("focus", syncOrders);
+    return () => { stop = true; clearInterval(id); window.removeEventListener("focus", syncOrders); };
+  }, [orderIdsKey, page]);
   const [filter, set] = useState(categories[0]),
     [order, sort] = useState(0),
     [saved, save] = useState([]),
@@ -636,21 +687,46 @@ export default function Store() {
     try{sessionStorage.setItem("nova-now",JSON.stringify(line))}catch{}
     visit("checkout");
   }
-  function confirmOrder(meta = {}){
+  async function confirmOrder(meta = {}){
     if(outdated(rows))return alert("Price or availability changed. Please review your bag.");
+    const nowIso = new Date().toISOString();
     const order={
       id:"NT-"+crypto.randomUUID().slice(0,8).toUpperCase(),
       date:new Date().toLocaleDateString("en-GB"),
       createdAt:Date.now(),
-      payment:meta.payment||"Cash on Delivery",
+      status:"accepted",
+      status_history:[{status:"accepted",at:nowIso}],
+      payment:meta.payment||"Cash on Delivery (COD)",
       customer:meta.customer||"",
+      phone:meta.phone||"",
+      email:meta.email||"",
+      address:meta.address||"",
       city:meta.city||"",
+      province:meta.province||"",
       lines:rows
     };
+    try {
+      await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: order.id,
+          customer_name: order.customer,
+          phone: order.phone,
+          email: order.email,
+          address: order.address,
+          city: order.city,
+          province: order.province,
+          postal_code: meta.postal_code || "",
+          payment_method: order.payment,
+          lines: order.lines,
+          user_id: user?.id || null,
+        }),
+      });
+    } catch {}
     const nextOrders=[order,...orders].slice(0,20);
     record(nextOrders);
     setHideTracker(false);
-    setLiveNow(Date.now());
     try{localStorage.setItem("nova-orders",JSON.stringify(nextOrders));sessionStorage.removeItem("nova-now")}catch{}
     if(!direct)update([]);
     buy(null);
@@ -680,8 +756,8 @@ export default function Store() {
                   }
                 />
               );
-  const activeOrders = orders.filter((o) => !isOrderReceived(o, liveNow));
-  const historyOrders = orders.filter((o) => isOrderReceived(o, liveNow));
+  const activeOrders = orders.filter((o) => !isOrderReceived(o) && o.status !== "cancelled");
+  const historyOrders = orders.filter((o) => isOrderReceived(o));
   const rows = direct ? [direct] : cart;
   const list = items
     .filter(
@@ -820,8 +896,8 @@ export default function Store() {
         <svg viewBox="0 0 32 32" width="34" fill="white"><path fill="none" stroke="white" strokeWidth="2" d="M4 28l1.8-6A12.5 12.5 0 1 1 10 26.5Z"/><path d="M11 9q-5 3 1 10t11 3q1-2 0-3l-4-2-2 2q-4-2-5-5l2-2-2-3Z"/></svg>
       </a>
       {page==="checkout" ? <Checkout lines={rows} submit={confirmOrder} direct={direct} user={user}/> :
-       page==="confirmed" ? <Confirmation order={orders[0]} liveNow={liveNow}/> :
-       page==="track" ? <Tracking orders={activeOrders} historyCount={historyOrders.length} liveNow={liveNow} onMarkReceived={markOrderReceived} onOpenHistory={()=>show("history")}/> :
+       page==="confirmed" ? <Confirmation order={orders[0]}/> :
+       page==="track" ? <Tracking orders={orders.filter(o=>!isOrderReceived(o))} historyCount={historyOrders.length} onMarkReceived={markOrderReceived} onOpenHistory={()=>show("history")} onTrackFound={(found)=>{const next=[found,...orders.filter(x=>x.id!==found.id)].slice(0,20);record(next);try{localStorage.setItem("nova-orders",JSON.stringify(next))}catch{}}}/> :
        page==="catalog" ?           <div className="wrap" id="products"><a className="backShop" href="#products">← Back to store</a>
             {filters}
             <div id="grid" className="productGrid">
@@ -845,12 +921,6 @@ export default function Store() {
         </div>})}</div>
         <aside><h2>Order summary</h2><div className="row">Subtotal <b>{money(cart.reduce((sum,l)=>sum+l.price*l.q,0))}</b></div>
         <button className="cart" onClick={()=>checkout(null)}>Checkout</button></aside></div>:<p>Your bag is empty. Add items from the store to place a new order.</p>}
-        {page==="bag" && activeOrders.length>0 && (
-          <div className="bagHistoryNotice bagActiveNotice">
-            <span><span className="livePulse" aria-hidden="true" style={{display:"inline-block",verticalAlign:"middle",marginRight:"8px"}}/>{activeOrders.length} active {activeOrders.length===1?"order is":"orders are"} being tracked live.</span>
-            <button type="button" onClick={()=>visit("track")}>Track Order →</button>
-          </div>
-        )}
         {page==="bag" && historyOrders.length>0 && (
           <div className="bagHistoryNotice">
             <span>✓ {historyOrders.length} delivered {historyOrders.length===1?"order":"orders"} saved in your Order History.</span>
@@ -1202,13 +1272,18 @@ function Checkout({lines,submit,direct,user}){
    submit({
      payment: paymentLabel,
      customer: String(form.get("name") || "").trim(),
+     phone: String(form.get("phone") || "").trim(),
+     email: String(form.get("email") || "").trim(),
+     address: String(form.get("address") || "").trim(),
      city: String(form.get("city") || "").trim(),
+     province: String(form.get("province") || "").trim(),
+     postal_code: String(form.get("postal") || "").trim(),
    });
  }
  return <section className="wrap orderPage">
   <a href={direct?"#item-"+items.find(p=>p.name===direct.name)?.i:"#bag"}>← {direct?"Back to product":"Shopping bag"}</a>
   <h1>Checkout</h1>
-  <p className="previewNote">Demo checkout · Use sample details. No order will be sent or payment collected.</p>
+  <p className="previewNote">Estimated delivery: 3 to 7 working days across Pakistan once accepted by Nova Textile.</p>
   <form className="orderGrid" onSubmit={place} autoComplete="off">
    <div className="delivery">
     <h2>Customer details</h2>
@@ -1222,7 +1297,7 @@ function Checkout({lines,submit,direct,user}){
      <label className="wide">Street address<input name="address" required minLength={5} placeholder="House, street, sector or area"/></label>
      <label>City<input name="city" required placeholder="City"/></label>
      <label>Province or region<select name="province" required defaultValue=""><option disabled value="">Select region</option>{["Punjab","Sindh","Khyber Pakhtunkhwa","Balochistan","Islamabad Capital Territory","Gilgit-Baltistan","Azad Jammu and Kashmir"].map(v=><option key={v}>{v}</option>)}</select></label>
-     <label>Postal code (optional)<input inputMode="numeric" pattern="[0-9]{5}" placeholder="5 digits"/></label>
+     <label>Postal code (optional)<input name="postal" inputMode="numeric" pattern="[0-9]{5}" placeholder="5 digits"/></label>
      <label>Country<input value="Pakistan" readOnly/></label>
     </div>
     <h2>Payment Method</h2>
@@ -1265,36 +1340,85 @@ function Checkout({lines,submit,direct,user}){
 function EmptyOrder(){
  return <section className="wrap orderPage"><h1>No items yet</h1><a href="#catalog">Browse the collection →</a></section>
 }
-function Confirmation({order,liveNow}){
+function Confirmation({order}){
  if(!order)return <EmptyOrder/>;
- const stageIdx = getOrderStageIndex(order, liveNow);
+ const stageIdx = getOrderStageIndex(order);
  const stage = ORDER_STAGES[stageIdx];
  return <section className="wrap orderPage compact">
-  <div className="checkMark">✓</div><h1>Order Confirmed</h1>
-  <p>Order <b>{order.id}</b> · {order.date} · <b>{order.payment||"Cash on Delivery"}</b></p>
-  <p className="liveStatusNote"><span className="livePulse" aria-hidden="true"/> Live status: <b>{stage.label}</b> — {stage.detail}</p>
+  <div className="checkMark">✓</div><h1>Order Accepted by Shop</h1>
+  <p>Order <b>{order.id}</b> · {order.date} · <b>{order.payment||"Cash on Delivery (COD)"}</b></p>
+  <p className="liveStatusNote"><span className="livePulse" aria-hidden="true"/> Status: <b>{stage.label}</b> — {stage.detail}</p>
+  <div className="deliveryEtaPill" style={{margin:"0 auto 18px"}}>
+    Estimated Delivery: <b>3 to 7 working days</b>
+  </div>
   <OrderSummary lines={order.lines}/>
-  <a className="cart" href="#track">Track Live Progress →</a><a href="#top">Continue shopping</a>
+  <a className="cart" href="#track">Track Order Progress →</a><a href="#top">Continue shopping</a>
  </section>
 }
-function Tracking({orders,historyCount,liveNow,onMarkReceived,onOpenHistory}){
+function Tracking({orders,historyCount,onMarkReceived,onOpenHistory,onTrackFound}){
+ const [lookupId, setLookupId] = useState("");
+ const [lookupBusy, setLookupBusy] = useState(false);
+ const [lookupErr, setLookupErr] = useState("");
+ async function handleLookup(e){
+   e.preventDefault();
+   const clean = lookupId.trim().toUpperCase();
+   if(!clean) return;
+   setLookupBusy(true);
+   setLookupErr("");
+   try {
+     const res = await fetch("/api/orders?ids=" + encodeURIComponent(clean), { cache: "no-store" });
+     const json = await res.json();
+     const found = json?.orders?.[0];
+     if (!found) {
+       setLookupErr("No order found with ID " + clean + ". Please check your Order ID.");
+     } else {
+       onTrackFound({
+         id: found.id,
+         date: new Date(found.created_at).toLocaleDateString("en-GB"),
+         createdAt: Date.parse(found.created_at) || Date.now(),
+         status: found.status || "accepted",
+         status_history: found.status_history || [],
+         payment: found.payment_method || "Cash on Delivery (COD)",
+         customer: found.customer_name || "",
+         city: found.city || "",
+         lines: Array.isArray(found.lines) ? found.lines : [],
+         received: found.status === "delivered",
+       });
+       setLookupId("");
+     }
+   } catch {
+     setLookupErr("Could not check order right now. Please try again.");
+   } finally {
+     setLookupBusy(false);
+   }
+ }
  return <section className="wrap orderPage compact">
-  <h1>Active Order Tracking</h1>
-  <p>Live processing status for your in-progress Nova Textile orders.</p>
+  <h1>Track Your Order</h1>
+  <p>Live status updates directly from Nova Textile. Orders are delivered within <b>3 to 7 working days</b> after shop acceptance.</p>
+  <form className="trackLookupForm" onSubmit={handleLookup}>
+    <input
+      type="text"
+      placeholder="Enter Order ID (e.g. NT-A1B2C3D4)"
+      value={lookupId}
+      onChange={(e)=>setLookupId(e.target.value)}
+    />
+    <button type="submit" disabled={lookupBusy}>{lookupBusy ? "Checking..." : "Track"}</button>
+  </form>
+  {lookupErr && <p className="authErr" role="alert" style={{marginTop:"8px"}}>{lookupErr}</p>}
   {orders.length ? (
     <div className="bagOrderList" style={{margin:"22px 0 28px"}}>
       {orders.map((ord) => (
           <div className="bagOrderCard" key={ord.id}>
             <div className="trackMeta">
               <b>{ord.id} · {ord.date}</b>
-              <span>{ord.payment || "Cash on Delivery"}</span>
+              <span>{ord.payment || "Cash on Delivery (COD)"}</span>
             </div>
-            <LiveStepper order={ord} liveNow={liveNow} onMarkReceived={onMarkReceived} />
+            <LiveStepper order={ord} onMarkReceived={onMarkReceived} />
             <OrderSummary lines={ord.lines}/>
           </div>
       ))}
     </div>
-  ) : <p style={{margin:"18px 0"}}>No active orders in transit right now.</p>}
+  ) : <p style={{margin:"18px 0"}}>No active orders right now. Enter your Order ID above to track an order.</p>}
   {historyCount > 0 && (
     <div className="bagHistoryNotice" style={{marginBottom:"22px"}}>
       <span>✓ {historyCount} delivered {historyCount===1?"order":"orders"} saved in your Order History.</span>

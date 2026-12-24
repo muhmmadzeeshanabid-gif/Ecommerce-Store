@@ -139,3 +139,18 @@
 #ntdesk .nt-login button[type=submit]{background:#103d33;color:white;border-radius:8px;width:100%;height:46px;margin:6px 0 22px;font-size:14px!important}
 #ntdesk .nt-login a{display:block;text-align:center;color:#4a625e}
 #ntdesk .nt-login [role=alert]{color:#a62a37}
+
+#ntdesk .nt-bar span.nt-live-badge{background:#e2f7ed;color:#086c50;font-weight:600}
+#ntdesk .nt-order-modal{width:min(540px,95vw);max-height:90dvh;overflow:auto}
+#ntdesk .nt-order-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;padding:12px;border-radius:10px;border:1px solid var(--line);margin-bottom:14px}
+#ntdesk .nt-order-meta small{display:block;margin-bottom:2px}
+#ntdesk .nt-order-items{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:14px}
+#ntdesk .nt-order-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+#ntdesk .nt-order-item small{display:block}
+#ntdesk .nt-order-total{display:flex;justify-content:space-between;padding-top:10px;font-size:14px}
+#ntdesk .nt-order-actions small{display:block;margin-bottom:8px}
+#ntdesk .nt-next-stage{width:100%;justify-content:center;padding:10px 14px;margin-bottom:10px;border-radius:8px;font-weight:600}
+#ntdesk .nt-stage-pills{display:flex;flex-wrap:wrap;gap:6px}
+#ntdesk .nt-stage-pill{padding:6px 10px;border-radius:999px;border:1px solid var(--line);font-size:11.5px!important}
+#ntdesk .nt-stage-pill.active{background:var(--accent);color:white;border-color:var(--accent)}
+#ntdesk .nt-stage-pill:disabled:not(.active){opacity:.5;cursor:not-allowed}

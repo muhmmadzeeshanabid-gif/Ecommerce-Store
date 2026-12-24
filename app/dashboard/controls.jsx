@@ -10,7 +10,7 @@ function profile(u){
 export function useControls(){
  const [prefs,save]=useState({dark:false,color:"Jade",collapsed:false});
  const [mobile,drawer]=useState(false),[panel,pop]=useState(""),[session,sign]=useState(null);
- const [orders,setOrders]=useState([]),[seen,read]=useState(0);
+ const [orders,setOrders]=useState([]),[liveOrders,setLiveOrders]=useState([]),[ordersAccess,setOrdersAccess]=useState("demo"),[seen,read]=useState(0);
  const update=patch=>save(prev=>{
    const next={...prev,...patch};
    try{localStorage.setItem("nt-display",JSON.stringify(next))}catch{}
@@ -27,13 +27,37 @@ export function useControls(){
    return ()=>{sub?.data.subscription.unsubscribe();window.removeEventListener("storage",sync);window.removeEventListener("focus",sync);document.removeEventListener("keydown",escape);document.removeEventListener("pointerdown",close)}
  },[]);
  const me=session?.user?profile(session.user):null;
+ useEffect(()=>{
+  if(!session?.access_token){setLiveOrders([]);setOrdersAccess("demo");return}
+  let stop=false;
+  async function loadOrders(){
+   if(stop||document.hidden)return;
+   try{
+    const res=await fetch("/api/orders",{cache:"no-store",headers:{Authorization:"Bearer "+session.access_token}});
+    if(stop)return;
+    if(res.ok){
+     const data=await res.json();
+     if(!stop){setLiveOrders(Array.isArray(data?.orders)?data.orders:[]);setOrdersAccess("live")}
+    }else if(res.status===403||res.status===401){
+     if(!stop)setOrdersAccess("demo");
+    }
+   }catch{}
+  }
+  loadOrders();
+  const id=setInterval(loadOrders,10000);
+  window.addEventListener("focus",loadOrders);
+  return ()=>{stop=true;clearInterval(id);window.removeEventListener("focus",loadOrders)};
+ },[session?.access_token]);
  const key="nt-read-"+(me?.id||"guest");
  useEffect(()=>{try{read(Number(localStorage.getItem(key))||0)}catch{read(0)}},[key]);
- const events=orders.map(o=>({title:"Checkout "+String(o.id),time:Number(o.createdAt)}));
+ const events=(ordersAccess==="live"
+  ? liveOrders.map(o=>({title:`New Order #${o.id} · ${o.customer_name} · Rs. ${Number(o.total||0).toLocaleString("en-US")}`,time:Date.parse(o.created_at)||Date.now(),orderId:o.id}))
+  : orders.map(o=>({title:"Checkout "+String(o.id),time:Number(o.createdAt)}))
+ );
  if(me?.login)events.push({title:"Account signed in",time:Date.parse(me.login)});
  events.sort((a,b)=>b.time-a.time);
  function toggle(){if(matchMedia("(max-width:1050px)").matches)drawer(x=>!x);else update({collapsed:!prefs.collapsed});pop("")}
- return {prefs,update,session,me,panel,pop,mobile,drawer,toggle,events,seen,mark(){const now=Date.now();read(now);try{localStorage.setItem(key,String(now))}catch{}}}
+ return {prefs,update,session,me,panel,pop,mobile,drawer,toggle,events,seen,liveOrders,setLiveOrders,ordersAccess,mark(){const now=Date.now();read(now);try{localStorage.setItem(key,String(now))}catch{}}}
 }
 export function Tools({ui,Icon,go}){
  const {me,panel,pop,prefs,update,events,seen,mark}=ui;
@@ -45,9 +69,9 @@ export function Tools({ui,Icon,go}){
   <button className="nt-avatar" aria-label="Profile" aria-expanded={panel==="Profile"} onClick={()=>flip("Profile")}>{me?(me.name||me.email||"U").slice(0,2).toUpperCase():<Icon name="Users"/>}</button>
   {panel&&<div className="nt-pop nt-panel">{panel==="Alerts"?<>
    <div className="nt-flex"><b>Notifications</b>{unread>0&&<button onClick={mark}>Mark all read</button>}</div>
-   <small>Account activity and checkouts on this device</small>
+   <small>{ui.ordersAccess==="live"?"Live incoming store orders & account activity":"Account activity and checkouts on this device"}</small>
    {!events.length&&<div className="nt-note">No notifications yet</div>}
-   {events.map((e,i)=><div className="nt-note" key={i}>{e.time>seen&&"● "}{e.title}<small>{stamp(e.time)}</small></div>)}
+   {events.map((e,i)=><div className="nt-note" key={i} style={e.orderId?{cursor:"pointer"}:undefined} onClick={e.orderId?()=>{go("Orders");pop("")}:undefined}>{e.time>seen&&"● "}{e.title}<small>{stamp(e.time)}</small></div>)}
   </>:<>
    <b>{me?.name|| (me?"My account":"Dashboard preview")}</b>
    <small>{me?.email||"Read only · Live changes disabled"}</small>
