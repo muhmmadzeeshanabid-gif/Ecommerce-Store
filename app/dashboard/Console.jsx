@@ -189,12 +189,6 @@ export default function Console({preview,exitPreview}){
  {catalog?<Inventory ui={ui} key={ui.me?.id||"guest"}/>:page==="Settings"?<Settings ui={ui}/>:page==="Users"?<Users ui={ui} key={ui.me?.id||"guest"}/>:<>
  {overview&&<>
  <div className="nt-stats">{[["Sales","Order value",money(validOrders.reduce((s,o)=>s+Number(o.total||0),0))],["Orders","Total orders",rangedOrders.length],["Customers","Customers",people.length],["Products","Active products",products.length]].map(([key,label,value])=><button key={key} onClick={()=>go(key==="Sales"?"Orders":key)}><span><Icon name={key}/>{label}</span><b>{value}</b></button>)}</div>
- <div className="nt-pipeline">
-  <div className="nt-flex" style={{marginBottom:"12px"}}><b>Order fulfillment pipeline</b><small>Click any stage to filter orders · Delivery ETA: 3–7 working days</small></div>
-  <div className="nt-pipe-grid">
-   {pipelineCounts.map(s=><button key={s.key} className="nt-pipe-card" onClick={()=>{go(s.key==="delivered"?"Completed":"Pending");pick(s.key==="delivered"?"All":s.label)}}><span>{s.label}</span><b>{s.count}</b></button>)}
-  </div>
- </div>
  <div className="nt-insights">
   <div className="nt-panel">
    <div className="nt-flex" style={{marginBottom:"10px"}}><b>Store insights</b><small>Payments &amp; averages</small></div>

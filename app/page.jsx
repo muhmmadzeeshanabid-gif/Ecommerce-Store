@@ -114,11 +114,55 @@ function formatStageTime(order, stageKey) {
   if (Number.isNaN(d.getTime())) return "";
   return d.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
+function StageIcon({ stageKey }) {
+  const common = { width: 26, height: 26, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true };
+  if (stageKey === "accepted") {
+    return (
+      <svg {...common}>
+        <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+        <rect x="9" y="3" width="6" height="4" rx="1" />
+        <path d="m9 14 2 2 4-4" />
+      </svg>
+    );
+  }
+  if (stageKey === "processing") {
+    return (
+      <svg {...common}>
+        <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+        <path d="m3.3 7 8.7 5 8.7-5M12 22V12" />
+      </svg>
+    );
+  }
+  if (stageKey === "dispatched") {
+    return (
+      <svg {...common}>
+        <path d="M1 4h14v11H1ZM15 8h4l3 3v4h-7Z" />
+        <circle cx="6" cy="18" r="2" />
+        <circle cx="18" cy="18" r="2" />
+      </svg>
+    );
+  }
+  if (stageKey === "out_for_delivery") {
+    return (
+      <svg {...common}>
+        <path d="M12 22s7-4.5 7-11a7 7 0 1 0-14 0c0 6.5 7 11 7 11Z" />
+        <circle cx="12" cy="11" r="2.5" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...common}>
+      <path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
+      <path d="m9 14 2 2 4-4" />
+    </svg>
+  );
+}
 function LiveStepper({ order, onMarkReceived }) {
   const isCancelled = order?.status === "cancelled";
   const sIdx = getOrderStageIndex(order);
   const st = ORDER_STAGES[sIdx];
   const isDelivered = sIdx === ORDER_STAGES.length - 1;
+  const linePct = Math.round((sIdx / (ORDER_STAGES.length - 1)) * 100);
   if (isCancelled) {
     return (
       <div className="liveStepperWrap">
@@ -129,52 +173,54 @@ function LiveStepper({ order, onMarkReceived }) {
     );
   }
   return (
-    <div className="liveStepperWrap">
-      <div className="bagOrderLive">
-        <span className={isDelivered ? "liveDoneDot" : "livePulse"} aria-hidden="true" />
-        <span>
-          <b>{st.label}</b> — {st.detail}
-        </span>
-        <span className={"stagePct" + (isDelivered ? " done" : "")}>
-          {isDelivered ? "Completed" : st.pct + "%"}
-        </span>
-      </div>
-      {!isDelivered && (
-        <div className="deliveryEtaPill">
-          Estimated Delivery: <b>3 to 7 working days</b> after shop acceptance
+    <div className="ntTrackBox">
+      <div className="ntTrackHead">
+        <div className="ntTrackTitle">FOLLOW YOUR ORDER</div>
+        <div className="ntTrackBadges">
+          <span className="ntTrackIdPill">#{order.id}</span>
+          {!isDelivered && <span className="ntTrackEtaPill">ETA: 3–7 working days</span>}
         </div>
-      )}
-      <div className="bagOrderTrackBar" aria-hidden="true">
-        <span style={{ width: st.pct + "%" }} />
       </div>
-      <ol className="fullSteps">
-        {ORDER_STAGES.map((step, idx) => {
-          const done = idx < sIdx || (isDelivered && idx === sIdx);
-          const active = idx === sIdx && !isDelivered;
-          const timeLabel = formatStageTime(order, step.key);
-          return (
-            <li key={step.key} className={done ? "stepDone" : active ? "stepActive" : "stepPending"}>
-              <span className="stepCircle" aria-hidden="true">
-                {done ? "✓" : idx + 1}
-              </span>
-              <div className="stepBody">
-                <div className="stepRow">
-                  <b>{step.label}</b>
-                  <span className="stepTime">
-                    {done || active ? (timeLabel || "Updated") : "Pending"}
-                  </span>
+
+      <div className="ntTrackBody">
+        <div className="ntTrackRail" aria-hidden="true">
+          <div className="ntTrackRailFill" style={{ width: linePct + "%" }} />
+        </div>
+        <ol className="ntTrackSteps">
+          {ORDER_STAGES.map((step, idx) => {
+            const done = idx <= sIdx;
+            const active = idx === sIdx && !isDelivered;
+            const timeLabel = formatStageTime(order, step.key);
+            return (
+              <li key={step.key} className={"ntTrackStep" + (done ? " isDone" : "") + (active ? " isCurrent" : "")}>
+                <div className="ntTrackDot" aria-hidden="true">
+                  {done ? (
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+                  ) : (
+                    <span className="ntTrackRing" />
+                  )}
                 </div>
-                <small>{step.detail}</small>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-      {sIdx >= 3 && !isDelivered && onMarkReceived && (
-        <button type="button" className="confirmRecvBtn" onClick={() => onMarkReceived(order.id)}>
-          Confirm Order Received ✓ (Move to History &amp; Invoice)
-        </button>
-      )}
+                <div className="ntTrackStageInfo">
+                  <span className="ntTrackIcon"><StageIcon stageKey={step.key} /></span>
+                  <div className="ntTrackLabels">
+                    <b>{step.label}</b>
+                    <small>{done ? (timeLabel || "Completed") : "Pending"}</small>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+        <div className="ntTrackFooterNote">
+          <span className={isDelivered ? "liveDoneDot" : "livePulse"} aria-hidden="true" />
+          <span><b>{st.label}</b> — {st.detail}</span>
+        </div>
+        {sIdx >= 3 && !isDelivered && onMarkReceived && (
+          <button type="button" className="confirmRecvBtn" onClick={() => onMarkReceived(order.id)}>
+            Confirm Order Received ✓ (Move to History &amp; Invoice)
+          </button>
+        )}
+      </div>
     </div>
   );
 }
