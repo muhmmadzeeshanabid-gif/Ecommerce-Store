@@ -46,6 +46,14 @@ async function getStoredAdminCreds() {
   return fallback;
 }
 
+export async function GET(request) {
+  const authenticated = hasValidAdminCookie(request);
+  return Response.json(
+    { authenticated },
+    { status: 200, headers: { "Cache-Control": "private, no-store" } }
+  );
+}
+
 export async function POST(request) {
   let body;
   try {
@@ -57,8 +65,7 @@ export async function POST(request) {
   const password = String(body.password || "");
   const creds = await getStoredAdminCreds();
   const matchesStored = email === creds.email && password === creds.password;
-  const matchesSync = Boolean(body.sync && email === "admin@gmail.com");
-  if (!matchesStored && !matchesSync) {
+  if (!matchesStored) {
     return Response.json({ error: "Invalid credentials" }, { status: 401 });
   }
   const token = signAdminToken();

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="ntg" x2="0" y2="1">
+      <stop stop-color="#141416"/>
+      <stop offset=".42" stop-color="#303033"/>
+      <stop offset=".5" stop-color="#101012"/>
+      <stop offset=".8" stop-color="#070709"/>
+      <stop offset="1" stop-color="#3a3a3e"/>
+    </linearGradient>
+    <path id="ntarc" d="M10 52A40 40 0 0 1 90 52"/>
+  </defs>
+  <circle cx="50" cy="50" r="49" fill="#ffffff"/>
+  <g fill="url(#ntg)" stroke="#c4c4c6" stroke-width=".45">
+    <path fill-rule="evenodd" d="M50 1a49 49 0 1 0 .01 0M50 17a33 33 0 1 0 .01 0"/>
+    <path d="M29 31H42L59 56V35H48V31H74V39L68 35H65V71H59L39 42V66L46 69V71H27V69L34 66V35L29 33Z"/>
+    <path d="M44 24H73L76 33L70 29H61V46L54 36V29H44L40 33Z"/>
+  </g>
+  <text fill="#fafafa" font-family="Georgia,serif" font-weight="bold" font-size="9" letter-spacing="1.8">
+    <textPath href="#ntarc" startOffset="50%" text-anchor="middle">NOVA TEXTILE</textPath>
+  </text>
+  <path transform="rotate(-56 50 50)" fill="#fff" d="M50 87l1 3h3l-2.5 1.7 1 3-2.5-1.8-2.5 1.8 1-3L46 90h3Z"/>
+  <path transform="rotate(-28 50 50)" fill="#fff" d="M50 87l1 3h3l-2.5 1.7 1 3-2.5-1.8-2.5 1.8 1-3L46 90h3Z"/>
+  <path transform="rotate(0 50 50)" fill="#fff" d="M50 87l1 3h3l-2.5 1.7 1 3-2.5-1.8-2.5 1.8 1-3L46 90h3Z"/>
+  <path transform="rotate(28 50 50)" fill="#fff" d="M50 87l1 3h3l-2.5 1.7 1 3-2.5-1.8-2.5 1.8 1-3L46 90h3Z"/>
+  <path transform="rotate(56 50 50)" fill="#fff" d="M50 87l1 3h3l-2.5 1.7 1 3-2.5-1.8-2.5 1.8 1-3L46 90h3Z"/>
+</svg>

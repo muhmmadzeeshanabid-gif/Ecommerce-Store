@@ -1,4 +1,5 @@
-#ntdesk{--line:#e4e8e8;--muted:#687477;--font-jakarta:var(--face);background:#f7f9f9;color:#172426;font:13px/1.5 var(--face);min-height:100vh;text-align:left}
+#ntdesk{--face:var(--font-body),"Assistant",-apple-system,BlinkMacSystemFont,sans-serif;--heading-face:var(--font-heading),"Poppins",-apple-system,BlinkMacSystemFont,sans-serif;--line:#e4e8e8;--muted:#687477;--font-jakarta:var(--face);background:#f7f9f9;color:#172426;font:14px/1.55 var(--face);min-height:100vh;text-align:left}
+#ntdesk :is(.nt-title,.nt-brand-word,.nt-word span,.nt-login-title,.nt-stats b,.nt-cust-kpi b,.nt-panel>.nt-flex b,.studio-block>b,.nt-bar>b){font-family:var(--heading-face)!important}
 #ntdesk :is(button,a,select,input){font:inherit!important;font-family:var(--face)!important;color:inherit;letter-spacing:normal;text-decoration:none;padding:0;border:0;background:none;cursor:pointer;text-transform:none}
 #ntdesk b{font-weight:600}
 #ntdesk .nt-rail{position:fixed;inset:0 auto 0 0;width:260px;padding:0 18px 24px;background:white;border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:3}

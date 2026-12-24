@@ -754,7 +754,7 @@ export default function Store() {
     } else if (page === "track") {
       title = "Track Your Order | Nova Textile";
     } else if (page === "history") {
-      title = "Order History | Nova Textile";
+      title = "Order History & Invoices | Nova Textile";
     } else if (page === "bag") {
       title = "Shopping Bag | Nova Textile";
     } else if (page === "wishlist") {
@@ -1667,7 +1667,7 @@ function OrderHistoryPage({orders,user}){
  },[selectedOrder]);
  return <section className="wrap orderPage historyPage">
   <div className="historyPageHead">
-   <h1>Order History</h1>
+   <h1>Order History &amp; Invoices</h1>
    <p>All your delivered &amp; completed Nova Textile orders.</p>
   </div>
   {orders.length===0 ? (
