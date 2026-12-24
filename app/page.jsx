@@ -1376,51 +1376,80 @@ function OrderSummary({lines,settings=DEFAULT_STORE_SETTINGS}){
 }
 function Checkout({lines,submit,direct,user,settings=DEFAULT_STORE_SETTINGS}){
  const [error,setError]=useState("");
+ const [fieldErrors,setFieldErrors]=useState({});
  const [method,setMethod]=useState("cod");
  const [jcTid,setJcTid]=useState("");
  const [copiedJc,setCopiedJc]=useState(false);
  if(!lines.length)return <EmptyOrder/>;
+ const clearFieldErr=(k)=>setFieldErrors(prev=>prev[k]?{...prev,[k]:""}:prev);
  function place(e){
    e.preventDefault();
    setError("");
-   const form=new FormData(e.currentTarget);
-   if(!/^(?:[+]92|0)3[0-9]{9}$/.test(form.get("phone").replace(/[ -]/g,"")))return setError("Enter a mobile number such as 0310 8289013.");
-   if(["name","address","city"].some(k=>!form.get(k).trim()))return setError("Please complete your delivery details.");
+   const formEl=e.currentTarget;
+   const form=new FormData(formEl);
+   const name=String(form.get("name")||"").trim();
+   const phone=String(form.get("phone")||"").trim();
+   const email=String(form.get("email")||"").trim();
+   const address=String(form.get("address")||"").trim();
+   const city=String(form.get("city")||"").trim();
+   const province=String(form.get("province")||"").trim();
+   const postal=String(form.get("postal")||"").trim();
+   const errs={};
+   if(!name)errs.name="Full name is required.";
+   else if(name.length<2)errs.name="Enter at least 2 characters for your name.";
+   if(!phone)errs.phone="Mobile number is required.";
+   else if(!/^(?:[+]92|0)3[0-9]{9}$/.test(phone.replace(/[ -]/g,"")))errs.phone="Enter a valid Pakistani mobile number (e.g. 0310 8289013).";
+   if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))errs.email="Enter a valid email address.";
+   if(!address)errs.address="Street address is required.";
+   else if(address.length<5)errs.address="Please enter your complete street address.";
+   if(!city)errs.city="City is required.";
+   else if(city.length<2)errs.city="Please enter a valid city name.";
+   if(!province)errs.province="Please select your province or region.";
+   if(postal&&!/^[0-9]{5}$/.test(postal))errs.postal="Postal code must be 5 digits.";
    let paymentLabel = "Cash on Delivery (COD)";
    if (method === "jazzcash" && settings.jazzcash_enabled) {
      const cleanTid = jcTid.trim();
-     if (cleanTid.length < 4) return setError("Please enter your JazzCash Transaction ID (TID).");
-     paymentLabel = "JazzCash (TID: " + cleanTid + ")";
+     if (!cleanTid || cleanTid.length < 4) errs.jcTid="Please enter your JazzCash Transaction ID (TID).";
+     else paymentLabel = "JazzCash (TID: " + cleanTid + ")";
    }
+   if(Object.keys(errs).length){
+     setFieldErrors(errs);
+     setError("Please fill in all required fields highlighted in red.");
+     const firstKey=Object.keys(errs)[0];
+     const target=formEl.elements.namedItem(firstKey);
+     if(target&&typeof target.focus==="function")target.focus();
+     return;
+   }
+   setFieldErrors({});
    submit({
      payment: paymentLabel,
-     customer: String(form.get("name") || "").trim(),
-     phone: String(form.get("phone") || "").trim(),
-     email: String(form.get("email") || "").trim(),
-     address: String(form.get("address") || "").trim(),
-     city: String(form.get("city") || "").trim(),
-     province: String(form.get("province") || "").trim(),
-     postal_code: String(form.get("postal") || "").trim(),
+     customer: name,
+     phone,
+     email,
+     address,
+     city,
+     province,
+     postal_code: postal,
    });
  }
  return <section className="wrap orderPage">
   <a href={direct?"#item-"+items.find(p=>p.name===direct.name)?.i:"#bag"}>← {direct?"Back to product":"Shopping bag"}</a>
   <h1>Checkout</h1>
   <p className="previewNote">Estimated delivery: {settings.delivery_eta || "3 to 7 working days"} across Pakistan once accepted by {settings.store_name || "Nova Textile"}.</p>
-  <form className="orderGrid" onSubmit={place} autoComplete="off">
+  <form className="orderGrid" onSubmit={place} autoComplete="off" noValidate>
    <div className="delivery">
     <h2>Customer details</h2>
     <div className="fields">
-     <label>Full name<input name="name" required minLength={2} defaultValue={user?.name||""} placeholder="First and last name"/></label>
-     <label>Mobile number<input name="phone" type="tel" required placeholder="0310 8289013"/></label>
-     <label className="wide">Email (optional)<input name="email" type="email" defaultValue={user?.email||""} placeholder="you@example.com"/></label>
+     <label>Full name *<input name="name" className={fieldErrors.name?"fieldInvalid":undefined} aria-invalid={!!fieldErrors.name} defaultValue={user?.name||""} onChange={()=>clearFieldErr("name")} placeholder="First and last name"/>{fieldErrors.name&&<span className="fieldErr" role="alert">{fieldErrors.name}</span>}</label>
+     <label>Mobile number *<input name="phone" type="tel" className={fieldErrors.phone?"fieldInvalid":undefined} aria-invalid={!!fieldErrors.phone} onChange={()=>clearFieldErr("phone")} placeholder="0310 8289013"/>{fieldErrors.phone&&<span className="fieldErr" role="alert">{fieldErrors.phone}</span>}</label>
+     <label className="wide">Email (optional)<input name="email" type="email" className={fieldErrors.email?"fieldInvalid":undefined} aria-invalid={!!fieldErrors.email} defaultValue={user?.email||""} onChange={()=>clearFieldErr("email")} placeholder="you@example.com"/>{fieldErrors.email&&<span className="fieldErr" role="alert">{fieldErrors.email}</span>}</label>
     </div>
     <h2>Delivery address</h2>
     <div className="fields">
-     <label className="wide">Street address<input name="address" required minLength={5} placeholder="House, street, sector or area"/></label>
-     <label>City<input name="city" required placeholder="City"/></label>
-     <label>Province or region<select name="province" required defaultValue=""><option disabled value="">Select region</option>{["Punjab","Sindh","Khyber Pakhtunkhwa","Balochistan","Islamabad Capital Territory","Gilgit-Baltistan","Azad Jammu and Kashmir"].map(v=><option key={v}>{v}</option>)}</select></label>
-     <label>Postal code (optional)<input name="postal" inputMode="numeric" pattern="[0-9]{5}" placeholder="5 digits"/></label>
+     <label className="wide">Street address *<input name="address" className={fieldErrors.address?"fieldInvalid":undefined} aria-invalid={!!fieldErrors.address} onChange={()=>clearFieldErr("address")} placeholder="House, street, sector or area"/>{fieldErrors.address&&<span className="fieldErr" role="alert">{fieldErrors.address}</span>}</label>
+     <label>City *<input name="city" className={fieldErrors.city?"fieldInvalid":undefined} aria-invalid={!!fieldErrors.city} onChange={()=>clearFieldErr("city")} placeholder="City"/>{fieldErrors.city&&<span className="fieldErr" role="alert">{fieldErrors.city}</span>}</label>
+     <label>Province or region *<select name="province" className={fieldErrors.province?"fieldInvalid":undefined} aria-invalid={!!fieldErrors.province} defaultValue="" onChange={()=>clearFieldErr("province")}><option disabled value="">Select region</option>{["Punjab","Sindh","Khyber Pakhtunkhwa","Balochistan","Islamabad Capital Territory","Gilgit-Baltistan","Azad Jammu and Kashmir"].map(v=><option key={v}>{v}</option>)}</select>{fieldErrors.province&&<span className="fieldErr" role="alert">{fieldErrors.province}</span>}</label>
+     <label>Postal code (optional)<input name="postal" className={fieldErrors.postal?"fieldInvalid":undefined} aria-invalid={!!fieldErrors.postal} inputMode="numeric" onChange={()=>clearFieldErr("postal")} placeholder="5 digits"/>{fieldErrors.postal&&<span className="fieldErr" role="alert">{fieldErrors.postal}</span>}</label>
      <label>Country<input value="Pakistan" readOnly/></label>
     </div>
     <h2>Payment Method</h2>
@@ -1449,8 +1478,9 @@ function Checkout({lines,submit,direct,user,settings=DEFAULT_STORE_SETTINGS}){
           </button>
         </p>
         <div className="fields">
-          <label className="wide">JazzCash Transaction ID (TID)
-            <input type="text" required value={jcTid} onChange={e=>setJcTid(e.target.value)} placeholder="Enter TID from JazzCash SMS / receipt"/>
+          <label className="wide">JazzCash Transaction ID (TID) *
+            <input name="jcTid" type="text" className={fieldErrors.jcTid?"fieldInvalid":undefined} aria-invalid={!!fieldErrors.jcTid} value={jcTid} onChange={e=>{setJcTid(e.target.value);clearFieldErr("jcTid")}} placeholder="Enter TID from JazzCash SMS / receipt"/>
+            {fieldErrors.jcTid&&<span className="fieldErr" role="alert">{fieldErrors.jcTid}</span>}
           </label>
         </div>
       </div>

@@ -3758,3 +3758,19 @@ img.fabricPhoto {
     width: 100%;
   }
 }
+
+/* === Checkout Inline Validation & Upgraded My Profile Modal === */
+.fields .fieldInvalid{border-color:#dc2626!important;background:#fef2f2!important}
+.fields .fieldInvalid:focus{outline:2px solid rgba(220,38,38,.25);border-color:#dc2626!important}
+.fieldErr{display:block;color:#dc2626;font-size:12px;font-weight:500;margin-top:4px;line-height:1.35}
+.drawerClose:focus{outline:none!important}
+.drawerClose:focus-visible{outline:2px solid #d4d4d0!important}
+.profileHead{align-items:center!important;padding:16px!important;border-radius:14px!important;background:#f7f6f3!important;border:1px solid #eceae4}
+.profileInfo h3{margin:0 0 3px!important;font-size:17px!important;letter-spacing:-.01em}
+.profileInfo p{margin:0!important;font-size:13.5px!important;color:#666!important}
+.profileMenu button{padding:13px 16px!important;border-radius:12px!important;border:1px solid #e7e5df!important;transition:background .15s,border-color .15s}
+.profileMenu button:hover{background:#f7f6f3!important;border-color:#d5d2ca!important}
+.profileMenuBtnLeft{display:inline-flex;align-items:center;gap:10px;font-weight:500}
+.profileMenuBtnLeft svg{color:#52524c;flex:none}
+.profileCountBadge{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 8px;border-radius:999px;background:#f0efe9;color:#171715;font-size:12px;font-weight:700}
+.logoutBtn{display:inline-flex!important;align-items:center;justify-content:center;gap:8px;border-radius:12px!important}

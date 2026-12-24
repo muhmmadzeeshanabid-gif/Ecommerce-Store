@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { LogOut, ReceiptText, UserPen } from "lucide-react";
 import { supabase } from "./supabase";
 
 const money = (n) => "Rs. " + n.toLocaleString("en-US");
@@ -382,7 +383,7 @@ export default function AuthModal({
                       setView("invoice");
                     }}
                   >
-                    View Invoice ↗
+                    View Invoice
                   </button>
                 </div>
               );
@@ -463,7 +464,6 @@ export default function AuthModal({
           <div className="profileInfo">
             <h3>{user.name}</h3>
             <p>{user.email}</p>
-            <span className="providerPill">Verified Account ✓</span>
           </div>
         </div>
 
@@ -478,12 +478,17 @@ export default function AuthModal({
               setView("edit");
             }}
           >
-            <span>Edit Profile</span>
-            <span>→</span>
+            <span className="profileMenuBtnLeft">
+              <UserPen size={16} strokeWidth={2} aria-hidden="true" />
+              <span>Edit Profile</span>
+            </span>
           </button>
           <button type="button" onClick={() => setView("history")}>
-            <span>Order History &amp; Invoices ({historyOrders.length})</span>
-            <span>→</span>
+            <span className="profileMenuBtnLeft">
+              <ReceiptText size={16} strokeWidth={2} aria-hidden="true" />
+              <span>Order History &amp; Invoices</span>
+            </span>
+            <span className="profileCountBadge">{historyOrders.length}</span>
           </button>
         </div>
 
@@ -520,7 +525,8 @@ export default function AuthModal({
             className="logoutBtn"
             onClick={() => setConfirmLogout(true)}
           >
-            Logout
+            <LogOut size={16} strokeWidth={2} aria-hidden="true" />
+            <span>Logout</span>
           </button>
         )}
       </div>
