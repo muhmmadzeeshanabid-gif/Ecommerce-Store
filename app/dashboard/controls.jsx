@@ -49,10 +49,10 @@ export function Tools({ui,Icon,go}){
    {!events.length&&<div className="nt-note">No notifications yet</div>}
    {events.map((e,i)=><div className="nt-note" key={i}>{e.time>seen&&"● "}{e.title}<small>{stamp(e.time)}</small></div>)}
   </>:<>
-   <b>{me?.name|| (me?"My account":"Guest preview")}</b>
-   <small>{me?.email||"Sign in from the store’s account icon."}</small>
+   <b>{me?.name|| (me?"My account":"Dashboard preview")}</b>
+   <small>{me?.email||"Read only · Live changes disabled"}</small>
    <button onClick={()=>go("Users")}>Users</button><button onClick={()=>go("Settings")}>Settings</button>
-   {me?<button onClick={async()=>{await supabase.auth.signOut();pop("")}}>Sign out</button>:<a href="/">Open store ↗</a>}
+   {ui.exitPreview?<button onClick={ui.exitPreview}>Sign out</button>:me?<button onClick={async()=>{await supabase.auth.signOut();pop("")}}>Sign out</button>:<a href="/">Open store ↗</a>}
   </>}</div>}
  </div>
 }

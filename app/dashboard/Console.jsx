@@ -33,9 +33,9 @@ const money=n=>"Rs. "+n.toLocaleString("en-US");
 const total=rows=>rows.reduce((s,r)=>s+r.p.price*r.qty,0);
 const date=d=>new Date(Date.now()-86400000*d).toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"Asia/Karachi"});
 function Thumb({p}){return p.photos?<img src={p.photos[0]} alt=""/>:<span className="nt-symbol"><Icon name="Products"/></span>}
-export default function Console(){
+export default function Console({preview,exitPreview}){
  const [page,set]=useState("Overview"),[days,range]=useState(7),[query,search]=useState(""),[filter,pick]=useState("All"),[detail,open]=useState(null);
- const ui=useControls();
+ const controls=useControls(); const ui=preview?{...controls,me:null,session:null,events:[],exitPreview}:controls;
  useEffect(()=>{function route(){const tab=Object.keys(paths).slice(0,6).find(k=>"#"+k.toLowerCase()===location.hash);set(tab||"Overview");search("");pick("All");open(null)}route();window.addEventListener("hashchange",route);return ()=>window.removeEventListener("hashchange",route)},[]);
  const accent=palette[ui.prefs.color];
  const go=x=>{if(location.hash!=="#"+x.toLowerCase())history.pushState(null,"","#"+x.toLowerCase());ui.pop("");ui.drawer(false);set(x);search("");pick("All");window.scrollTo(0,0)};
@@ -59,7 +59,7 @@ export default function Console(){
  <small>WORKSPACE</small><div className="nt-tabs">{Object.keys(paths).slice(0,6).map(k=><button key={k} title={k} aria-label={k} aria-pressed={page===k} onClick={()=>go(k)}><Icon name={k}/><em>{k}</em></button>)}</div>
  <a href="/" title="View store"><Icon name="Store"/><em>View store ↗</em></a></div>
  <div className="nt-desk">
- <div className="nt-bar"><button aria-label="Menu" onClick={ui.toggle}><Icon name="Menu"/></button><b>{page}</b>{page!=="Settings"&&page!=="Users"&&!catalog&&<span>Demo data</span>}<Tools ui={ui} Icon={Icon} go={go}/></div>
+ <div className="nt-bar"><button aria-label="Menu" onClick={ui.toggle}><Icon name="Menu"/></button><b>{page}</b>{preview?<span>Preview</span>:page!=="Settings"&&page!=="Users"&&!catalog&&<span>Demo data</span>}<Tools ui={ui} Icon={Icon} go={go}/></div>
  <div className="nt-content">
  <div className="nt-flex"><div className="nt-title">{overview?"Store overview":page}</div>
  {page!=="Settings"&&page!=="Users"&&!catalog&&<div className="nt-actions"><label><Icon name="Calendar"/><select aria-label="Date range" value={days} onChange={e=>range(+e.target.value)}>{[7,14,30].map(n=><option value={n} key={n}>Last {n} days</option>)}</select></label>{!customers&&<button className="nt-dark" onClick={download}><Icon name="Export"/>Export CSV</button>}</div>}</div>
