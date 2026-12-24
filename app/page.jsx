@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import {useMedia} from "./media";
 import {useCatalog} from "./useCatalog";
 import {defaults} from "./products";
 import Coin from "./Coin";
@@ -13,7 +14,7 @@ import {
   hues,
   reviews,
 
-  slides,
+
 } from "./catalog";
 const DEFAULT_STORE_SETTINGS = {
   store_name: "Nova Textile",
@@ -265,7 +266,7 @@ function Photo({ i, c = tone(i), v = 0 }) {
     />
   );
 }
-function Hero() {
+function Hero({slides}) {
   const [k, set] = useState(0),
     [paused, pause] = useState(false),
     [isMobile, setIsMobile] = useState(false),
@@ -304,9 +305,9 @@ function Hero() {
           set((k + (dx < 0 ? 1 : slides.length - 1)) % slides.length);
       }}
     >
-      {slides.map(([a, b, c], j) => (
-        <section key={a} aria-hidden={j !== k} className={j === k ? "current" : ""}>
-          <img src={"/asset" + (j + 2) + ".webp"} alt={a} draggable={false} />
+      {slides.map(({label:a,title:b,body:c,key,src}, j) => (
+        <section key={key} aria-hidden={j !== k} className={j === k ? "current" : ""}>
+          <img src={src} alt={a} draggable={false} />
           <article>
             <small>{a}</small>
             <h1>{b}</h1>
@@ -315,7 +316,7 @@ function Hero() {
         </section>
       ))}
     <div className="heroDots" onKeyDown={e=>e.stopPropagation()} role="group" aria-label="Featured collections">
-      {slides.map(([label],i)=><button key={label} aria-label={label} aria-pressed={k===i} onClick={()=>set(i)}/>)}
+      {slides.map(({label,title,key},i)=><button key={key} aria-label={label||title} aria-pressed={k===i} onClick={()=>set(i)}/>)}
     </div>
     </main>
     </>
@@ -537,6 +538,7 @@ function Card({ p, save, saved }) {
 }
 export default function Store() {
   const revision=useCatalog();
+  const media=useMedia();
   const [orders,record]=useState([]);
   const [user,setUser]=useState(null);
   const [page,setPage]=useState(""),[ready,init]=useState(false);
@@ -1022,7 +1024,7 @@ export default function Store() {
         </section></>
       ) : (
         <>
-          <Hero />
+          {media.hero.entries.length>0&&<Hero key={media.hero.revision||"initial"} slides={media.hero.entries}/>}
           <Categories go={go}/>
           <div className="wrap" id="products">
             {filters}
@@ -1031,7 +1033,7 @@ export default function Store() {
             <button className="viewMore" onClick={()=>go(filter)}>View More</button>
           </div>
           {items.some(p=>p.name&&(p.best??defaults.includes(p.i)))&&<BestSellers renderCard={renderCard}/>}
-          <Looks />
+          {media.looks.entries.length>0&&<Looks key={media.looks.revision||"initial"} reels={media.looks.entries}/>}
           <div id="sale">
             <h2>Weekly Sale</h2>
             <em>Up to 30% off</em>
@@ -1071,18 +1073,11 @@ function Icon({name}){
  return <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]}/></svg>
 }
 
-const reels=[
- ["fabric",null,0,"fabric"],
- ["perfume",null,2,"perfume"],
- ["6294e674f49946e49608fd061c8efec7",104174712,0,"fabric"],
- ["cdc5452abb984605b15a05bfa483473a",103734496,6,"cuff"],
- ["911244f0a0aa4bba99615acdc628cfec",103734223,5,"perfume"]
-];
-function Looks(){
- const [count,setCount]=useState(3);
+function Looks({reels}){
+ const [count,setCount]=useState(Math.min(3,reels.length));
  useEffect(()=>{
    const small=window.matchMedia("(max-width: 760px)");
-   const resize=()=>setCount(small.matches?1:3);
+   const resize=()=>setCount(small.matches?1:Math.min(3,reels.length));
    resize();
    small.addEventListener("change",resize);
    return ()=>small.removeEventListener("change",resize);
@@ -1123,19 +1118,19 @@ function Looks(){
    sync();
    document.addEventListener("visibilitychange",sync);
    return ()=>document.removeEventListener("visibilitychange",sync);
- },[index,visible,count]);
+ },[step,index,visible,count]);
  return <section id="looks" className="wrap">
   <div className="row"><h2>Shop the Look</h2><div className="tools"><button className="ctrl" aria-label="Previous look" onClick={()=>next(-1)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><button className="ctrl" aria-label="Next look" onClick={()=>next(1)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></div></div>
   <div className="reels" ref={rail} onTouchStart={e=>start.current=e.touches[0].clientX} onTouchEnd={e=>{const dx=start.current-e.changedTouches[0].clientX;if(Math.abs(dx)>50)next(Math.sign(dx))}}>
-   {reels.map(([key,num,id,backup],i)=>{
+   {reels.map(({key,product:id,backup,src,title},i)=>{
     const pos=(i-index+reels.length)%reels.length,active=pos<count;
-    return <div key={key} aria-hidden={!active} inert={!active} className={"lookCard slot"+pos} style={{"--pos":pos===4?-1:pos}}>
+    return <div key={key} aria-hidden={!active} inert={!active} className={"lookCard slot"+pos} style={{"--pos":pos===reels.length-1&&pos>=count?-1:pos}}>
      <video muted playsInline preload="auto" aria-label={"Look "+(i+1)}
       style={{objectPosition:key==="fabric"?"68% center":key==="perfume"?"61% center":"center"}}
-      src={num===null?"/"+key+".mp4":"https://buraqofficial.com/cdn/shop/videos/c/vp/"+key+"/"+key+".HD-1080p-2.5Mbps-"+num+".mp4?v=0"}
+      src={src}
       onEnded={()=>finish(i)} onClick={e=>{const v=e.currentTarget;if(v.paused){done.current.delete(i);v.play().catch(()=>{})}else v.pause()}}
-      onError={e=>{const v=e.currentTarget;if(num!==null&&!v.dataset.fallback){v.dataset.fallback="yes";v.src="/"+backup+".mp4";if(active&&visible)v.play().catch(()=>{})}}}/>
-     <a href={"#item-"+id}>{items[id].name}<span>↗</span></a>
+      onError={e=>{const v=e.currentTarget;if(backup&&!v.dataset.fallback){v.dataset.fallback="yes";v.src="/"+backup+".mp4";if(active&&visible)v.play().catch(()=>{})}else if(active)finish(i)}}/>
+     {items[id]?.name&&<a href={"#item-"+id}>{title||items[id].name}<span>↗</span></a>}
     </div>})}
   </div>
  </section>

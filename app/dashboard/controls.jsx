@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
+import MediaEditor from "./MediaEditor";
 import {supabase} from "../supabase";
 
 export const palette={Jade:"#087b66",Ocean:"#2463cf",Violet:"#7650cb",Rose:"#b23f66",Copper:"#aa5421"};
@@ -148,21 +149,12 @@ export function Tools({ui,Icon,go}){
   </div>}</div>}
  </div>
 }
-function AccordionCard({title,subtitle,open,onToggle,children}){
- return <div className={"nt-panel nt-acc-card"+(open?" open":"")}>
-  <button type="button" className="nt-acc-head" aria-expanded={open} onClick={onToggle}>
-   <div><b>{title}</b><small>{subtitle}</small></div>
-   <span className="nt-acc-chev" aria-hidden="true">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-   </span>
-  </button>
-  {open&&<div className="nt-acc-body">{children}</div>}
- </div>
+function SettingBlock({title,children}){
+ return <div className="nt-panel studio-block"><b>{title}</b>{children}</div>
 }
 export function Settings({ui}){
  const {prefs,update,session}=ui;
- const [openCards,setOpenCards]=useState({store:false,announcement:false,shipping:false,payments:false,appearance:false});
- const flipCard=k=>setOpenCards(p=>({...p,[k]:!p[k]}));
+ const [tab,select]=useState(0);
  const [form,setForm]=useState({
   store_name:"Nova Textile",
   whatsapp:"+92 310 8289013",
@@ -205,17 +197,21 @@ export function Settings({ui}){
   }catch(e){setErr(e.message||"Save failed.")}finally{setBusy(false)}
  }
  const activePays=[form.cod_enabled&&"COD",form.jazzcash_enabled&&"JazzCash",form.card_enabled&&"Card"].filter(Boolean).join(" · ")||"COD";
- return <form className="nt-settings-grid" onSubmit={saveStoreSettings}>
-  <AccordionCard title="Store Info & WhatsApp" subtitle={`${form.store_name} · ${form.whatsapp}`} open={openCards.store} onToggle={()=>flipCard("store")}>
+ return <div className="studio">
+  <div className="studio-tabs">{["Hero slider","Shop the Look","Store details","Checkout","Appearance"].map((name,i)=><button key={name} aria-pressed={tab===i} onClick={()=>select(i)}>{name}</button>)}</div>
+  <MediaEditor ui={ui} tab={tab}/>
+  <form className="nt-settings-grid" hidden={tab<2} onSubmit={saveStoreSettings}>
+  <div hidden={tab!==2} className="studio-pair">
+  <SettingBlock title="Store Info & WhatsApp">
    <div className="nt-set-form">
     <label>Store Name<input type="text" value={form.store_name} onChange={e=>setField("store_name",e.target.value)}/></label>
     <label>WhatsApp / Phone<input type="text" value={form.whatsapp} onChange={e=>setField("whatsapp",e.target.value)} placeholder="+92 310 8289013"/></label>
     <label>Support Email<input type="email" value={form.support_email} onChange={e=>setField("support_email",e.target.value)} placeholder="support@novatextile.pk"/></label>
     <label>Business Hours<input type="text" value={form.business_hours} onChange={e=>setField("business_hours",e.target.value)} placeholder="Mon–Sat, 10am–5pm"/></label>
    </div>
-  </AccordionCard>
+  </SettingBlock>
 
-  <AccordionCard title="Top Announcement Bar" subtitle={form.announcement_enabled?`Active · ${form.announcement_text}`:"Hidden on storefront"} open={openCards.announcement} onToggle={()=>flipCard("announcement")}>
+  <SettingBlock title="Top Announcement Bar">
    <div className="nt-set-form">
     <div className="nt-toggle-row">
      <div><b>Show Announcement Bar</b><small style={{display:"block"}}>Turn off to hide the top ribbon</small></div>
@@ -223,17 +219,18 @@ export function Settings({ui}){
     </div>
     <label className="wide">Announcement Text<input type="text" value={form.announcement_text} onChange={e=>setField("announcement_text",e.target.value)} placeholder="Complimentary shipping on orders above Rs. 5,000"/></label>
    </div>
-  </AccordionCard>
+  </SettingBlock>
 
-  <AccordionCard title="Shipping & Delivery Rules" subtitle={`Rs. ${form.delivery_fee} fee · Free above Rs. ${Number(form.free_shipping_above||0).toLocaleString("en-US")} · ${form.delivery_eta}`} open={openCards.shipping} onToggle={()=>flipCard("shipping")}>
+  </div><div hidden={tab!==3} className="studio-pair">
+  <SettingBlock title="Shipping & Delivery Rules">
    <div className="nt-set-form">
     <label>Standard Delivery Fee (PKR)<input type="number" min={0} value={form.delivery_fee} onChange={e=>setField("delivery_fee",Number(e.target.value))}/></label>
     <label>Free Delivery Above (PKR)<input type="number" min={0} value={form.free_shipping_above} onChange={e=>setField("free_shipping_above",Number(e.target.value))}/></label>
     <label className="wide">Delivery Timeframe Text<input type="text" value={form.delivery_eta} onChange={e=>setField("delivery_eta",e.target.value)} placeholder="3 to 7 working days"/></label>
    </div>
-  </AccordionCard>
+  </SettingBlock>
 
-  <AccordionCard title="Payment Methods" subtitle={`Enabled: ${activePays}`} open={openCards.payments} onToggle={()=>flipCard("payments")}>
+  <SettingBlock title="Payment Methods">
    <div className="nt-set-form">
     <div className="nt-toggle-row">
      <div><b>Cash on Delivery (COD)</b><small style={{display:"block"}}>Standard nationwide COD checkout</small></div>
@@ -252,23 +249,25 @@ export function Settings({ui}){
      <input type="checkbox" checked={!!form.card_enabled} onChange={e=>setField("card_enabled",e.target.checked)}/>
     </div>
    </div>
-  </AccordionCard>
+  </SettingBlock>
 
-  <div className="nt-save-bar" style={{marginTop:"2px"}}>
-   <button type="submit" className="nt-dark" disabled={busy||!loaded}>{busy?"Saving…":"Save Store Settings"}</button>
+  </div>
+  <div hidden={tab===4}><div className="nt-save-bar" style={{marginTop:"2px"}}>
+   <button type="submit" className="nt-dark" disabled={busy||!loaded||!session}>{busy?"Saving…":"Save Store Settings"}</button>
    {!session&&<small>Preview mode — sign in as admin to save changes.</small>}
    {msg&&<span style={{color:"#087b66",fontWeight:600,fontSize:"12.5px"}}>{msg}</span>}
    {err&&<span role="alert" style={{color:"#dc5151",fontWeight:600,fontSize:"12.5px"}}>{err}</span>}
   </div>
 
-  <AccordionCard title="Dashboard Appearance" subtitle={`${prefs.dark?"Dark":"Light"} mode · ${prefs.color} accent`} open={openCards.appearance} onToggle={()=>flipCard("appearance")}>
+  </div>
+  <div hidden={tab!==4}><SettingBlock title="Dashboard Appearance">
    <div className="nt-settings" style={{paddingTop:"12px"}}>
     <div className="nt-note" style={{borderTop:0,paddingTop:0}}>Theme<div>{["Light","Dark"].map((name,i)=><button type="button" key={name} aria-pressed={prefs.dark===!!i} onClick={()=>update({dark:!!i})}>{name}</button>)}</div></div>
     <div className="nt-note">Accent colour<div>{Object.entries(palette).map(([name,color])=><button type="button" aria-pressed={prefs.color===name} key={name} onClick={()=>update({color:name})}><i style={{background:color}}/>{name}</button>)}</div></div>
     <button type="button" className="nt-dark" style={{padding:"9px 16px",borderRadius:"8px"}} onClick={()=>update({dark:false,color:"Jade",collapsed:false})}>Restore defaults</button>
    </div>
-  </AccordionCard>
- </form>
+  </SettingBlock>
+ </div></form></div>
 }
 export function Users({ui}){
  const {session,me}=ui;
