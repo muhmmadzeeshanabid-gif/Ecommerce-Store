@@ -181,6 +181,46 @@
 #ntdesk .nt-acc-chev{flex:none;width:28px;height:28px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;color:var(--muted);transition:transform .2s ease,background .15s}
 #ntdesk .nt-acc-card.open .nt-acc-chev{transform:rotate(180deg);color:var(--ink);background:var(--tint);border-color:transparent}
 #ntdesk .nt-acc-body{padding:0 20px 20px;border-top:1px solid var(--line)}
+
+/* === Upgraded Profile Card & Notification Card + Bell Count Badge === */
+#ntdesk .nt-bell-btn{position:relative}
+#ntdesk .nt-bell-count{position:absolute;top:1px;right:0;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#dc2626;color:#fff;font-size:10px;font-weight:700;line-height:17px;text-align:center;box-shadow:0 0 0 2px var(--surface)}
+#ntdesk .nt-pop{padding:0!important;width:min(360px,92vw);border-radius:14px}
+#ntdesk .nt-pop>:is(a,button){border-top:0;padding:0}
+#ntdesk .nt-prof-head{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+#ntdesk .nt-prof-avatar{width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px;flex:none}
+#ntdesk .nt-prof-info{min-width:0}
+#ntdesk .nt-prof-info b{display:block;font-size:14.5px}
+#ntdesk .nt-prof-info small{display:block;margin:2px 0 5px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ntdesk .nt-role-pill{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--tint);color:var(--ink);font-size:10.5px;font-weight:600}
+#ntdesk .nt-prof-menu{padding:8px}
+#ntdesk .nt-prof-menu :is(button,a){display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:8px;font-size:13px!important;color:var(--text)}
+#ntdesk .nt-prof-menu :is(button,a):hover{background:var(--tint);color:var(--ink)}
+#ntdesk .nt-prof-foot{padding:10px;border-top:1px solid var(--line)}
+#ntdesk .nt-logout-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:10px 12px;border-radius:8px;background:#fef2f2;color:#b91c1c!important;font-weight:600;font-size:13px!important}
+#ntdesk .night .nt-logout-btn{background:#3b1a1c;color:#fca5a5!important}
+#ntdesk .nt-logout-btn:hover{opacity:.9}
+#ntdesk .nt-notif-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:15px 16px;border-bottom:1px solid var(--line)}
+#ntdesk .nt-notif-head b{display:flex;align-items:center;gap:7px;font-size:14.5px}
+#ntdesk .nt-notif-head small{display:block;margin-top:2px}
+#ntdesk .nt-notif-pill{background:#dc2626;color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px}
+#ntdesk .nt-notif-btns{display:flex;align-items:center;gap:8px;flex:none}
+#ntdesk .nt-notif-btns button{font-size:11.5px!important;font-weight:600;color:var(--ink);padding:4px 7px;border-radius:6px}
+#ntdesk .nt-notif-btns button:hover{background:var(--tint)}
+#ntdesk .nt-notif-btns .nt-clear-btn{color:#dc2626}
+#ntdesk .nt-notif-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:30px 18px;color:var(--muted)}
+#ntdesk .nt-notif-empty span{font-weight:600;color:var(--text)}
+#ntdesk .nt-notif-list{max-height:340px;overflow:auto;padding:6px}
+#ntdesk .nt-notif-item{display:flex;align-items:flex-start;gap:10px;width:100%;padding:10px;border-radius:10px;text-align:left;transition:background .15s}
+#ntdesk .nt-notif-item:hover{background:var(--tint)}
+#ntdesk .nt-notif-item.unread{background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+#ntdesk .nt-notif-ico{width:34px;height:34px;border-radius:9px;background:var(--tint);color:var(--ink);display:grid;place-items:center;flex:none;margin-top:2px}
+#ntdesk .nt-notif-body{min-width:0;flex:1}
+#ntdesk .nt-notif-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#ntdesk .nt-notif-top b{font-size:13px}
+#ntdesk .nt-notif-amt{font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap}
+#ntdesk .nt-notif-sub{font-size:12px;color:var(--text);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ntdesk .nt-notif-meta{font-size:11px;color:var(--muted);margin-top:3px}
 @media(max-width:700px){#ntdesk .nt-set-form{grid-template-columns:1fr}}
 #ntdesk .nt-tab-badge{margin-left:auto;background:var(--accent);color:#fff;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;line-height:1.3}
 #ntdesk .mini .nt-tab-badge{display:none}

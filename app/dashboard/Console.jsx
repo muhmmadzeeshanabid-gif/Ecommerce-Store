@@ -56,7 +56,7 @@ const date=d=>new Date(Date.now()-86400000*d).toLocaleDateString("en-GB",{day:"n
 function Thumb({p}){return p.photos?<img src={p.photos[0]} alt=""/>:<span className="nt-symbol"><Icon name="Products"/></span>}
 export default function Console({preview,exitPreview}){
  const [page,set]=useState("Overview"),[days,range]=useState(7),[query,search]=useState(""),[filter,pick]=useState("All"),[detail,open]=useState(null),[savingStatus,setSavingStatus]=useState(false),[statusErr,setStatusErr]=useState("");
- const controls=useControls(); const ui=preview?{...controls,me:null,session:null,events:[],liveOrders:[],ordersAccess:"demo",exitPreview}:controls;
+ const controls=useControls(); const ui=preview?{...controls,me:null,session:null,liveOrders:[],ordersAccess:"demo",exitPreview}:controls;
  const isLive=!preview&&ui.ordersAccess==="live";
  async function updateOrderStatus(orderId,newStatus){
   if(!ui.session?.access_token||savingStatus)return;

@@ -10,7 +10,7 @@ function profile(u){
 export function useControls(){
  const [prefs,save]=useState({dark:false,color:"Jade",collapsed:false});
  const [mobile,drawer]=useState(false),[panel,pop]=useState(""),[session,sign]=useState(null);
- const [orders,setOrders]=useState([]),[liveOrders,setLiveOrders]=useState([]),[ordersAccess,setOrdersAccess]=useState("demo"),[seen,read]=useState(0);
+ const [orders,setOrders]=useState([]),[liveOrders,setLiveOrders]=useState([]),[ordersAccess,setOrdersAccess]=useState("demo"),[seen,read]=useState(0),[clearedAt,setClearedAt]=useState(0);
  const update=patch=>save(prev=>{
    const next={...prev,...patch};
    try{localStorage.setItem("nt-display",JSON.stringify(next))}catch{}
@@ -49,35 +49,106 @@ export function useControls(){
   return ()=>{stop=true;clearInterval(id);window.removeEventListener("focus",loadOrders)};
  },[session?.access_token]);
  const key="nt-read-"+(me?.id||"guest");
- useEffect(()=>{try{read(Number(localStorage.getItem(key))||0)}catch{read(0)}},[key]);
- const events=(ordersAccess==="live"
-  ? liveOrders.map(o=>({title:`New Order #${o.id} · ${o.customer_name} · Rs. ${Number(o.total||0).toLocaleString("en-US")}`,time:Date.parse(o.created_at)||Date.now(),orderId:o.id}))
-  : orders.map(o=>({title:"Checkout "+String(o.id),time:Number(o.createdAt)}))
+ const clearKey="nt-clear-"+(me?.id||"guest");
+ useEffect(()=>{
+  try{read(Number(localStorage.getItem(key))||0)}catch{read(0)}
+  try{setClearedAt(Number(localStorage.getItem(clearKey))||0)}catch{setClearedAt(0)}
+ },[key,clearKey]);
+ const rawEvents=(ordersAccess==="live"
+  ? liveOrders.map(o=>({
+     id:o.id,
+     type:"order",
+     title:`New Order #${o.id}`,
+     detail:`${o.customer_name}${o.city?" · "+o.city:""}${o.phone?" · "+o.phone:""}`,
+     amount:`Rs. ${Number(o.total||0).toLocaleString("en-US")}`,
+     meta:`${(Array.isArray(o.lines)?o.lines.reduce((n,l)=>n+Number(l.q||1),0):1)} item(s) · ${o.payment_method||"COD"}`,
+     time:Date.parse(o.created_at)||Date.now(),
+     orderId:o.id
+   }))
+  : orders.map(o=>{
+     const sub=(Array.isArray(o.lines)?o.lines:[]).reduce((s,l)=>s+Number(l.price||0)*Number(l.q||1),0);
+     const tot=sub+(sub>5000?0:250);
+     return {
+      id:o.id,
+      type:"order",
+      title:`New Order #${o.id}`,
+      detail:`${o.customer||"Store Customer"}${o.city?" · "+o.city:""}${o.phone?" · "+o.phone:""}`,
+      amount:`Rs. ${tot.toLocaleString("en-US")}`,
+      meta:`${(Array.isArray(o.lines)?o.lines.reduce((n,l)=>n+Number(l.q||1),0):1)} item(s) · ${o.payment||"COD"}`,
+      time:Number(o.createdAt)||Date.now(),
+      orderId:o.id
+     };
+   })
  );
- if(me?.login)events.push({title:"Account signed in",time:Date.parse(me.login)});
- events.sort((a,b)=>b.time-a.time);
+ const events=rawEvents.filter(e=>e.time>clearedAt).sort((a,b)=>b.time-a.time);
  function toggle(){if(matchMedia("(max-width:1050px)").matches)drawer(x=>!x);else update({collapsed:!prefs.collapsed});pop("")}
- return {prefs,update,session,me,panel,pop,mobile,drawer,toggle,events,seen,liveOrders,setLiveOrders,ordersAccess,mark(){const now=Date.now();read(now);try{localStorage.setItem(key,String(now))}catch{}}}
+ return {
+  prefs,update,session,me,panel,pop,mobile,drawer,toggle,events,seen,liveOrders,setLiveOrders,ordersAccess,
+  mark(){const now=Date.now();read(now);try{localStorage.setItem(key,String(now))}catch{}},
+  clearAll(){const now=Date.now();setClearedAt(now);read(now);try{localStorage.setItem(clearKey,String(now));localStorage.setItem(key,String(now))}catch{}}
+ }
 }
 export function Tools({ui,Icon,go}){
- const {me,panel,pop,prefs,update,events,seen,mark}=ui;
+ const {me,panel,pop,prefs,update,events,seen,mark,clearAll}=ui;
  const unread=events.filter(x=>x.time>seen).length;
  const flip=name=>pop(panel===name?"":name);
+ const initials=me?(me.name||me.email||"A").slice(0,2).toUpperCase():"NT";
  return <div className="nt-tools">
   <button aria-label="Toggle dark mode" aria-pressed={prefs.dark} onClick={()=>update({dark:!prefs.dark})}><Icon name={prefs.dark?"Sun":"Moon"}/></button>
-  <button aria-label={"Notifications, "+unread+" unread"} aria-expanded={panel==="Alerts"} onClick={()=>flip("Alerts")}><Icon name="Bell"/>{unread>0&&<i/>}</button>
-  <button className="nt-avatar" aria-label="Profile" aria-expanded={panel==="Profile"} onClick={()=>flip("Profile")}>{me?(me.name||me.email||"U").slice(0,2).toUpperCase():<Icon name="Users"/>}</button>
-  {panel&&<div className="nt-pop nt-panel">{panel==="Alerts"?<>
-   <div className="nt-flex"><b>Notifications</b>{unread>0&&<button onClick={mark}>Mark all read</button>}</div>
-   <small>{ui.ordersAccess==="live"?"Live incoming store orders & account activity":"Account activity and checkouts on this device"}</small>
-   {!events.length&&<div className="nt-note">No notifications yet</div>}
-   {events.map((e,i)=><div className="nt-note" key={i} style={e.orderId?{cursor:"pointer"}:undefined} onClick={e.orderId?()=>{go("Orders");pop("")}:undefined}>{e.time>seen&&"● "}{e.title}<small>{stamp(e.time)}</small></div>)}
-  </>:<>
-   <b>{me?.name|| (me?"My account":"Dashboard preview")}</b>
-   <small>{me?.email||"Read only · Live changes disabled"}</small>
-   <button onClick={()=>go("Users")}>Users</button><button onClick={()=>go("Settings")}>Settings</button>
-   {ui.exitPreview?<button onClick={ui.exitPreview}>Sign out</button>:me?<button onClick={async()=>{await supabase.auth.signOut();pop("")}}>Sign out</button>:<a href="/">Open store ↗</a>}
-  </>}</div>}
+  <button className="nt-bell-btn" aria-label={"Notifications, "+unread+" unread"} aria-expanded={panel==="Alerts"} onClick={()=>flip("Alerts")}>
+   <Icon name="Bell"/>
+   {unread>0&&<span className="nt-bell-count">{unread>9?"9+":unread}</span>}
+  </button>
+  <button className="nt-avatar" aria-label="Profile" aria-expanded={panel==="Profile"} onClick={()=>flip("Profile")}>{me?initials:<Icon name="Users"/>}</button>
+  {panel&&<div className="nt-pop nt-panel">{panel==="Alerts"?<div className="nt-notif-card">
+   <div className="nt-notif-head">
+    <div>
+     <b>Notifications {unread>0&&<span className="nt-notif-pill">{unread} new</span>}</b>
+     <small>{ui.ordersAccess==="live"?"Live store orders from Supabase":"Store orders & live checkout alerts"}</small>
+    </div>
+    {events.length>0&&<div className="nt-notif-btns">
+     {unread>0&&<button type="button" onClick={mark}>Mark read</button>}
+     <button type="button" className="nt-clear-btn" onClick={clearAll}>Clear all</button>
+    </div>}
+   </div>
+   {!events.length?<div className="nt-notif-empty">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 17h16l-2-4V9a6 6 0 0 0-12 0v4z M10 20q2 3 4 0"/></svg>
+    <span>No new notifications</span>
+    <small>New customer orders will appear here automatically.</small>
+   </div>:<div className="nt-notif-list">
+    {events.map((e,i)=><button type="button" className={"nt-notif-item"+(e.time>seen?" unread":"")} key={e.id||i} onClick={()=>{mark();go("Orders");pop("")}}>
+     <span className="nt-notif-ico" aria-hidden="true"><Icon name="Orders"/></span>
+     <div className="nt-notif-body">
+      <div className="nt-notif-top"><b>{e.title}</b>{e.amount&&<span className="nt-notif-amt">{e.amount}</span>}</div>
+      {e.detail&&<div className="nt-notif-sub">{e.detail}</div>}
+      <div className="nt-notif-meta">{e.meta?e.meta+" · ":""}{stamp(e.time)}</div>
+     </div>
+    </button>)}
+   </div>}
+  </div>:<div className="nt-prof-card">
+   <div className="nt-prof-head">
+    <div className="nt-prof-avatar">{initials}</div>
+    <div className="nt-prof-info">
+     <b>{me?.name||(me?"Store Admin":"Nova Admin")}</b>
+     <small>{me?.email||"Preview Mode · Read only"}</small>
+     <span className="nt-role-pill">{me?"Administrator":"Preview"}</span>
+    </div>
+   </div>
+   <div className="nt-prof-menu">
+    <button type="button" onClick={()=>go("Users")}><Icon name="Users"/><span>Users &amp; Accounts</span></button>
+    <button type="button" onClick={()=>go("Settings")}><Icon name="Settings"/><span>Store Settings</span></button>
+    <a href="/"><Icon name="Store"/><span>Open Storefront ↗</span></a>
+   </div>
+   <div className="nt-prof-foot">
+    {ui.exitPreview?<button type="button" className="nt-logout-btn" onClick={ui.exitPreview}>
+     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+     <span>Logout</span>
+    </button>:me?<button type="button" className="nt-logout-btn" onClick={async()=>{await supabase.auth.signOut();pop("")}}>
+     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+     <span>Logout</span>
+    </button>:null}
+   </div>
+  </div>}</div>}
  </div>
 }
 function AccordionCard({title,subtitle,open,onToggle,children}){
