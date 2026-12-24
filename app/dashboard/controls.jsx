@@ -81,12 +81,119 @@ export function Tools({ui,Icon,go}){
  </div>
 }
 export function Settings({ui}){
- const {prefs,update}=ui;
- return <div className="nt-panel nt-settings">
- <b>Appearance</b><small>Saved on this browser</small>
- <div className="nt-note">Theme<div>{["Light","Dark"].map((name,i)=><button key={name} aria-pressed={prefs.dark===!!i} onClick={()=>update({dark:!!i})}>{name}</button>)}</div></div>
- <div className="nt-note">Accent colour<div>{Object.entries(palette).map(([name,color])=><button aria-pressed={prefs.color===name} key={name} onClick={()=>update({color:name})}><i style={{background:color}}/>{name}</button>)}</div></div>
- <button className="nt-dark" onClick={()=>update({dark:false,color:"Jade",collapsed:false})}>Restore defaults</button></div>
+ const {prefs,update,session}=ui;
+ const [form,setForm]=useState({
+  store_name:"Nova Textile",
+  whatsapp:"+92 310 8289013",
+  support_email:"support@novatextile.pk",
+  business_hours:"Mon–Sat, 10am–5pm",
+  announcement_enabled:true,
+  announcement_text:"Complimentary shipping on orders above Rs. 5,000",
+  delivery_fee:250,
+  free_shipping_above:5000,
+  delivery_eta:"3 to 7 working days",
+  cod_enabled:true,
+  jazzcash_enabled:false,
+  jazzcash_number:"",
+  jazzcash_name:"",
+  card_enabled:true,
+ });
+ const [loaded,setLoaded]=useState(false),[busy,setBusy]=useState(false),[msg,setMsg]=useState(""),[err,setErr]=useState("");
+ useEffect(()=>{
+  let stop=false;
+  fetch("/api/settings",{cache:"no-store"}).then(r=>r.json()).then(d=>{
+   if(!stop&&d?.settings){setForm(prev=>({...prev,...d.settings}));setLoaded(true)}
+  }).catch(()=>{if(!stop)setLoaded(true)});
+  return ()=>{stop=true};
+ },[]);
+ const setField=(k,v)=>setForm(p=>({...p,[k]:v}));
+ async function saveStoreSettings(e){
+  e.preventDefault();
+  if(!session?.access_token){setErr("Sign in with an administrator account to save live store settings.");return}
+  setBusy(true);setErr("");setMsg("");
+  try{
+   const res=await fetch("/api/settings",{
+    method:"PUT",
+    headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},
+    body:JSON.stringify(form)
+   });
+   const data=await res.json();
+   if(!res.ok)throw new Error(data?.error||"Could not save settings.");
+   if(data?.settings)setForm(data.settings);
+   setMsg("Store settings saved & synced to live website ✓");
+  }catch(e){setErr(e.message||"Save failed.")}finally{setBusy(false)}
+ }
+ return <div className="nt-settings-grid">
+  <form className="nt-panel" onSubmit={saveStoreSettings}>
+   <b>Store Info &amp; WhatsApp</b>
+   <small>Updates website footer, WhatsApp button, and invoices</small>
+   <div className="nt-set-form">
+    <label>Store Name<input type="text" value={form.store_name} onChange={e=>setField("store_name",e.target.value)}/></label>
+    <label>WhatsApp / Phone<input type="text" value={form.whatsapp} onChange={e=>setField("whatsapp",e.target.value)} placeholder="+92 310 8289013"/></label>
+    <label>Support Email<input type="email" value={form.support_email} onChange={e=>setField("support_email",e.target.value)} placeholder="support@novatextile.pk"/></label>
+    <label>Business Hours<input type="text" value={form.business_hours} onChange={e=>setField("business_hours",e.target.value)} placeholder="Mon–Sat, 10am–5pm"/></label>
+   </div>
+
+   <div style={{marginTop:"22px",paddingTop:"18px",borderTop:"1px solid var(--line)"}}>
+    <b>Top Announcement Bar</b>
+    <small>Banner shown at the very top of your storefront</small>
+    <div className="nt-set-form">
+     <div className="nt-toggle-row">
+      <div><b>Show Announcement Bar</b><small style={{display:"block"}}>Turn off to hide the top ribbon</small></div>
+      <input type="checkbox" checked={!!form.announcement_enabled} onChange={e=>setField("announcement_enabled",e.target.checked)}/>
+     </div>
+     <label className="wide">Announcement Text<input type="text" value={form.announcement_text} onChange={e=>setField("announcement_text",e.target.value)} placeholder="Complimentary shipping on orders above Rs. 5,000"/></label>
+    </div>
+   </div>
+
+   <div style={{marginTop:"22px",paddingTop:"18px",borderTop:"1px solid var(--line)"}}>
+    <b>Shipping &amp; Delivery Rules</b>
+    <small>Applied automatically on checkout, order summary, and live tracking</small>
+    <div className="nt-set-form">
+     <label>Standard Delivery Fee (PKR)<input type="number" min={0} value={form.delivery_fee} onChange={e=>setField("delivery_fee",Number(e.target.value))}/></label>
+     <label>Free Delivery Above (PKR)<input type="number" min={0} value={form.free_shipping_above} onChange={e=>setField("free_shipping_above",Number(e.target.value))}/></label>
+     <label className="wide">Delivery Timeframe Text<input type="text" value={form.delivery_eta} onChange={e=>setField("delivery_eta",e.target.value)} placeholder="3 to 7 working days"/></label>
+    </div>
+   </div>
+
+   <div style={{marginTop:"22px",paddingTop:"18px",borderTop:"1px solid var(--line)"}}>
+    <b>Payment Methods</b>
+    <small>Enable or disable checkout payment options on your live store</small>
+    <div className="nt-set-form">
+     <div className="nt-toggle-row">
+      <div><b>Cash on Delivery (COD)</b><small style={{display:"block"}}>Standard nationwide COD checkout</small></div>
+      <input type="checkbox" checked={!!form.cod_enabled} onChange={e=>setField("cod_enabled",e.target.checked)}/>
+     </div>
+     <div className="nt-toggle-row">
+      <div><b>JazzCash Transfer</b><small style={{display:"block"}}>Personal JazzCash transfer with 0% gateway fee &amp; TID verification</small></div>
+      <input type="checkbox" checked={!!form.jazzcash_enabled} onChange={e=>setField("jazzcash_enabled",e.target.checked)}/>
+     </div>
+     {form.jazzcash_enabled&&<>
+      <label>JazzCash Number<input type="text" value={form.jazzcash_number} onChange={e=>setField("jazzcash_number",e.target.value)} placeholder="0300 1234567"/></label>
+      <label>JazzCash Account Name<input type="text" value={form.jazzcash_name} onChange={e=>setField("jazzcash_name",e.target.value)} placeholder="Account holder name"/></label>
+     </>}
+     <div className="nt-toggle-row">
+      <div><b>Credit / Debit Card</b><small style={{display:"block"}}>Visa / Mastercard option at checkout</small></div>
+      <input type="checkbox" checked={!!form.card_enabled} onChange={e=>setField("card_enabled",e.target.checked)}/>
+     </div>
+    </div>
+   </div>
+
+   <div className="nt-save-bar">
+    <button type="submit" className="nt-dark" disabled={busy||!loaded}>{busy?"Saving…":"Save Store Settings"}</button>
+    {!session&&<small>Preview mode — sign in as admin to save changes.</small>}
+    {msg&&<span style={{color:"#087b66",fontWeight:600,fontSize:"12.5px"}}>{msg}</span>}
+    {err&&<span role="alert" style={{color:"#dc5151",fontWeight:600,fontSize:"12.5px"}}>{err}</span>}
+   </div>
+  </form>
+
+  <div className="nt-panel nt-settings">
+   <b>Dashboard Appearance</b><small>Saved on this browser</small>
+   <div className="nt-note">Theme<div>{["Light","Dark"].map((name,i)=><button key={name} aria-pressed={prefs.dark===!!i} onClick={()=>update({dark:!!i})}>{name}</button>)}</div></div>
+   <div className="nt-note">Accent colour<div>{Object.entries(palette).map(([name,color])=><button aria-pressed={prefs.color===name} key={name} onClick={()=>update({color:name})}><i style={{background:color}}/>{name}</button>)}</div></div>
+   <button className="nt-dark" onClick={()=>update({dark:false,color:"Jade",collapsed:false})}>Restore defaults</button>
+  </div>
+ </div>
 }
 export function Users({ui}){
  const {session,me}=ui;

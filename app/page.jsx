@@ -15,6 +15,22 @@ import {
 
   slides,
 } from "./catalog";
+const DEFAULT_STORE_SETTINGS = {
+  store_name: "Nova Textile",
+  whatsapp: "+92 310 8289013",
+  support_email: "support@novatextile.pk",
+  business_hours: "Mon–Sat, 10am–5pm",
+  announcement_enabled: true,
+  announcement_text: "Complimentary shipping on orders above Rs. 5,000",
+  delivery_fee: 250,
+  free_shipping_above: 5000,
+  delivery_eta: "3 to 7 working days",
+  cod_enabled: true,
+  jazzcash_enabled: false,
+  jazzcash_number: "",
+  jazzcash_name: "",
+  card_enabled: true,
+};
 const money = (n) => "Rs. " + n.toLocaleString("en-US");
 const categories = [
   "All Products",
@@ -538,7 +554,21 @@ export default function Store() {
   const [subFilter, setSubFilter] = useState(""),
     [openNav, setOpenNav] = useState(""),
     [bagOrderQuery, setBagOrderQuery] = useState(""),
-    [hideTracker, setHideTracker] = useState(false);
+    [hideTracker, setHideTracker] = useState(false),
+    [storeSettings, setStoreSettings] = useState(DEFAULT_STORE_SETTINGS);
+  useEffect(() => {
+    let stop = false;
+    function loadSettings() {
+      if (stop || document.hidden) return;
+      fetch("/api/settings", { cache: "no-store" })
+        .then((r) => r.json())
+        .then((d) => { if (!stop && d?.settings) setStoreSettings((prev) => ({ ...prev, ...d.settings })); })
+        .catch(() => {});
+    }
+    loadSettings();
+    window.addEventListener("focus", loadSettings);
+    return () => { stop = true; window.removeEventListener("focus", loadSettings); };
+  }, []);
   const orderIdsKey = orders.map((o) => o.id).join(",");
   useEffect(() => {
     if (!orderIdsKey) return;
@@ -824,9 +854,9 @@ export default function Store() {
             </div>);
   return (
     <>
-      <div className="notice">
-        Complimentary shipping on orders above Rs. 5,000
-      </div>
+      {storeSettings.announcement_enabled && storeSettings.announcement_text && (
+        <div className="notice">{storeSettings.announcement_text}</div>
+      )}
       <header className={current||page?"siteHead":"siteHead floating"} onMouseLeave={()=>setOpenNav("")}>
         <button className="hamb" aria-label="Menu" aria-expanded={menu} onClick={()=>toggle(!menu)}><Icon name="menu"/></button>
         <div className="identity"><Coin/><a href="#top" onClick={()=>{toggle(false);setOpenNav("")}}><strong className="brandWord">Nova <span className="brandAccent">Textile</span></strong></a></div>
@@ -903,12 +933,12 @@ export default function Store() {
           )}
         </div>
       </header>
-      <a className="whatsapp" href="https://wa.me/923108289013?text=Salam%20Nova%20Textile!%20I%20would%20like%20to%20inquire%20about%20your%20collection." target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp (+92 310 8289013)" title="WhatsApp: 0310 8289013">
+      <a className="whatsapp" href={`https://wa.me/${String(storeSettings.whatsapp||"923108289013").replace(/\D/g,"").replace(/^0/,"92")}?text=Salam%20Nova%20Textile!%20I%20would%20like%20to%20inquire%20about%20your%20collection.`} target="_blank" rel="noopener noreferrer" aria-label={`Chat on WhatsApp (${storeSettings.whatsapp})`} title={`WhatsApp: ${storeSettings.whatsapp}`}>
         <svg viewBox="0 0 32 32" width="34" fill="white"><path fill="none" stroke="white" strokeWidth="2" d="M4 28l1.8-6A12.5 12.5 0 1 1 10 26.5Z"/><path d="M11 9q-5 3 1 10t11 3q1-2 0-3l-4-2-2 2q-4-2-5-5l2-2-2-3Z"/></svg>
       </a>
-      {page==="checkout" ? <Checkout lines={rows} submit={confirmOrder} direct={direct} user={user}/> :
-       page==="confirmed" ? <Confirmation order={orders[0]}/> :
-       page==="track" ? <Tracking orders={orders.filter(o=>!isOrderReceived(o))} historyCount={historyOrders.length} onMarkReceived={markOrderReceived} onOpenHistory={()=>show("history")} onTrackFound={(found)=>{const next=[found,...orders.filter(x=>x.id!==found.id)].slice(0,20);record(next);try{localStorage.setItem("nova-orders",JSON.stringify(next))}catch{}}}/> :
+      {page==="checkout" ? <Checkout lines={rows} submit={confirmOrder} direct={direct} user={user} settings={storeSettings}/> :
+       page==="confirmed" ? <Confirmation order={orders[0]} settings={storeSettings}/> :
+       page==="track" ? <Tracking orders={orders.filter(o=>!isOrderReceived(o))} historyCount={historyOrders.length} settings={storeSettings} onMarkReceived={markOrderReceived} onOpenHistory={()=>show("history")} onTrackFound={(found)=>{const next=[found,...orders.filter(x=>x.id!==found.id)].slice(0,20);record(next);try{localStorage.setItem("nova-orders",JSON.stringify(next))}catch{}}}/> :
        page==="catalog" ?           <div className="wrap" id="products"><a className="backShop" href="#products">← Back to store</a>
             {filters}
             <div id="grid" className="productGrid">
@@ -1230,9 +1260,11 @@ function Categories({go}){
  </section>
 }
 
-function OrderSummary({lines}){
+function OrderSummary({lines,settings=DEFAULT_STORE_SETTINGS}){
  const subtotal=lines.reduce((n,l)=>n+l.price*l.q,0);
- const shipping=subtotal>5000?0:250;
+ const freeAbove=Number(settings?.free_shipping_above ?? 5000);
+ const fee=Number(settings?.delivery_fee ?? 250);
+ const shipping=subtotal>freeAbove?0:fee;
  return <aside className="receipt">
   <h2>Order summary</h2>
   {lines.map((l,j)=>{
@@ -1244,17 +1276,20 @@ function OrderSummary({lines}){
     </div>
   })}
   <div className="sum"><span>Subtotal</span>{money(subtotal)}</div>
-  <div className="sum"><span>Delivery {shipping?"(sample rate)":""}</span>{shipping?money(shipping):"Free"}</div>
-  <div className="sum finalSum"><span>Due on delivery</span>{money(subtotal+shipping)}</div>
+  <div className="sum"><span>Delivery</span>{shipping?money(shipping):"Free"}</div>
+  <div className="sum finalSum"><span>Total</span>{money(subtotal+shipping)}</div>
  </aside>
 }
-function Checkout({lines,submit,direct,user}){
+function Checkout({lines,submit,direct,user,settings=DEFAULT_STORE_SETTINGS}){
+ const defaultMethod = settings.cod_enabled ? "cod" : settings.jazzcash_enabled ? "jazzcash" : "card";
  const [error,setError]=useState("");
- const [method,setMethod]=useState("cod");
+ const [method,setMethod]=useState(defaultMethod);
  const [cardNum,setCardNum]=useState("");
  const [cardExp,setCardExp]=useState("");
  const [cardCvv,setCardCvv]=useState("");
  const [cardName,setCardName]=useState(user?.name||"");
+ const [jcTid,setJcTid]=useState("");
+ const [copiedJc,setCopiedJc]=useState(false);
  if(!lines.length)return <EmptyOrder/>;
  const digits = cardNum.replace(/\D/g, "");
  const cardBrand = digits.startsWith("4") ? "Visa" : /^(5[1-5]|2[2-7])/.test(digits) ? "Mastercard" : "Card";
@@ -1273,7 +1308,11 @@ function Checkout({lines,submit,direct,user}){
    if(!/^(?:[+]92|0)3[0-9]{9}$/.test(form.get("phone").replace(/[ -]/g,"")))return setError("Enter a mobile number such as 0310 8289013.");
    if(["name","address","city"].some(k=>!form.get(k).trim()))return setError("Please complete your delivery details.");
    let paymentLabel = "Cash on Delivery (COD)";
-   if (method === "card") {
+   if (method === "jazzcash") {
+     const cleanTid = jcTid.trim();
+     if (cleanTid.length < 4) return setError("Please enter your JazzCash Transaction ID (TID).");
+     paymentLabel = "JazzCash (TID: " + cleanTid + ")";
+   } else if (method === "card") {
      if (cardName.trim().length < 2) return setError("Please enter the cardholder name.");
      if (digits.length < 16) return setError("Please enter a valid 16-digit card number.");
      if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(cardExp)) return setError("Enter card expiry in MM/YY format.");
@@ -1294,7 +1333,7 @@ function Checkout({lines,submit,direct,user}){
  return <section className="wrap orderPage">
   <a href={direct?"#item-"+items.find(p=>p.name===direct.name)?.i:"#bag"}>← {direct?"Back to product":"Shopping bag"}</a>
   <h1>Checkout</h1>
-  <p className="previewNote">Estimated delivery: 3 to 7 working days across Pakistan once accepted by Nova Textile.</p>
+  <p className="previewNote">Estimated delivery: {settings.delivery_eta || "3 to 7 working days"} across Pakistan once accepted by {settings.store_name || "Nova Textile"}.</p>
   <form className="orderGrid" onSubmit={place} autoComplete="off">
    <div className="delivery">
     <h2>Customer details</h2>
@@ -1313,18 +1352,46 @@ function Checkout({lines,submit,direct,user}){
     </div>
     <h2>Payment Method</h2>
     <div className="payOptions">
-      <label className={"codChoice" + (method==="cod"?" activePay":"")}>
-        <input type="radio" name="payment" value="cod" checked={method==="cod"} onChange={()=>setMethod("cod")}/>
-        Cash on Delivery
-        <span>COD</span>
-      </label>
-      <label className={"codChoice" + (method==="card"?" activePay":"")}>
-        <input type="radio" name="payment" value="card" checked={method==="card"} onChange={()=>setMethod("card")}/>
-        Credit / Debit Card
-        <span className="cardBadges">VISA · MC</span>
-      </label>
+      {settings.cod_enabled && (
+        <label className={"codChoice" + (method==="cod"?" activePay":"")}>
+          <input type="radio" name="payment" value="cod" checked={method==="cod"} onChange={()=>setMethod("cod")}/>
+          Cash on Delivery
+          <span>COD</span>
+        </label>
+      )}
+      {settings.jazzcash_enabled && (
+        <label className={"codChoice" + (method==="jazzcash"?" activePay":"")}>
+          <input type="radio" name="payment" value="jazzcash" checked={method==="jazzcash"} onChange={()=>setMethod("jazzcash")}/>
+          JazzCash Transfer
+          <span>0% Fee</span>
+        </label>
+      )}
+      {settings.card_enabled && (
+        <label className={"codChoice" + (method==="card"?" activePay":"")}>
+          <input type="radio" name="payment" value="card" checked={method==="card"} onChange={()=>setMethod("card")}/>
+          Credit / Debit Card
+          <span className="cardBadges">VISA · MC</span>
+        </label>
+      )}
     </div>
-    {method==="card" && (
+    {method==="jazzcash" && settings.jazzcash_enabled && (
+      <div className="cardPanel">
+        <p style={{margin:"0 0 10px",fontSize:"13.5px"}}>
+          Send total amount to JazzCash account: <b>{settings.jazzcash_number || settings.whatsapp}</b>
+          {settings.jazzcash_name ? ` (${settings.jazzcash_name})` : ""}
+          {" "}
+          <button type="button" style={{textDecoration:"underline",fontWeight:600,marginLeft:"6px"}} onClick={()=>{navigator.clipboard?.writeText(settings.jazzcash_number||settings.whatsapp);setCopiedJc(true);setTimeout(()=>setCopiedJc(false),2000)}}>
+            {copiedJc ? "Copied ✓" : "Copy Number"}
+          </button>
+        </p>
+        <div className="fields">
+          <label className="wide">JazzCash Transaction ID (TID)
+            <input type="text" required value={jcTid} onChange={e=>setJcTid(e.target.value)} placeholder="Enter TID from JazzCash SMS / receipt"/>
+          </label>
+        </div>
+      </div>
+    )}
+    {method==="card" && settings.card_enabled && (
       <div className="cardPanel">
         <div className="fields">
           <label className="wide">Cardholder name
@@ -1344,14 +1411,14 @@ function Checkout({lines,submit,direct,user}){
       </div>
     )}
    </div>
-   <div><OrderSummary lines={lines}/>{error&&<p role="alert" className="authErr">{error}</p>}<button className="cart">{method==="card"?"Pay & Confirm Order →":"Confirm Order (COD) →"}</button></div>
+   <div><OrderSummary lines={lines} settings={settings}/>{error&&<p role="alert" className="authErr">{error}</p>}<button className="cart">{method==="card"?"Pay & Confirm Order →":method==="jazzcash"?"Confirm JazzCash Order →":"Confirm Order (COD) →"}</button></div>
   </form>
  </section>
 }
 function EmptyOrder(){
  return <section className="wrap orderPage"><h1>No items yet</h1><a href="#catalog">Browse the collection →</a></section>
 }
-function Confirmation({order}){
+function Confirmation({order,settings=DEFAULT_STORE_SETTINGS}){
  if(!order)return <EmptyOrder/>;
  const stageIdx = getOrderStageIndex(order);
  const stage = ORDER_STAGES[stageIdx];
@@ -1360,13 +1427,13 @@ function Confirmation({order}){
   <p>Order <b>{order.id}</b> · {order.date} · <b>{order.payment||"Cash on Delivery (COD)"}</b></p>
   <p className="liveStatusNote"><span className="livePulse" aria-hidden="true"/> Status: <b>{stage.label}</b> — {stage.detail}</p>
   <div className="deliveryEtaPill" style={{margin:"0 auto 18px"}}>
-    Estimated Delivery: <b>3 to 7 working days</b>
+    Estimated Delivery: <b>{settings.delivery_eta || "3 to 7 working days"}</b>
   </div>
-  <OrderSummary lines={order.lines}/>
+  <OrderSummary lines={order.lines} settings={settings}/>
   <a className="cart" href="#track">Track Order Progress →</a><a href="#top">Continue shopping</a>
  </section>
 }
-function Tracking({orders,historyCount,onMarkReceived,onOpenHistory,onTrackFound}){
+function Tracking({orders,historyCount,settings=DEFAULT_STORE_SETTINGS,onMarkReceived,onOpenHistory,onTrackFound}){
  const [lookupId, setLookupId] = useState("");
  const [lookupBusy, setLookupBusy] = useState(false);
  const [lookupErr, setLookupErr] = useState("");

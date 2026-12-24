@@ -156,13 +156,24 @@
 #ntdesk .nt-stage-pill:disabled:not(.active){opacity:.5;cursor:not-allowed}
 
 /* === Wider Sidebar, Nova Textile Coin Logo, Fulfillment Pipeline & Order Tools === */
-#ntdesk .coinBtn{--d:36px;width:36px;height:36px;flex:none;padding:0}
-#ntdesk .nt-brand{gap:10px;height:78px}
-#ntdesk .nt-brand-word{font-weight:800;font-size:17px;letter-spacing:-.03em;color:var(--text)}
+#ntdesk .coinBtn{--d:40px;width:40px;height:40px;flex:none;padding:0;border-radius:50%}
+#ntdesk .night .nt-brand .coinBtn,#ntdesk .night .nt-word .coinBtn{background:radial-gradient(circle,#f7f6f2 58%,#d6d2c8 100%);padding:2px;box-shadow:0 0 0 1.5px rgba(243,201,105,.55),0 2px 10px rgba(0,0,0,.45)}
+#ntdesk .nt-brand{gap:12px;height:82px;padding-left:4px}
+#ntdesk .nt-brand-word{font-weight:800;font-size:20px;letter-spacing:-.03em;color:var(--text)}
 #ntdesk .nt-gold{color:#967026;font-weight:700}
 #ntdesk .night .nt-gold{color:#f3c969}
-#ntdesk .nt-word .coinBtn{--d:40px;width:40px;height:40px}
-#ntdesk .nt-word span{font-weight:800;font-size:19px;letter-spacing:-.03em}
+#ntdesk .nt-word .coinBtn{--d:42px;width:42px;height:42px}
+#ntdesk .nt-word span{font-weight:800;font-size:21px;letter-spacing:-.03em}
+#ntdesk .nt-settings-grid{display:grid;gap:18px;max-width:920px}
+#ntdesk .nt-set-form{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+#ntdesk .nt-set-form label{display:flex;flex-direction:column;align-items:stretch;gap:6px;height:auto;border:0;padding:0;background:transparent;font-weight:500;font-size:12.5px!important}
+#ntdesk .nt-set-form label.wide{grid-column:1 / -1}
+#ntdesk .nt-set-form input[type=text],#ntdesk .nt-set-form input[type=email],#ntdesk .nt-set-form input[type=number]{width:100%;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text)}
+#ntdesk .nt-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;grid-column:1 / -1}
+#ntdesk .nt-toggle-row input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:pointer}
+#ntdesk .nt-save-bar{display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}
+#ntdesk .nt-save-bar button{padding:10px 18px;border-radius:8px;font-weight:600}
+@media(max-width:700px){#ntdesk .nt-set-form{grid-template-columns:1fr}}
 #ntdesk .nt-tab-badge{margin-left:auto;background:var(--accent);color:#fff;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;line-height:1.3}
 #ntdesk .mini .nt-tab-badge{display:none}
 #ntdesk .nt-pipeline{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:18px}

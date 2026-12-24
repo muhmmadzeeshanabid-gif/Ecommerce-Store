@@ -127,7 +127,7 @@ export default function Console({preview,exitPreview}){
  const onSaleCount=products.filter(p=>Number(p.off)>0).length;
  return <div className={["nt-shell",ui.prefs.dark?"night":"",ui.prefs.collapsed?"mini":"",ui.mobile?"opened":""].join(" ")} style={{"--accent":accent}}>
  {ui.mobile&&<button className="nt-shade" aria-label="Dismiss sidebar" onClick={ui.toggle}/>}
- <div className="nt-rail"><div className="nt-brand"><Coin/><em><span className="nt-brand-word">Nova <span className="nt-gold">Textile</span></span></em><button aria-label="Toggle sidebar" onClick={ui.toggle}><Icon name={ui.prefs.collapsed&&!ui.mobile?"Right":"Left"}/></button></div>
+ <div className="nt-rail"><div className="nt-brand"><Coin/><em><span className="nt-brand-word">Nova <span className="nt-gold">Textile</span></span></em></div>
  <small>WORKSPACE</small><div className="nt-tabs">{Object.keys(paths).slice(0,6).map(k=><button key={k} title={k} aria-label={k} aria-pressed={page===k} onClick={()=>go(k)}><Icon name={k}/><em>{k}</em>{k==="Orders"&&pendingActionCount>0&&<span className="nt-tab-badge">{pendingActionCount}</span>}</button>)}</div>
  <a href="/" title="View store"><Icon name="Store"/><em>View store ↗</em></a></div>
  <div className="nt-desk">

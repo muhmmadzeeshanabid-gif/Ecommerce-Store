@@ -31,7 +31,7 @@ export default function Inventory({ui}){
      const result=await supabase.from("nova_products").select("*").order("id").range(start,start+499);
      if(stop)return;
      if(result.error)return access("Could not load products. Refresh to retry.");
-     records.push(...result.data);
+     records.push(...result.data.filter(r=>r.id!==99999));
      if(result.data.length<500)break;
     }
    }else{
