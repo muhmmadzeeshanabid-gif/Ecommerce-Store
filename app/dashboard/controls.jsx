@@ -11,7 +11,7 @@ function profile(u){
 }
 export function useControls(){
  const [prefs,save]=useState({dark:false,color:"Jade",collapsed:false});
- const [mobile,drawer]=useState(false),[panel,pop]=useState(""),[session,sign]=useState(null);
+ const [mobile,drawer]=useState(false),[panel,pop]=useState(""),[session,sign]=useState(null),[adminUser,setAdminUser]=useState({name:"Nova Admin",email:"admin@gmail.com"});
  const [orders,setOrders]=useState([]),[liveOrders,setLiveOrders]=useState([]),[ordersAccess,setOrdersAccess]=useState("demo"),[seen,read]=useState(0),[clearedAt,setClearedAt]=useState(0);
  const update=patch=>save(prev=>{
    const next={...prev,...patch};
@@ -29,6 +29,19 @@ export function useControls(){
    return ()=>{sub?.data.subscription.unsubscribe();window.removeEventListener("storage",sync);window.removeEventListener("focus",sync);document.removeEventListener("keydown",escape);document.removeEventListener("pointerdown",close)}
  },[]);
  const me=session?.user?profile(session.user):null;
+ useEffect(()=>{
+  let stop=false;
+  function loadAdmin(){
+   if(stop)return;
+   fetch("/api/dashboard-auth",{method:"GET",credentials:"include",cache:"no-store"})
+    .then(r=>r.ok?r.json():null)
+    .then(d=>{if(!stop&&d?.admin)setAdminUser({name:d.admin.name||"Nova Admin",email:d.admin.email||"admin@gmail.com"})})
+    .catch(()=>{});
+  }
+  loadAdmin();
+  window.addEventListener("focus",loadAdmin);
+  return ()=>{stop=true;window.removeEventListener("focus",loadAdmin)};
+ },[]);
  useEffect(()=>{
   let stop=false;
   async function loadOrders(){
@@ -85,23 +98,26 @@ export function useControls(){
  const events=rawEvents.filter(e=>e.time>clearedAt).sort((a,b)=>b.time-a.time);
  function toggle(){if(matchMedia("(max-width:1050px)").matches)drawer(x=>!x);else update({collapsed:!prefs.collapsed});pop("")}
  return {
-  prefs,update,session,me,panel,pop,mobile,drawer,toggle,events,seen,orders,setOrders,liveOrders,setLiveOrders,ordersAccess,
+  prefs,update,session,me,adminUser,setAdminUser,panel,pop,mobile,drawer,toggle,events,seen,orders,setOrders,liveOrders,setLiveOrders,ordersAccess,
   mark(){const now=Date.now();read(now);try{localStorage.setItem(key,String(now))}catch{}},
   clearAll(){const now=Date.now();setClearedAt(now);read(now);try{localStorage.setItem(clearKey,String(now));localStorage.setItem(key,String(now))}catch{}}
  }
 }
 export function Tools({ui,Icon,go}){
- const {me,panel,pop,prefs,update,events,seen,mark,clearAll}=ui;
+ const {adminUser,panel,pop,prefs,update,events,seen,mark,clearAll}=ui;
  const unread=events.filter(x=>x.time>seen).length;
  const flip=name=>pop(panel===name?"":name);
- const initials=me?(me.name||me.email||"A").slice(0,2).toUpperCase():"NT";
+ const adminName=adminUser?.name||"Nova Admin";
+ const adminEmail=adminUser?.email||"admin@gmail.com";
+ const parts=adminName.trim().split(/\s+/);
+ const initials=((parts[0]?.[0]||"")+(parts[1]?.[0]||parts[0]?.[1]||"")).toUpperCase()||"NA";
  return <div className="nt-tools">
   <button aria-label="Toggle dark mode" aria-pressed={prefs.dark} onClick={()=>update({dark:!prefs.dark})}><Icon name={prefs.dark?"Sun":"Moon"}/></button>
   <button className="nt-bell-btn" aria-label={"Notifications, "+unread+" unread"} aria-expanded={panel==="Alerts"} onClick={()=>flip("Alerts")}>
    <Icon name="Bell"/>
    {unread>0&&<span className="nt-bell-count">{unread>9?"9+":unread}</span>}
   </button>
-  <button className="nt-avatar" aria-label="Profile" aria-expanded={panel==="Profile"} onClick={()=>flip("Profile")}>{me?initials:<Icon name="Users"/>}</button>
+  <button className="nt-avatar" aria-label="Profile" aria-expanded={panel==="Profile"} onClick={()=>flip("Profile")}>{initials}</button>
   {panel&&<div className={"nt-pop nt-panel"+(panel==="Profile"?" nt-pop-sm":"")}>{panel==="Alerts"?<div className="nt-notif-card">
    <div className="nt-notif-head">
     <div>
@@ -131,8 +147,8 @@ export function Tools({ui,Icon,go}){
    <div className="nt-prof-head">
     <div className="nt-prof-avatar">{initials}</div>
     <div className="nt-prof-info">
-     <b>{me?.name||"Nova Admin"}</b>
-     {me?.email&&<small>{me.email}</small>}
+     <b>{adminName}</b>
+     {adminEmail&&<small>{adminEmail}</small>}
     </div>
    </div>
    <div className="nt-prof-menu">
@@ -203,7 +219,10 @@ export function Settings({ui}){
    });
    const data=await res.json();
    if(!res.ok)throw new Error(data?.error||"Could not save settings.");
-   if(data?.settings)setForm(data.settings);
+   if(data?.settings){
+    setForm(data.settings);
+    ui.setAdminUser?.({name:data.settings.admin_name||"Nova Admin",email:data.settings.admin_email||"admin@gmail.com"});
+   }
    setNewPass("");setConfirmPass("");
    setMsg("Settings saved & synced to live website ✓");
   }catch(e){setErr(e.message||"Save failed.")}finally{setBusy(false)}

@@ -48,8 +48,15 @@ async function getStoredAdminCreds() {
 
 export async function GET(request) {
   const authenticated = hasValidAdminCookie(request);
+  if (!authenticated) {
+    return Response.json(
+      { authenticated: false },
+      { status: 200, headers: { "Cache-Control": "private, no-store" } }
+    );
+  }
+  const creds = await getStoredAdminCreds();
   return Response.json(
-    { authenticated },
+    { authenticated: true, admin: { name: creds.name, email: creds.email } },
     { status: 200, headers: { "Cache-Control": "private, no-store" } }
   );
 }
