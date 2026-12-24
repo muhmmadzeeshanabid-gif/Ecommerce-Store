@@ -430,3 +430,9 @@
  #ntdesk .mini .nt-rail-prof-info,#ntdesk .mini .nt-rail-logout{display:none!important}
  #ntdesk .mini .nt-rail-prof-main{justify-content:center}
 }
+
+@media(max-width:900px){
+ #ntdesk .studio-tabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none;gap:4px!important;padding:5px!important;border-radius:999px!important;width:100%!important;max-width:100%!important;margin:0 0 18px!important}
+ #ntdesk .studio-tabs::-webkit-scrollbar{display:none}
+ #ntdesk .studio-tabs button{flex:0 0 auto!important;padding:8px 14px!important;font-size:12.5px!important;gap:6px!important}
+}
