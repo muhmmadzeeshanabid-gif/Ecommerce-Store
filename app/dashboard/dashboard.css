@@ -236,11 +236,13 @@
 #ntdesk .nt-notif-meta{font-size:11px;color:var(--muted);margin-top:3px}
 @media(max-width:700px){#ntdesk .nt-set-form{grid-template-columns:1fr}}
 
-/* === Settings Tabs, Theme Icon Buttons & Slider/Video Studio Polish === */
-#ntdesk .studio-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
-#ntdesk .studio-tabs button{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:12.5px!important;font-weight:600;transition:all .15s}
-#ntdesk .studio-tabs button:hover{border-color:var(--accent);color:var(--text)}
-#ntdesk .studio-tabs button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+/* === Settings Segmented Switcher, Theme Icon Buttons & Slider/Video Studio Polish === */
+#ntdesk .studio-tabs{display:inline-flex;flex-wrap:wrap;gap:4px;margin-bottom:20px;padding:5px;border-radius:999px;border:1px solid var(--line);background:var(--surface);box-shadow:0 2px 8px rgba(0,0,0,.04);max-width:100%}
+#ntdesk .studio-tabs button{display:inline-flex;align-items:center;gap:7px;padding:8px 15px;border-radius:999px;border:0;background:transparent;color:var(--muted)!important;font-size:12.5px!important;font-weight:600;transition:all .16s ease}
+#ntdesk .studio-tabs button:hover{color:var(--text)!important;background:var(--tint)}
+#ntdesk .studio-tabs button[aria-pressed=true]{background:var(--accent)!important;color:#fff!important;box-shadow:0 2px 8px color-mix(in srgb,var(--accent) 35%,transparent)}
+#ntdesk .studio-tabs button[aria-pressed=true] svg,#ntdesk .studio-tabs button[aria-pressed=true] span{color:#fff!important}
+@media(max-width:760px){#ntdesk .studio-tabs{border-radius:14px}}
 #ntdesk .nt-theme-btns{display:flex;gap:10px;flex-wrap:wrap}
 #ntdesk .nt-theme-btns button{display:inline-flex!important;align-items:center;gap:8px;padding:10px 18px!important;border-radius:10px!important;font-weight:600}
 #ntdesk .studio-grid{border:0;padding:0;margin:0;display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr);gap:18px;align-items:start}
