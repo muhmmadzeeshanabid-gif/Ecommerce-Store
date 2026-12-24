@@ -3,6 +3,7 @@ import {useState,useEffect} from "react";
 import Inventory from "./Inventory";
 import {Settings,Users,Tools,useControls,palette} from "./controls";
 import {items} from "../catalog";
+import Coin from "../Coin";
 
 const paths={
  Overview:"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
@@ -36,6 +37,14 @@ const liveStageMeta=k=>LIVE_STAGES.find(s=>s.key===k)||LIVE_STAGES[0];
 const nextStageKey=k=>({accepted:"processing",processing:"dispatched",dispatched:"out_for_delivery",out_for_delivery:"delivered"}[k]||null);
 const fmtLiveDate=iso=>iso?new Date(iso).toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"Asia/Karachi"}):"";
 const fmtLiveDateTime=iso=>iso?new Date(iso).toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"Asia/Karachi"}):"";
+const waPhone=p=>{const d=String(p||"").replace(/\D/g,"");return d.startsWith("0")?"92"+d.slice(1):d.startsWith("92")?d:"92"+d};
+function printPackingSlip(o){
+ const w=window.open("","_blank","width=760,height=900");
+ if(!w)return;
+ const lines=(Array.isArray(o.lines)?o.lines:[]).map(l=>`<tr><td style="padding:8px;border-bottom:1px solid #e5e5e5"><b>${l.name}</b><br/><small style="color:#666">${l.variant||""}</small></td><td style="padding:8px;border-bottom:1px solid #e5e5e5;text-align:center">${l.q}</td><td style="padding:8px;border-bottom:1px solid #e5e5e5;text-align:right">Rs. ${(Number(l.price||0)*Number(l.q||1)).toLocaleString("en-US")}</td></tr>`).join("");
+ w.document.write(`<!doctype html><html><head><title>Invoice ${o.id} - Nova Textile</title><style>body{font-family:Arial,sans-serif;padding:32px;color:#111;max-width:680px;margin:auto}h1{margin:0 0 4px}table{width:100%;border-collapse:collapse;margin:18px 0}.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#f7f7f5;padding:14px;border-radius:8px;margin:16px 0;font-size:13px}.tot{text-align:right;font-size:16px;margin-top:10px}</style></head><body><h1>Nova Textile</h1><div style="color:#666;font-size:13px">Unstitched Menswear · Pakistan · WhatsApp: +92 310 8289013</div><div class="meta"><div><b>Order ID:</b> ${o.id}</div><div><b>Date:</b> ${fmtLiveDateTime(o.created_at)}</div><div><b>Customer:</b> ${o.customer_name}</div><div><b>Phone:</b> ${o.phone}</div><div style="grid-column:1/-1"><b>Address:</b> ${o.address}, ${o.city}${o.province?", "+o.province:""}</div><div><b>Payment:</b> ${o.payment_method||"Cash on Delivery (COD)"}</div><div><b>Delivery ETA:</b> 3–7 working days</div></div><table><thead><tr style="background:#f3f3f0"><th style="padding:8px;text-align:left">Item</th><th style="padding:8px">Qty</th><th style="padding:8px;text-align:right">Amount</th></tr></thead><tbody>${lines}</tbody></table><div class="tot">Delivery: ${o.shipping?"Rs. "+o.shipping:"Free"}<br/><b>Total: Rs. ${Number(o.total||0).toLocaleString("en-US")}</b></div><script>window.onload=()=>{window.print()}</script></body></html>`);
+ w.document.close();
+}
 const orders=Array.from({length:90},(_,i)=>({
  id:"NT-"+(1094-i),person:names[(i*7+Math.floor(i/5))%12],day:Math.floor(i/3),
  p:items[[15,4,16,0,6,5,17,1,18,2,10][(i*i+3*i+Math.floor(i/4))%11]],
@@ -97,10 +106,29 @@ export default function Console({preview,exitPreview}){
   : [["Order","Customer","Date","Product","Qty","Amount PKR","Status"],...shown.map(o=>[o.id,o.person,date(o.day),o.p.name,o.qty,o.p.price*o.qty,stages[o.status]])].map(r=>r.map(v=>JSON.stringify(v)).join(",")).join("\n");
  const link=document.createElement("a");link.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));link.download=isLive?"nova-live-orders.csv":"nova-demo-orders.csv";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
  }
+ const pendingActionCount=isLive?ui.liveOrders.filter(o=>["accepted","processing","dispatched","out_for_delivery"].includes(o.status)).length:rows.filter(o=>o.status===0).length;
+ const pipelineCounts=LIVE_STAGES.slice(0,5).map(s=>({
+  ...s,
+  count:isLive
+   ? ui.liveOrders.filter(o=>o.status===s.key).length
+   : s.key==="accepted"?rows.filter(o=>o.status===0).length
+   : s.key==="dispatched"?rows.filter(o=>o.status===1).length
+   : s.key==="delivered"?rows.filter(o=>o.status===2).length:0
+ }));
+ const codCount=isLive?liveValid.filter(o=>/cod|cash/i.test(o.payment_method||"")).length:Math.round(valid.length*0.82);
+ const cardCount=isLive?Math.max(0,liveValid.length-codCount):Math.max(0,valid.length-codCount);
+ const aov=isLive?(liveValid.length?Math.round(liveValid.reduce((s,o)=>s+Number(o.total||0),0)/liveValid.length):0):(valid.length?Math.round(total(valid)/valid.length):0);
+ const catSummary=[
+  {label:"Unstitched Fabrics",cat:"Clothing",count:products.filter(p=>p.cat==="Clothing").length},
+  {label:"Watches",cat:"Watches",count:products.filter(p=>p.cat==="Watches").length},
+  {label:"Fragrances",cat:"Fragrances",count:products.filter(p=>p.cat==="Fragrances").length},
+  {label:"Cufflinks",cat:"Cufflinks",count:products.filter(p=>p.cat==="Cufflinks").length},
+ ];
+ const onSaleCount=products.filter(p=>Number(p.off)>0).length;
  return <div className={["nt-shell",ui.prefs.dark?"night":"",ui.prefs.collapsed?"mini":"",ui.mobile?"opened":""].join(" ")} style={{"--accent":accent}}>
  {ui.mobile&&<button className="nt-shade" aria-label="Dismiss sidebar" onClick={ui.toggle}/>}
- <div className="nt-rail"><div className="nt-brand"><b>N</b><em>Nova Textile</em><button aria-label="Toggle sidebar" onClick={ui.toggle}><Icon name={ui.prefs.collapsed&&!ui.mobile?"Right":"Left"}/></button></div>
- <small>WORKSPACE</small><div className="nt-tabs">{Object.keys(paths).slice(0,6).map(k=><button key={k} title={k} aria-label={k} aria-pressed={page===k} onClick={()=>go(k)}><Icon name={k}/><em>{k}</em></button>)}</div>
+ <div className="nt-rail"><div className="nt-brand"><Coin/><em><span className="nt-brand-word">Nova <span className="nt-gold">Textile</span></span></em><button aria-label="Toggle sidebar" onClick={ui.toggle}><Icon name={ui.prefs.collapsed&&!ui.mobile?"Right":"Left"}/></button></div>
+ <small>WORKSPACE</small><div className="nt-tabs">{Object.keys(paths).slice(0,6).map(k=><button key={k} title={k} aria-label={k} aria-pressed={page===k} onClick={()=>go(k)}><Icon name={k}/><em>{k}</em>{k==="Orders"&&pendingActionCount>0&&<span className="nt-tab-badge">{pendingActionCount}</span>}</button>)}</div>
  <a href="/" title="View store"><Icon name="Store"/><em>View store ↗</em></a></div>
  <div className="nt-desk">
  <div className="nt-bar"><button aria-label="Menu" onClick={ui.toggle}><Icon name="Menu"/></button><b>{page}</b>{preview?<span>Preview</span>:isLive?<span className="nt-live-badge">● Live orders</span>:page!=="Settings"&&page!=="Users"&&!catalog&&<span>Demo data</span>}<Tools ui={ui} Icon={Icon} go={go}/></div>
@@ -110,6 +138,29 @@ export default function Console({preview,exitPreview}){
  {catalog?<Inventory ui={ui} key={ui.me?.id||"guest"}/>:page==="Settings"?<Settings ui={ui}/>:page==="Users"?<Users ui={ui} key={ui.me?.id||"guest"}/>:<>
  {overview&&<>
  <div className="nt-stats">{[["Sales","Order value",money(isLive?liveValid.reduce((s,o)=>s+Number(o.total||0),0):total(valid))],["Orders","Total orders",isLive?liveRows.length:rows.length],["Customers","Customers",people.length],["Products","Active products",products.length]].map(([key,label,value])=><button key={key} onClick={()=>go(key==="Sales"?"Orders":key)}><span><Icon name={key}/>{label}</span><b>{value}</b></button>)}</div>
+ <div className="nt-pipeline">
+  <div className="nt-flex" style={{marginBottom:"12px"}}><b>Order fulfillment pipeline</b><small>Click any stage to filter orders · Delivery ETA: 3–7 working days</small></div>
+  <div className="nt-pipe-grid">
+   {pipelineCounts.map(s=><button key={s.key} className="nt-pipe-card" onClick={()=>{go("Orders");pick(isLive?s.label:"All")}}><span>{s.label}</span><b>{s.count}</b></button>)}
+  </div>
+ </div>
+ <div className="nt-insights">
+  <div className="nt-panel">
+   <div className="nt-flex" style={{marginBottom:"10px"}}><b>Store insights</b><small>Payments &amp; averages</small></div>
+   <div className="nt-mini-metrics">
+    <div><small>Avg Order Value</small><b>{money(aov)}</b></div>
+    <div><small>Cash on Delivery</small><b>{codCount} orders</b></div>
+    <div><small>Card Payments</small><b>{cardCount} orders</b></div>
+    <div><small>Items on Sale</small><b>{onSaleCount} active</b></div>
+   </div>
+  </div>
+  <div className="nt-panel">
+   <div className="nt-flex" style={{marginBottom:"10px"}}><b>Catalog by category</b><button onClick={()=>go("Products")}>Manage catalog →</button></div>
+   <div className="nt-mini-metrics">
+    {catSummary.map(c=><div key={c.cat}><small>{c.label}</small><b>{c.count} items</b></div>)}
+   </div>
+  </div>
+ </div>
  <div className="nt-charts"><div className="nt-panel"><div className="nt-flex"><b>Order value</b><small>PKR · Excludes cancelled</small></div>
  <div className="nt-plot">{[4,3,2,1,0].map(v=><div key={v} style={{top:(4+170*(1-v/4))/1.8+"%"}}><small>{v?max*v/4000+"k":"0"}</small></div>)}
  <svg viewBox="0 0 600 180" preserveAspectRatio="none"><defs><linearGradient id="teal" x2="0" y2="1"><stop stopColor={accent} stopOpacity=".25"/><stop offset="1" stopColor={accent} stopOpacity=".01"/></linearGradient></defs><path d={line+" L600 174 H0 Z"} fill="url(#teal)"/><path d={line} stroke={accent} strokeWidth="2.5" fill="none" vectorEffect="non-scaling-stroke"/>{points.map(([x,y],i)=><circle key={i} cx={x} cy={y} r="4" stroke="white" strokeWidth="2" fill={accent}><title>{date(days-i-1)} · {money(series[i])}</title></circle>)}</svg></div>
@@ -147,6 +198,10 @@ export default function Console({preview,exitPreview}){
    </button>}
    <div className="nt-stage-pills">
     {LIVE_STAGES.map(s=><button key={s.key} disabled={savingStatus||detail.status===s.key} className={"nt-stage-pill "+(detail.status===s.key?"active":"")} onClick={()=>updateOrderStatus(detail.id,s.key)}>{s.label}</button>)}
+   </div>
+   <div className="nt-order-tools">
+    <a className="nt-tool-btn nt-wa-btn" target="_blank" rel="noopener noreferrer" href={`https://wa.me/${waPhone(detail.phone)}?text=${encodeURIComponent(`Salam ${detail.customer_name}, your Nova Textile order #${detail.id} status is now: ${liveStageMeta(detail.status).label}. Track live here: https://nova-textile.vercel.app/#track`)}`}>WhatsApp Customer ↗</a>
+    <button type="button" className="nt-tool-btn" onClick={()=>printPackingSlip(detail)}>Print Packing Slip / Invoice</button>
    </div>
    {statusErr&&<div role="alert" style={{color:"#dc5151",marginTop:"8px",fontSize:"12px"}}>{statusErr}</div>}
   </div>

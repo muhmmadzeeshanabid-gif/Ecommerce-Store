@@ -1,7 +1,7 @@
 #ntdesk{--line:#e4e8e8;--muted:#687477;--font-jakarta:var(--face);background:#f7f9f9;color:#172426;font:13px/1.5 var(--face);min-height:100vh;text-align:left}
 #ntdesk :is(button,a,select,input){font:inherit!important;font-family:var(--face)!important;color:inherit;letter-spacing:normal;text-decoration:none;padding:0;border:0;background:none;cursor:pointer;text-transform:none}
 #ntdesk b{font-weight:600}
-#ntdesk .nt-rail{position:fixed;inset:0 auto 0 0;width:214px;padding:0 16px 24px;background:white;border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:3}
+#ntdesk .nt-rail{position:fixed;inset:0 auto 0 0;width:260px;padding:0 18px 24px;background:white;border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:3}
 #ntdesk :is(.nt-brand,.nt-bar,.nt-flex,.nt-actions,label,.nt-tabs button,.nt-rail a,.nt-dark,.nt-rank,.nt-stats span){display:flex;align-items:center;gap:11px}
 #ntdesk .nt-brand{height:76px;font-size:18px;font-weight:600;letter-spacing:-.7px;padding-left:8px}
 #ntdesk :is(.nt-brand b,.nt-avatar,.nt-symbol){display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#122d28;color:white}
@@ -11,7 +11,7 @@
 #ntdesk :is(.nt-tabs button,.nt-rail a){width:100%;padding:12px;color:#566263;border-radius:8px;margin:3px 0}
 #ntdesk .nt-rail a{margin-top:auto}
 #ntdesk .nt-tabs button:is(:hover,[aria-pressed=true]){color:#076e59;background:#e6f4ef}
-#ntdesk .nt-desk{margin-left:214px}
+#ntdesk .nt-desk{margin-left:260px}
 #ntdesk .nt-bar{height:68px;background:white;border-bottom:1px solid var(--line);padding:0 3.5%;color:var(--muted)}
 #ntdesk .nt-bar span{margin-left:auto;background:#fff5dd;color:#895817;padding:4px 10px;border-radius:20px;font-size:11px}
 #ntdesk .nt-avatar{border-radius:50%;background:#e0efeb;color:#246654;font-size:12px}
@@ -154,3 +154,32 @@
 #ntdesk .nt-stage-pill{padding:6px 10px;border-radius:999px;border:1px solid var(--line);font-size:11.5px!important}
 #ntdesk .nt-stage-pill.active{background:var(--accent);color:white;border-color:var(--accent)}
 #ntdesk .nt-stage-pill:disabled:not(.active){opacity:.5;cursor:not-allowed}
+
+/* === Wider Sidebar, Nova Textile Coin Logo, Fulfillment Pipeline & Order Tools === */
+#ntdesk .coinBtn{--d:36px;width:36px;height:36px;flex:none;padding:0}
+#ntdesk .nt-brand{gap:10px;height:78px}
+#ntdesk .nt-brand-word{font-weight:800;font-size:17px;letter-spacing:-.03em;color:var(--text)}
+#ntdesk .nt-gold{color:#967026;font-weight:700}
+#ntdesk .night .nt-gold{color:#f3c969}
+#ntdesk .nt-word .coinBtn{--d:40px;width:40px;height:40px}
+#ntdesk .nt-word span{font-weight:800;font-size:19px;letter-spacing:-.03em}
+#ntdesk .nt-tab-badge{margin-left:auto;background:var(--accent);color:#fff;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;line-height:1.3}
+#ntdesk .mini .nt-tab-badge{display:none}
+#ntdesk .nt-pipeline{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:18px}
+#ntdesk .nt-pipe-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+#ntdesk .nt-pipe-card{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);text-align:left;transition:border-color .15s,background .15s}
+#ntdesk .nt-pipe-card:hover{border-color:var(--accent);background:var(--tint)}
+#ntdesk .nt-pipe-card span{font-size:11.5px;color:var(--muted)}
+#ntdesk .nt-pipe-card b{font-size:22px;letter-spacing:-.5px}
+#ntdesk .nt-insights{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+#ntdesk .nt-mini-metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#ntdesk .nt-mini-metrics > div{padding:10px 12px;border-radius:9px;border:1px solid var(--line)}
+#ntdesk .nt-mini-metrics small{display:block;margin-bottom:3px}
+#ntdesk .nt-mini-metrics b{font-size:15px}
+#ntdesk .nt-order-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+#ntdesk .nt-tool-btn{display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;border-radius:8px;border:1px solid var(--line);font-size:12px!important;font-weight:600}
+#ntdesk .nt-wa-btn{background:#16a34a;color:#fff!important;border-color:#16a34a}
+@media(max-width:900px){
+ #ntdesk .nt-pipe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #ntdesk .nt-insights{grid-template-columns:1fr}
+}

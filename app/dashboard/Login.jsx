@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
 import {supabase} from "../supabase";
+import Coin from "../Coin";
 import Console from "./Console";
 
 export default function Login(){
@@ -43,7 +44,7 @@ export default function Login(){
  if(mode)return <Console key={mode} preview={mode==="preview"} exitPreview={()=>{try{sessionStorage.removeItem("nova-preview")}catch{}setMode("");setError("");reveal(false)}}/>;
  return <div className="nt-login">
  <form onSubmit={login}>
-  <div className="nt-word"><b>N</b> Nova Textile</div>
+  <div className="nt-word"><Coin/><span>Nova <span className="nt-gold">Textile</span></span></div>
   <div className="nt-login-title">Dashboard sign in</div>
   <p>Manage your store or explore the read-only preview.</p>
   <label>Email address<input required name="email" autoComplete="username" type="email" placeholder="you@example.com"/></label>
