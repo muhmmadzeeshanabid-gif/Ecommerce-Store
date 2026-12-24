@@ -2696,14 +2696,13 @@ main > section {
   }
 }
 
-/* === Global Typography: Plus Jakarta Sans === */
+/* === Global Typography: Poppins (Headings) + Assistant (Body) === */
+:root {
+  --font-body-family: var(--font-body), "Assistant", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-heading-family: var(--font-heading), "Poppins", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
 body,
-h1,
-h2,
-h3,
-h4,
-strong,
-.brand,
 button,
 input,
 select,
@@ -2715,20 +2714,29 @@ em,
 b,
 small,
 li,
+.catSub,
+#product .aboutItem p,
+#looks .lookCard a {
+  font-family: var(--font-body-family) !important;
+}
+
+h1,
+h2,
+h3,
+h4,
+strong,
+.brand,
 #sale em,
 #clock b,
 .productGrid h3,
 .catHead h2,
-.catSub,
 .catLabel,
 .orderPage h1,
 .orderPage h2,
 .profileInfo h3,
 .invoiceBrand h3,
-#product .aboutItem h3,
-#product .aboutItem p,
-#looks .lookCard a {
-  font-family: var(--font-jakarta), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif !important;
+#product .aboutItem h3 {
+  font-family: var(--font-heading-family) !important;
 }
 
 /* === Match Section Headings (All Products, Best Sellers, Shop the Look, Reviews) to Explore Our Collection === */

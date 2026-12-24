@@ -6,7 +6,7 @@ const money = (n) => "Rs. " + n.toLocaleString("en-US");
 
 export function makeAvatarDataUrl(name) {
   const initial = (name || "U").trim().charAt(0).toUpperCase() || "U";
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect width="128" height="128" rx="64" fill="#171715"/><text x="64" y="78" text-anchor="middle" fill="#f3f2ef" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="54" font-weight="700">${initial}</text></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect width="128" height="128" rx="64" fill="#171715"/><text x="64" y="78" text-anchor="middle" fill="#f3f2ef" font-family="Poppins, Assistant, Arial, sans-serif" font-size="54" font-weight="700">${initial}</text></svg>`;
   return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
 }
 
