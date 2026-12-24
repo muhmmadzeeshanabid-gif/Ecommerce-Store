@@ -216,7 +216,7 @@ export default function Console({preview,exitPreview}){
  <div className="nt-bar"><button aria-label="Menu" onClick={ui.toggle}><Icon name="Menu"/></button><b>{page}</b><Tools ui={ui} Icon={Icon} go={go}/></div>
  <div className="nt-content">
  <div className="nt-flex"><div className="nt-title">{overview?"Store overview":pendingPage?"Pending orders":completedPage?"Completed orders":page}</div>
- {page!=="Settings"&&page!=="Users"&&!catalog&&<div className="nt-actions"><label><Icon name="Calendar"/><select aria-label="Date range" value={days} onChange={e=>range(+e.target.value)}>{[7,14,30].map(n=><option value={n} key={n}>Last {n} days</option>)}</select></label>{!customers&&<button className="nt-dark" onClick={download}><Icon name="Export"/>Export CSV</button>}</div>}</div>
+ {overview&&<div className="nt-actions"><label><Icon name="Calendar"/><select aria-label="Date range" value={days} onChange={e=>range(+e.target.value)}>{[7,14,30].map(n=><option value={n} key={n}>Last {n} days</option>)}</select></label><button className="nt-dark" onClick={download}><Icon name="Export"/>Export CSV</button></div>}</div>
  {catalog?<Inventory ui={ui} key={ui.me?.id||"guest"}/>:page==="Settings"?<Settings ui={ui}/>:page==="Users"?<Users ui={ui} key={ui.me?.id||"guest"}/>:<>
  {overview&&<>
  <div className="nt-stats">{[["Sales","Order value",money(validOrders.reduce((s,o)=>s+Number(o.total||0),0))],["Orders","Total orders",rangedOrders.length],["Customers","Customers",people.length],["Products","Active products",products.length]].map(([key,label,value])=><button key={key} onClick={()=>go(key==="Sales"?"Orders":key)}><span><Icon name={key}/>{label}</span><b>{value}</b></button>)}</div>
@@ -229,6 +229,10 @@ export default function Console({preview,exitPreview}){
   <div className="nt-actions">
    <label><Icon name="Search"/><input placeholder={customers?"Search by name, phone, city...":"Search "+page.toLowerCase()} value={query} onChange={e=>search(e.target.value)}/></label>
    {!customers&&!completedPage&&<select aria-label="Filter" value={filter} onChange={e=>pick(e.target.value)}>{["All",...(pendingPage?LIVE_STAGES.slice(0,4).map(s=>s.label):LIVE_STAGES.map(s=>s.label))].map(s=><option key={s}>{s}</option>)}</select>}
+  </div>
+  <div className="nt-actions">
+   <label><Icon name="Calendar"/><select aria-label="Date range" value={days} onChange={e=>range(+e.target.value)}>{[7,14,30].map(n=><option value={n} key={n}>Last {n} days</option>)}</select></label>
+   {!customers&&<button className="nt-dark" onClick={download}><Icon name="Export"/>Export CSV</button>}
   </div>
  </div>}
  {ordersPage&&<div className="nt-cust-summary">
