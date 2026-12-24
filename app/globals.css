@@ -3211,3 +3211,21 @@ img.fabricPhoto {
     grid-template-columns: 1fr;
   }
 }
+
+/* === Dedicated Navbar Track Order Icon Live Badge === */
+.siteHead .actions .trackLiveBadge {
+  background: #16a34a !important;
+  color: #fff !important;
+  box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.55);
+  animation: trackBadgePulse 2s infinite;
+}
+@keyframes trackBadgePulse {
+  0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.55); }
+  70% { box-shadow: 0 0 0 7px rgba(22, 163, 74, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
+}
+.bagActiveNotice {
+  margin-top: 20px;
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+}

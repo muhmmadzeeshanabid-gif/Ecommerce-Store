@@ -780,7 +780,7 @@ export default function Store() {
           <button type="button" className="navSale" onClick={()=>go("Sale","","sale")}>Sale</button>
         </nav>
         <div className="actions" ref={searchWrap}>
-          {["search","account","wishlist","bag"].map(t=><button key={t} aria-label={t==="account"&&user?user.name:t} aria-expanded={t==="search"?searchOpen:undefined} title={t==="account"&&user?user.name:undefined} onClick={()=>{toggle(false);if(t==="search"){show("");setSearchOpen(v=>!v)}else if(["bag","wishlist"].includes(t)){setSearchOpen(false);visit(t)}else{setSearchOpen(false);show(t)}}}>{t==="account"&&user?<img className="avatarImg avatarNav" src={user.photo||makeAvatarDataUrl(user.name)} alt={user.name}/>:<Icon name={t}/>}{t==="wishlist"&&saved.length>0&&<sup>{saved.length}</sup>}{t==="bag"&&cart.length>0&&<sup>{cart.reduce((n,p)=>n+p.q,0)}</sup>}</button>)}
+          {["search","account","wishlist","track","bag"].map(t=><button key={t} className={t==="track"&&activeOrders.length>0?"trackActionBtn hasActive":undefined} aria-label={t==="account"&&user?user.name:t==="track"?"Track Order":t} aria-expanded={t==="search"?searchOpen:undefined} title={t==="account"&&user?user.name:t==="track"?(activeOrders.length>0?`Track Order (${activeOrders.length} active)`:"Track Order"):undefined} onClick={()=>{toggle(false);if(t==="search"){show("");setSearchOpen(v=>!v)}else if(["bag","wishlist","track"].includes(t)){setSearchOpen(false);visit(t)}else{setSearchOpen(false);show(t)}}}>{t==="account"&&user?<img className="avatarImg avatarNav" src={user.photo||makeAvatarDataUrl(user.name)} alt={user.name}/>:<Icon name={t}/>}{t==="wishlist"&&saved.length>0&&<sup>{saved.length}</sup>}{t==="track"&&activeOrders.length>0&&<sup className="trackLiveBadge">{activeOrders.length}</sup>}{t==="bag"&&cart.length>0&&<sup>{cart.reduce((n,p)=>n+p.q,0)}</sup>}</button>)}
           {searchOpen && (
             <div className="searchDrop" role="dialog" aria-label="Search products">
               <div className="searchDropRow">
@@ -846,44 +846,10 @@ export default function Store() {
         <aside><h2>Order summary</h2><div className="row">Subtotal <b>{money(cart.reduce((sum,l)=>sum+l.price*l.q,0))}</b></div>
         <button className="cart" onClick={()=>checkout(null)}>Checkout</button></aside></div>:<p>Your bag is empty. Add items from the store to place a new order.</p>}
         {page==="bag" && activeOrders.length>0 && (
-          <section className="bagOrders" aria-label="Active orders live tracking">
-            <div className="bagOrdersHead">
-              <div>
-                <h2>Active Orders &amp; Live Tracking ({activeOrders.length})</h2>
-                <p>Live processing updates — once delivered &amp; received, your order moves to Account Order History with its invoice.</p>
-              </div>
-            </div>
-            <div className="bagOrderList">
-              {activeOrders.map((ord) => {
-                const subTotal = ord.lines.reduce((n, l) => n + l.price * l.q, 0);
-                const ship = subTotal > 5000 ? 0 : 250;
-                return (
-                  <div className="bagOrderCard" key={ord.id}>
-                    <div className="bagOrderTop">
-                      <div>
-                        <strong>{ord.id}</strong>
-                        <span className="bagOrderDate"> · {ord.date}</span>
-                      </div>
-                      <span className="bagOrderPay">{ord.payment || "Cash on Delivery"}</span>
-                    </div>
-                    <LiveStepper order={ord} liveNow={liveNow} onMarkReceived={markOrderReceived} />
-                    <div className="bagOrderItems">
-                      {ord.lines.map((l, k) => (
-                        <div className="bagOrderItemRow" key={k}>
-                          <span>{l.name} <small>({l.variant} × {l.q})</small></span>
-                          <b>{money(l.price * l.q)}</b>
-                        </div>
-                      ))}
-                      <div className="bagOrderTotal">
-                        <span>Total {ship ? "(incl. Rs. 250 delivery)" : "(Free delivery)"}</span>
-                        <b>{money(subTotal + ship)}</b>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
+          <div className="bagHistoryNotice bagActiveNotice">
+            <span><span className="livePulse" aria-hidden="true" style={{display:"inline-block",verticalAlign:"middle",marginRight:"8px"}}/>{activeOrders.length} active {activeOrders.length===1?"order is":"orders are"} being tracked live.</span>
+            <button type="button" onClick={()=>visit("track")}>Track Order →</button>
+          </div>
         )}
         {page==="bag" && historyOrders.length>0 && (
           <div className="bagHistoryNotice">
@@ -942,6 +908,7 @@ function Icon({name}){
    menu:"M2 5h20M2 12h20M2 19h20",
    search:"M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l7 7",
    account:"M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M3 21v-2c0-7 18-7 18 0v2Z",
+   track:"M1 4h14v11H1ZM15 8h4l3 3v4h-7ZM6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM18 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
    bag:"M3 4h18v13q0 4-4 4H7q-4 0-4-4ZM8 4v3a4 4 0 0 0 8 0V4"
  };
  return <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]}/></svg>
