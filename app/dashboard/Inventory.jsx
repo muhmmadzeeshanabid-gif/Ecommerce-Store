@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
-import { X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import {items,lengths} from "../catalog";
 import {apply,seed} from "../products";
 import {supabase} from "../supabase";
@@ -11,13 +11,19 @@ const price=(n,off)=>Math.max(1,Math.round(n*(100-off)/100));
 const empty={name:"",cat:"Clothing",photos:[],description:"",shade:"",stock:true,best:false,off:0,original:"",prices:[]};
 
 export default function Inventory({ui}){
- const [rows,set]=useState([]),[status,access]=useState("Checking permissions…"),[filter,choose]=useState("All"),[q,search]=useState("");
+ const [rows,set]=useState([]),[status,access]=useState("Checking permissions…"),[filter,choose]=useState("All"),[q,search]=useState(""),[curPage,setCurPage]=useState(1);
  const [form,edit]=useState(null),[busy,wait]=useState(false),[message,say]=useState(""),[error,fail]=useState("");
+ const PAGE_SIZE=12;
  const admin=status==="Admin",list=apply(rows,true).list.filter(p=>p?.name);
  const shown=list.filter(p=>(filter==="All"||filter===p.cat||filter===(p.state||"published")||(filter==="unavailable"&&p.stock===false))&&p.name.toLowerCase().includes(q.toLowerCase())).sort((a,b)=>b.i-a.i);
+ const totalPages=Math.max(1,Math.ceil(shown.length/PAGE_SIZE));
+ const safePage=Math.min(curPage,totalPages);
+ const pageStart=(safePage-1)*PAGE_SIZE;
+ const pageItems=shown.slice(pageStart,pageStart+PAGE_SIZE);
  const inStockCount=shown.filter(p=>p.stock!==false).length;
  const onSaleCount=shown.filter(p=>Number(p.off)>0).length;
  const countLabel=filter==="All"?"Total Products":filter==="unavailable"?"Out of Stock":filter==="published"?"Published":filter==="draft"?"Drafts":filter;
+ useEffect(()=>{setCurPage(1)},[filter,q]);
  useEffect(()=>{
   let stop=false;
   async function load(){
@@ -104,11 +110,19 @@ export default function Inventory({ui}){
  <div className="nt-panel inv">
  <div className="nt-flex"><div><b>Product catalog · {shown.length}</b><small>{admin?"Connected to Supabase":status}</small></div></div>
  <div role="status">{message}</div>
- {shown.map(p=><div className="nt-rank" key={p.i}>
+ {pageItems.map(p=><div className="nt-rank" key={p.i}>
  {p.photos?.length?<img alt="" src={p.photos[0]}/>:<span className="nt-symbol">N</span>}
  <div>{p.name}<small>{p.cat} · {p.state||"published"}{p.stock===false?" · Out of stock":""}{p.best??seed(p).best?" · Best seller":""}</small></div>
- <b>{money(p.price)}</b><button onClick={()=>start(p)}>Edit</button></div>)}
- {!shown.length&&"No matching products"}
+ <b>{money(p.price)}</b><button type="button" onClick={()=>start(p)}>Edit</button></div>)}
+ {!shown.length&&<div className="nt-empty" style={{display:"block"}}>No matching products</div>}
+ {shown.length>PAGE_SIZE&&<div className="nt-pagination">
+  <small>Showing {pageStart+1}–{Math.min(pageStart+PAGE_SIZE,shown.length)} of {shown.length} products</small>
+  <div className="nt-page-btns">
+   <button type="button" disabled={safePage<=1} onClick={()=>{setCurPage(p=>Math.max(1,p-1));window.scrollTo({top:0,behavior:"smooth"})}}><ChevronLeft size={15} strokeWidth={2.2} aria-hidden="true"/>Prev</button>
+   {Array.from({length:totalPages},(_,idx)=>idx+1).map(n=><button type="button" key={n} className={n===safePage?"active":""} aria-current={n===safePage?"page":undefined} onClick={()=>{setCurPage(n);window.scrollTo({top:0,behavior:"smooth"})}}>{n}</button>)}
+   <button type="button" disabled={safePage>=totalPages} onClick={()=>{setCurPage(p=>Math.min(totalPages,p+1));window.scrollTo({top:0,behavior:"smooth"})}}>Next<ChevronRight size={15} strokeWidth={2.2} aria-hidden="true"/></button>
+  </div>
+ </div>}
  {form&&<dialog className="nt-edit" ref={d=>{if(d&&!d.open)d.showModal()}} onCancel={e=>{e.preventDefault();if(!busy)edit(null)}}>
  <form onSubmit={e=>{e.preventDefault();save()}}>
  <div className="nt-flex"><b>{form.i==null?"Add product":"Edit product"}</b><button type="button" className="nt-modal-close" aria-label="Close" disabled={busy} onClick={()=>edit(null)}><X size={17} strokeWidth={2.2} aria-hidden="true"/></button></div>

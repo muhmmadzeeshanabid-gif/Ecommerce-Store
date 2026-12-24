@@ -209,7 +209,7 @@ export default function Console({preview,exitPreview}){
  const shownCompletedAov=shownOrders.length?Math.round(shownOrdersRevenue/shownOrders.length):0;
  return <div className={["nt-shell",ui.prefs.dark?"night":"",ui.prefs.collapsed?"mini":"",ui.mobile?"opened":""].join(" ")} style={{"--accent":accent}}>
  {ui.mobile&&<button className="nt-shade" aria-label="Dismiss sidebar" onClick={ui.toggle}/>}
- <div className="nt-rail"><div className="nt-brand"><Coin/><em><span className="nt-brand-word">Nova <span className="nt-gold">Textile</span></span></em></div>
+ <div className="nt-rail"><div className="nt-brand"><Coin/><em><span className="nt-brand-word">Nova <span className="nt-gold">Textile</span></span></em><button type="button" className="nt-rail-close" aria-label="Close sidebar" onClick={ui.toggle}><X size={18} strokeWidth={2.2} aria-hidden="true"/></button></div>
  <small>WORKSPACE</small><div className="nt-tabs">{SIDEBAR_TABS.map(k=><button key={k} title={k} aria-label={k} aria-pressed={page===k} onClick={()=>go(k)}><Icon name={k}/><em>{k}</em>{k==="Pending"&&pendingActionCount>0&&<span className="nt-tab-badge">{pendingActionCount}</span>}{k==="Completed"&&completedCount>0&&<span className="nt-tab-badge nt-tab-badge-muted">{completedCount}</span>}</button>)}</div>
  <a href="/" title="View store"><Icon name="Store"/><em>View store ↗</em></a></div>
  <div className="nt-desk">
@@ -225,9 +225,15 @@ export default function Console({preview,exitPreview}){
  <svg viewBox="0 0 600 180" preserveAspectRatio="none"><defs><linearGradient id="teal" x2="0" y2="1"><stop stopColor={accent} stopOpacity=".25"/><stop offset="1" stopColor={accent} stopOpacity=".01"/></linearGradient></defs><path d={line+" L600 174 H0 Z"} fill="url(#teal)"/><path d={line} stroke={accent} strokeWidth="2.5" fill="none" vectorEffect="non-scaling-stroke"/>{points.map(([x,y],i)=><circle key={i} cx={x} cy={y} r="4" stroke="white" strokeWidth="2" fill={accent}><title>{date(days-i-1)} · {money(series[i])}</title></circle>)}</svg></div>
  <div className="nt-axis">{points.map((_,i)=>i%Math.ceil(days/7)===0?<small key={i}>{date(days-1-i)}</small>:null)}</div></div>
  <div className="nt-panel"><div className="nt-flex"><b>Top products</b><button onClick={()=>go("Products")}>View all ↗</button></div>{top.map(({p,count})=><a className="nt-rank" href={"/#item-"+p.i} key={p.i}><Thumb p={p}/><div>{p.family||p.name}<small>{p.shade||p.cat}</small></div><b>{count} sold</b></a>)}</div></div></>}
+ {!overview&&<div className="nt-inv-toolbar">
+  <div className="nt-actions">
+   <label><Icon name="Search"/><input placeholder={customers?"Search by name, phone, city...":"Search "+page.toLowerCase()} value={query} onChange={e=>search(e.target.value)}/></label>
+   {!customers&&!completedPage&&<select aria-label="Filter" value={filter} onChange={e=>pick(e.target.value)}>{["All",...(pendingPage?LIVE_STAGES.slice(0,4).map(s=>s.label):LIVE_STAGES.map(s=>s.label))].map(s=><option key={s}>{s}</option>)}</select>}
+  </div>
+ </div>}
  {ordersPage&&<div className="nt-cust-summary">
   <div className="nt-cust-kpi"><small>{filter==="All"?"Total Orders":filter}</small><b>{shownOrders.length}</b></div>
-  <div className="nt-cust-kpi"><small>Active / Pending</small><b>{shownPendingInOrders}</b></div>
+  <div className="nt-cust-kpi"><small>Active Orders</small><b>{shownPendingInOrders}</b></div>
   <div className="nt-cust-kpi"><small>Total Revenue</small><b>{money(shownOrdersRevenue)}</b></div>
  </div>}
  {pendingPage&&<div className="nt-cust-summary">
@@ -246,7 +252,7 @@ export default function Console({preview,exitPreview}){
   <div className="nt-cust-kpi"><small>Customer Spend</small><b>{money(customerRevenue)}</b></div>
  </div>}
  <div className="nt-panel">
- {overview?<div className="nt-flex"><b>Recent orders</b><button onClick={()=>go("Orders")}>View all orders →</button></div>:<div className="nt-actions"><label><Icon name="Search"/><input placeholder={customers?"Search by name, phone, city...":"Search "+page.toLowerCase()} value={query} onChange={e=>search(e.target.value)}/></label>{!customers&&!completedPage&&<select aria-label="Filter" value={filter} onChange={e=>pick(e.target.value)}>{["All",...(catalog?new Set(products.map(p=>p.cat)):pendingPage?LIVE_STAGES.slice(0,4).map(s=>s.label):LIVE_STAGES.map(s=>s.label))].map(s=><option key={s}>{s}</option>)}</select>}</div>}
+ {overview&&<div className="nt-flex"><b>Recent orders</b><button onClick={()=>go("Orders")}>View all orders →</button></div>}
  {catalog?products.filter(p=>matches(p.name)&&(filter==="All"||filter===p.cat)).map(p=><a key={p.i} className="nt-rank" href={"/#item-"+p.i}><Thumb p={p}/><div>{p.name}<small>{p.cat}</small></div><b>{money(p.price)}</b></a>):customers?<>
   {shownCustomers.length>0&&<div className="nt-cust-head"><span>Customer</span><span>Contact &amp; Location</span><span>Orders</span><span>Total Spent</span><span>Actions</span></div>}
   {shownCustomers.map(c=><div className="nt-cust-row" key={c.key}>

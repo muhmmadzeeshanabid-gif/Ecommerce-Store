@@ -294,7 +294,7 @@ export function Settings({ui}){
 }
 export function Users({ui}){
  const {session,me}=ui;
- const [page,set]=useState(1),[result,show]=useState(null),[query,search]=useState("");
+ const [page,set]=useState(1),[result,show]=useState(null),[query,search]=useState(""),[provFilter,setProvFilter]=useState("All");
  useEffect(()=>{
   if(!session)return;
   const controller=new AbortController();
@@ -304,12 +304,67 @@ export function Users({ui}){
    .catch(()=>{if(!controller.signal.aborted)show({status:502})});
   return ()=>controller.abort();
  },[session,page]);
- const rows=(result?.users||[me]).filter(u=>u&&[u.name,u.email].join(" ").toLowerCase().includes(query.toLowerCase()));
- return <div className="nt-panel"><div className="nt-flex"><b>{result?.users?"Website accounts":"Account access"}</b>{result?.users&&<label><input type="search" placeholder="Search this page" value={query} onChange={e=>search(e.target.value)}/></label>}</div>
- {!me?<div>Sign in using the account icon on the <a className="nt-link" href="/">storefront ↗</a>. Only the store administrator can see all registered users.</div>:<>
- {!result?<small>Checking access…</small>:result.status===503?<small>Showing your account only. Administrator access is not configured.</small>:result.status===403?<small>Only your own account is visible.</small>:result.status?<small>Unable to load the directory. Showing your account only.</small>:null}
- {rows.map(u=><div className="nt-user" key={u.id}><div><b>{String(u.name||"Member")}</b><small>{u.email}</small></div><div><small>Provider</small>{u.provider}</div><div><small>Joined</small>{stamp(u.created)}</div><div><small>Last sign-in</small>{stamp(u.login)}</div></div>)}
- {!rows.length&&"No accounts found"}
- {result?.users&&<div className="nt-flex"><button disabled={page===1} onClick={()=>set(page-1)}>← Previous</button>{page}<button disabled={!result.next} onClick={()=>set(page+1)}>Next →</button></div>}
- </>}</div>
+ const allRows=(result?.users||[me]).filter(Boolean);
+ const rows=allRows.filter(u=>{
+  const prov=String(u.provider||"email").toLowerCase();
+  const matchProv=provFilter==="All"||prov===provFilter.toLowerCase();
+  return matchProv&&[u.name,u.email,u.provider].join(" ").toLowerCase().includes(query.trim().toLowerCase());
+ });
+ const googleCount=rows.filter(u=>String(u.provider||"").toLowerCase()==="google").length;
+ const emailCount=Math.max(0,rows.length-googleCount);
+ const getInitials=u=>{
+  const parts=String(u.name||u.email||"U").trim().split(/\s+/);
+  return ((parts[0]?.[0]||"")+(parts[1]?.[0]||parts[0]?.[1]||"")).toUpperCase()||"U";
+ };
+ return <>
+ <div className="nt-inv-toolbar">
+  <div className="nt-actions">
+   <label><input type="search" placeholder="Search users by name or email..." value={query} onChange={e=>search(e.target.value)}/></label>
+   <select aria-label="Filter provider" value={provFilter} onChange={e=>setProvFilter(e.target.value)}>
+    <option value="All">All providers</option>
+    <option value="google">Google</option>
+    <option value="email">Email</option>
+   </select>
+  </div>
+ </div>
+ <div className="nt-cust-summary">
+  <div className="nt-cust-kpi"><small>Total Users</small><b>{rows.length}</b></div>
+  <div className="nt-cust-kpi"><small>Google Sign-in</small><b>{googleCount}</b></div>
+  <div className="nt-cust-kpi"><small>Email Accounts</small><b>{emailCount}</b></div>
+ </div>
+ <div className="nt-panel">
+  <div className="nt-flex" style={{marginBottom:"10px"}}>
+   <div>
+    <b>{result?.users?"Registered Store Accounts":"Connected Account"}</b>
+    {!me?null:!result?<small style={{display:"block"}}>Syncing directory…</small>:result.status===503?<small style={{display:"block"}}>Showing your signed-in account</small>:result.status===403?<small style={{display:"block"}}>Showing your signed-in account</small>:result.status?<small style={{display:"block"}}>Showing your signed-in account</small>:<small style={{display:"block"}}>Live storefront user directory</small>}
+   </div>
+  </div>
+  {!me?<div style={{padding:"14px 0",color:"var(--muted)"}}>Sign in using the account icon on the <a className="nt-link" href="/">storefront ↗</a> to view account access.</div>:<>
+   {rows.length>0&&<div className="nt-user-head"><span>User</span><span>Provider</span><span>Joined</span><span>Last Sign-in</span></div>}
+   {rows.map(u=>{
+    const prov=String(u.provider||"email").toLowerCase();
+    return <div className="nt-user-row" key={u.id}>
+     <div className="nt-cust-person">
+      <span className="nt-cust-avatar" aria-hidden="true">{getInitials(u)}</span>
+      <div className="nt-cust-name">
+       <b>{String(u.name||"Member")}</b>
+       <small>{u.email||"—"}</small>
+      </div>
+     </div>
+     <div><span className={"nt-provider-pill "+(prov==="google"?"is-google":"")}>{prov==="google"?"Google":"Email"}</span></div>
+     <div className="nt-user-date"><small>Joined</small><span>{stamp(u.created)||"—"}</span></div>
+     <div className="nt-user-date"><small>Last sign-in</small><span>{stamp(u.login)||"—"}</span></div>
+    </div>;
+   })}
+   {!rows.length&&<div className="nt-empty" style={{display:"block"}}>No matching accounts found</div>}
+   {result?.users&&(page>1||result.next)&&<div className="nt-pagination">
+    <small>Page {page}</small>
+    <div className="nt-page-btns">
+     <button type="button" disabled={page===1} onClick={()=>set(page-1)}>← Previous</button>
+     <button type="button" disabled={!result.next} onClick={()=>set(page+1)}>Next →</button>
+    </div>
+   </div>}
+  </>}
+ </div>
+ </>;
 }
