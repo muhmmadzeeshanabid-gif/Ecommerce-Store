@@ -1,5 +1,6 @@
 "use client";
 import {useState,useEffect} from "react";
+import { ArrowRight, ArrowUpRight, X } from "lucide-react";
 import Inventory from "./Inventory";
 import {Settings,Users,Tools,useControls,palette} from "./controls";
 import {items} from "../catalog";
@@ -80,8 +81,8 @@ const date=d=>new Date(Date.now()-86400000*d).toLocaleDateString("en-GB",{day:"n
 function Thumb({p}){return p.photos?<img src={p.photos[0]} alt=""/>:<span className="nt-symbol"><Icon name="Products"/></span>}
 export default function Console({preview,exitPreview}){
  const [page,set]=useState("Overview"),[days,range]=useState(7),[query,search]=useState(""),[filter,pick]=useState("All"),[detail,open]=useState(null),[savingStatus,setSavingStatus]=useState(false),[statusErr,setStatusErr]=useState("");
- const controls=useControls(); const ui=preview?{...controls,me:null,session:null,liveOrders:[],ordersAccess:"demo",exitPreview}:controls;
- const isLive=!preview&&ui.ordersAccess==="live";
+ const controls=useControls(); const ui=preview?{...controls,exitPreview}:controls;
+ const isLive=ui.ordersAccess==="live";
  const localRealOrders=(ui.orders||[]).map(o=>{
   const ls=Array.isArray(o.lines)?o.lines:[];
   const sub=ls.reduce((s,l)=>s+Number(l.price||0)*Number(l.q||1),0);
@@ -106,27 +107,25 @@ export default function Console({preview,exitPreview}){
  const allOrders=isLive?ui.liveOrders:[...localRealOrders,...orders];
  async function updateOrderStatus(orderId,newStatus){
   if(savingStatus)return;
-  if(!ui.session?.access_token){
-   // Local update for preview/local orders
-   ui.setOrders?.(prev=>{
-    const next=prev.map(o=>o.id===orderId?{...o,status:newStatus,received:newStatus==="delivered"}:o);
-    try{localStorage.setItem("nova-orders",JSON.stringify(next))}catch{}
-    return next;
-   });
-   open(prev=>prev&&prev.id===orderId?{...prev,status:newStatus}:prev);
-   return;
-  }
   setSavingStatus(true);setStatusErr("");
   try{
+   const headers={"Content-Type":"application/json"};
+   if(ui.session?.access_token)headers.Authorization="Bearer "+ui.session.access_token;
    const res=await fetch("/api/orders",{
     method:"PATCH",
-    headers:{"Content-Type":"application/json",Authorization:"Bearer "+ui.session.access_token},
+    credentials:"include",
+    headers,
     body:JSON.stringify({id:orderId,status:newStatus})
    });
    const json=await res.json();
    if(!res.ok)throw new Error(json?.error||"Could not update order status.");
    const updated=json.order;
    ui.setLiveOrders(prev=>prev.map(o=>o.id===orderId?updated:o));
+   ui.setOrders?.(prev=>{
+    const next=prev.map(o=>o.id===orderId?{...o,status:updated.status,status_history:updated.status_history||[],received:updated.status==="delivered"}:o);
+    try{localStorage.setItem("nova-orders",JSON.stringify(next))}catch{}
+    return next;
+   });
    open(prev=>prev&&prev.id===orderId?{...prev,...updated}:prev);
   }catch(e){setStatusErr(e.message||"Update failed.")}finally{setSavingStatus(false)}
  }
@@ -222,7 +221,7 @@ export default function Console({preview,exitPreview}){
   <div className="nt-flex" style={{marginBottom:"14px"}}>
    <div><b style={{fontSize:"16px"}}>Order #{detail.id}</b><small style={{display:"block"}}>{fmtLiveDateTime(detail.created_at)} · Delivery: 3–7 working days</small></div>
    <button type="button" className="nt-modal-close" aria-label="Close" onClick={()=>open(null)}>
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    <X size={17} strokeWidth={2.2} aria-hidden="true"/>
    </button>
   </div>
   <div className="nt-order-meta">
@@ -240,13 +239,13 @@ export default function Console({preview,exitPreview}){
   <div className="nt-order-actions">
    <small>Order Status</small>
    {nextStageKey(detail.status)&&<button type="button" className="nt-dark nt-next-stage" disabled={savingStatus} onClick={()=>updateOrderStatus(detail.id,nextStageKey(detail.status))}>
-    {savingStatus?"Updating…":"Move to "+liveStageMeta(nextStageKey(detail.status)).label+" →"}
+    {savingStatus?"Updating…":<>Move to {liveStageMeta(nextStageKey(detail.status)).label} <ArrowRight size={15} strokeWidth={2.2}/></>}
    </button>}
    <div className="nt-stage-pills">
     {LIVE_STAGES.map(s=><button type="button" key={s.key} disabled={savingStatus||detail.status===s.key} className={"nt-stage-pill "+(detail.status===s.key?"active":"")} onClick={()=>updateOrderStatus(detail.id,s.key)}>{s.label}</button>)}
    </div>
    <div className="nt-order-tools">
-    {detail.phone&&detail.phone!=="—"&&<a className="nt-tool-btn nt-wa-btn" target="_blank" rel="noopener noreferrer" href={`https://wa.me/${waPhone(detail.phone)}?text=${encodeURIComponent(`Salam ${detail.customer_name}, your Nova Textile order #${detail.id} status is now: ${liveStageMeta(detail.status).label}. Track live here: https://nova-textile.vercel.app/#track`)}`}>WhatsApp Customer ↗</a>}
+    {detail.phone&&detail.phone!=="—"&&<a className="nt-tool-btn nt-wa-btn" target="_blank" rel="noopener noreferrer" href={`https://wa.me/${waPhone(detail.phone)}?text=${encodeURIComponent(`Salam ${detail.customer_name}, your Nova Textile order #${detail.id} status is now: ${liveStageMeta(detail.status).label}. Track live here: https://nova-textile.vercel.app/#track`)}`}>WhatsApp Customer <ArrowUpRight size={14} strokeWidth={2.2}/></a>}
     <button type="button" className="nt-tool-btn" onClick={()=>printPackingSlip(detail)}>Print Packing Slip / Invoice</button>
    </div>
    {statusErr&&<div role="alert" style={{color:"#dc5151",marginTop:"8px",fontSize:"12px"}}>{statusErr}</div>}

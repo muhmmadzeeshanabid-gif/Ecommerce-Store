@@ -3461,3 +3461,99 @@ img.fabricPhoto {
     font-size: 14px;
   }
 }
+
+/* === Track Order 2-Column Wide Layout (Left Timeline + Right Order Summary) & Lucide Buttons === */
+.orderPage.trackPageWide {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+.trackPageHead {
+  max-width: 640px;
+  margin: 0 auto;
+  text-align: center;
+}
+.trackLookupForm {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 6px;
+}
+.trackLookupIco {
+  position: absolute;
+  left: 14px;
+  color: #6b7280;
+  pointer-events: none;
+}
+.trackLookupForm input {
+  padding-left: 40px;
+}
+.trackOrderCardWide {
+  padding: 22px !important;
+}
+.trackOrderGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin-top: 14px;
+}
+.trackLeftCol .ntTrackBox {
+  margin: 0;
+}
+.trackRightCol .receipt {
+  margin: 0 !important;
+  height: 100%;
+}
+.trackHistoryBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 16px 20px;
+  border-radius: 12px;
+  margin-bottom: 18px;
+}
+.trackHistoryText {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #171715;
+}
+.trackHistoryText svg {
+  color: #16a34a;
+  flex: none;
+}
+.trackHistoryBtn {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px !important;
+  border-radius: 8px !important;
+  background: #171715 !important;
+  color: #fff !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.trackHistoryBtn:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+.trackBackLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #171715;
+}
+@media (max-width: 880px) {
+  .trackOrderGrid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}

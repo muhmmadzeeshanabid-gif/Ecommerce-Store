@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { createClient } from "@supabase/supabase-js";
+import { hasValidAdminCookie } from "../dashboard-auth/route";
 
 const VALID_STATUSES = [
   "accepted",
@@ -42,9 +43,10 @@ function getClients() {
 }
 
 async function verifyAdmin(request, service) {
+  if (!service) return { ok: false, status: 503 };
+  if (hasValidAdminCookie(request)) return { ok: true, user: { id: "dashboard-admin" } };
   const token = request.headers.get("authorization")?.match(/^Bearer (\S+)$/i)?.[1];
   if (!token) return { ok: false, status: 401 };
-  if (!service) return { ok: false, status: 503 };
   const { data, error } = await service.auth.getUser(token);
   if (error || !data?.user) return { ok: false, status: 401 };
   const adminEnv = process.env.NOVA_ADMIN_USER_ID;

@@ -1,6 +1,23 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import {useMedia} from "./media";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  ClipboardCheck,
+  Heart,
+  Home,
+  MapPin,
+  Menu,
+  Package,
+  Receipt,
+  Search,
+  ShoppingBag,
+  Truck,
+  User,
+} from "lucide-react";
 import {useCatalog} from "./useCatalog";
 import {defaults} from "./products";
 import Coin from "./Coin";
@@ -116,47 +133,11 @@ function formatStageTime(order, stageKey) {
   return d.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 function StageIcon({ stageKey }) {
-  const common = { width: 26, height: 26, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true };
-  if (stageKey === "accepted") {
-    return (
-      <svg {...common}>
-        <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
-        <rect x="9" y="3" width="6" height="4" rx="1" />
-        <path d="m9 14 2 2 4-4" />
-      </svg>
-    );
-  }
-  if (stageKey === "processing") {
-    return (
-      <svg {...common}>
-        <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
-        <path d="m3.3 7 8.7 5 8.7-5M12 22V12" />
-      </svg>
-    );
-  }
-  if (stageKey === "dispatched") {
-    return (
-      <svg {...common}>
-        <path d="M1 4h14v11H1ZM15 8h4l3 3v4h-7Z" />
-        <circle cx="6" cy="18" r="2" />
-        <circle cx="18" cy="18" r="2" />
-      </svg>
-    );
-  }
-  if (stageKey === "out_for_delivery") {
-    return (
-      <svg {...common}>
-        <path d="M12 22s7-4.5 7-11a7 7 0 1 0-14 0c0 6.5 7 11 7 11Z" />
-        <circle cx="12" cy="11" r="2.5" />
-      </svg>
-    );
-  }
-  return (
-    <svg {...common}>
-      <path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
-      <path d="m9 14 2 2 4-4" />
-    </svg>
-  );
+  if (stageKey === "accepted") return <ClipboardCheck size={22} strokeWidth={2} aria-hidden="true" />;
+  if (stageKey === "processing") return <Package size={22} strokeWidth={2} aria-hidden="true" />;
+  if (stageKey === "dispatched") return <Truck size={22} strokeWidth={2} aria-hidden="true" />;
+  if (stageKey === "out_for_delivery") return <MapPin size={22} strokeWidth={2} aria-hidden="true" />;
+  return <Home size={22} strokeWidth={2} aria-hidden="true" />;
 }
 function LiveStepper({ order, onMarkReceived }) {
   const isCancelled = order?.status === "cancelled";
@@ -196,7 +177,7 @@ function LiveStepper({ order, onMarkReceived }) {
               <li key={step.key} className={"ntTrackStep" + (done ? " isDone" : "") + (active ? " isCurrent" : "")}>
                 <div className="ntTrackDot" aria-hidden="true">
                   {done ? (
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+                    <Check size={16} strokeWidth={3} />
                   ) : (
                     <span className="ntTrackRing" />
                   )}
@@ -218,7 +199,7 @@ function LiveStepper({ order, onMarkReceived }) {
         </div>
         {sIdx >= 3 && !isDelivered && onMarkReceived && (
           <button type="button" className="confirmRecvBtn" onClick={() => onMarkReceived(order.id)}>
-            Confirm Order Received ✓ (Move to History &amp; Invoice)
+            <Check size={16} strokeWidth={2.5} aria-hidden="true" /> Confirm Order Received (Move to History &amp; Invoice)
           </button>
         )}
       </div>
@@ -1062,15 +1043,13 @@ export default function Store() {
 }
 
 function Icon({name}){
- const paths={
-   wishlist:"M12 21 3 12C-3 4 7-1 12 6 17-1 27 4 21 12Z",
-   menu:"M2 5h20M2 12h20M2 19h20",
-   search:"M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l7 7",
-   account:"M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M3 21v-2c0-7 18-7 18 0v2Z",
-   track:"M1 4h14v11H1ZM15 8h4l3 3v4h-7ZM6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM18 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
-   bag:"M3 4h18v13q0 4-4 4H7q-4 0-4-4ZM8 4v3a4 4 0 0 0 8 0V4"
- };
- return <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]}/></svg>
+ const props = { size: 21, strokeWidth: 1.75, "aria-hidden": true };
+ if (name === "wishlist") return <Heart {...props} />;
+ if (name === "menu") return <Menu {...props} />;
+ if (name === "search") return <Search {...props} />;
+ if (name === "account") return <User {...props} />;
+ if (name === "track") return <Truck {...props} />;
+ return <ShoppingBag {...props} />;
 }
 
 function Looks({reels}){
@@ -1511,39 +1490,50 @@ function Tracking({orders,historyCount,settings=DEFAULT_STORE_SETTINGS,onMarkRec
      setLookupBusy(false);
    }
  }
- return <section className="wrap orderPage compact">
-  <h1>Track Your Order</h1>
-  <p>Live status updates directly from Nova Textile. Orders are delivered within <b>3 to 7 working days</b> after shop acceptance.</p>
-  <form className="trackLookupForm" onSubmit={handleLookup}>
-    <input
-      type="text"
-      placeholder="Enter Tracking ID (e.g. NT-ZELA-13K7)"
-      value={lookupId}
-      onChange={(e)=>setLookupId(e.target.value)}
-    />
-    <button type="submit" disabled={lookupBusy}>{lookupBusy ? "Checking..." : "Track"}</button>
-  </form>
-  {lookupErr && <p className="authErr" role="alert" style={{marginTop:"8px"}}>{lookupErr}</p>}
+ return <section className="wrap orderPage trackPageWide">
+  <div className="trackPageHead">
+   <h1>Track Your Order</h1>
+   <p>Live status updates directly from Nova Textile. Orders are delivered within <b>{settings.delivery_eta || "3 to 7 working days"}</b> after shop acceptance.</p>
+   <form className="trackLookupForm" onSubmit={handleLookup}>
+     <Search size={17} strokeWidth={2} className="trackLookupIco" aria-hidden="true"/>
+     <input
+       type="text"
+       placeholder="Enter Tracking ID (e.g. NT-ZELA-13K7)"
+       value={lookupId}
+       onChange={(e)=>setLookupId(e.target.value)}
+     />
+     <button type="submit" disabled={lookupBusy}>{lookupBusy ? "Checking..." : "Track"}</button>
+   </form>
+   {lookupErr && <p className="authErr" role="alert" style={{marginTop:"8px"}}>{lookupErr}</p>}
+  </div>
   {orders.length ? (
-    <div className="bagOrderList" style={{margin:"22px 0 28px"}}>
+    <div className="bagOrderList" style={{margin:"24px 0 28px"}}>
       {orders.map((ord) => (
-          <div className="bagOrderCard" key={ord.id}>
+          <div className="bagOrderCard trackOrderCardWide" key={ord.id}>
             <div className="trackMeta">
               <b>{ord.id} · {ord.date}</b>
               <span>{ord.payment || "Cash on Delivery (COD)"}</span>
             </div>
-            <LiveStepper order={ord} onMarkReceived={onMarkReceived} />
-            <OrderSummary lines={ord.lines}/>
+            <div className="trackOrderGrid">
+              <div className="trackLeftCol">
+                <LiveStepper order={ord} onMarkReceived={onMarkReceived} />
+              </div>
+              <div className="trackRightCol">
+                <OrderSummary lines={ord.lines} settings={settings}/>
+              </div>
+            </div>
           </div>
       ))}
     </div>
-  ) : <p style={{margin:"18px 0"}}>No active orders right now. Enter your Order ID above to track an order.</p>}
+  ) : <p style={{margin:"24px 0",textAlign:"center"}}>No active orders right now. Enter your Tracking ID above to track an order.</p>}
   {historyCount > 0 && (
-    <div className="bagHistoryNotice" style={{marginBottom:"22px"}}>
-      <span>✓ {historyCount} delivered {historyCount===1?"order":"orders"} saved in your Order History.</span>
-      <button type="button" onClick={onOpenHistory}>View History &amp; Invoices →</button>
+    <div className="bagHistoryNotice trackHistoryBar">
+      <span className="trackHistoryText"><CheckCircle2 size={18} strokeWidth={2} aria-hidden="true"/> {historyCount} delivered {historyCount===1?"order":"orders"} saved in your Order History.</span>
+      <button type="button" className="trackHistoryBtn" onClick={onOpenHistory}><Receipt size={16} strokeWidth={2} aria-hidden="true"/> View History &amp; Invoices <ArrowRight size={15} strokeWidth={2.2} aria-hidden="true"/></button>
     </div>
   )}
-  <a href="#collection/all-products">Continue shopping →</a>
+  <div style={{textAlign:"center",marginTop:"14px"}}>
+   <a className="trackBackLink" href="#collection/all-products"><ArrowLeft size={16} strokeWidth={2} aria-hidden="true"/> Continue shopping</a>
+  </div>
  </section>
 }

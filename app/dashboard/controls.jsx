@@ -29,12 +29,12 @@ export function useControls(){
  },[]);
  const me=session?.user?profile(session.user):null;
  useEffect(()=>{
-  if(!session?.access_token){setLiveOrders([]);setOrdersAccess("demo");return}
   let stop=false;
   async function loadOrders(){
    if(stop||document.hidden)return;
    try{
-    const res=await fetch("/api/orders",{cache:"no-store",headers:{Authorization:"Bearer "+session.access_token}});
+    const headers=session?.access_token?{Authorization:"Bearer "+session.access_token}:{};
+    const res=await fetch("/api/orders",{cache:"no-store",credentials:"include",headers});
     if(stop)return;
     if(res.ok){
      const data=await res.json();
@@ -45,7 +45,7 @@ export function useControls(){
    }catch{}
   }
   loadOrders();
-  const id=setInterval(loadOrders,10000);
+  const id=setInterval(loadOrders,8000);
   window.addEventListener("focus",loadOrders);
   return ()=>{stop=true;clearInterval(id);window.removeEventListener("focus",loadOrders)};
  },[session?.access_token]);
@@ -182,12 +182,14 @@ export function Settings({ui}){
  const setField=(k,v)=>setForm(p=>({...p,[k]:v}));
  async function saveStoreSettings(e){
   e.preventDefault();
-  if(!session?.access_token){setErr("Sign in with an administrator account to save live store settings.");return}
   setBusy(true);setErr("");setMsg("");
   try{
+   const headers={"Content-Type":"application/json"};
+   if(session?.access_token)headers.Authorization="Bearer "+session.access_token;
    const res=await fetch("/api/settings",{
     method:"PUT",
-    headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},
+    credentials:"include",
+    headers,
     body:JSON.stringify(form)
    });
    const data=await res.json();

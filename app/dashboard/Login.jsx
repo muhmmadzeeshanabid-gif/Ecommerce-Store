@@ -30,7 +30,12 @@ export default function Login(){
   const fields=new FormData(e.currentTarget),email=fields.get("email").trim().toLowerCase(),password=fields.get("password");
   setError("");
   if(email==="admin@gmail.com"&&password==="1234"){
-   try{sessionStorage.setItem("nova-preview","yes")}catch{}
+   setBusy(true);
+   try{
+    await fetch("/api/dashboard-auth",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password})});
+    sessionStorage.setItem("nova-preview","yes");
+   }catch{}
+   finally{setBusy(false)}
    setMode("preview");return
   }
   if(!supabase||password.length<6)return setError("Check your email and password.");
@@ -41,7 +46,7 @@ export default function Login(){
   }catch{setError("Unable to sign in. Please try again.")}
   finally{setBusy(false)}
  }
- if(mode)return <Console key={mode} preview={mode==="preview"} exitPreview={()=>{try{sessionStorage.removeItem("nova-preview")}catch{}setMode("");setError("");reveal(false)}}/>;
+ if(mode)return <Console key={mode} preview={mode==="preview"} exitPreview={async()=>{try{await fetch("/api/dashboard-auth",{method:"DELETE"});sessionStorage.removeItem("nova-preview")}catch{}setMode("");setError("");reveal(false)}}/>;
  return <div className="nt-login">
  <form onSubmit={login}>
   <div className="nt-word"><Coin/><span>Nova <span className="nt-gold">Textile</span></span></div>
