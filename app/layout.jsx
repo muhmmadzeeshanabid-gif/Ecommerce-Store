@@ -1,4 +1,4 @@
-﻿import { Assistant, Poppins } from "next/font/google";
+import { Assistant, Poppins } from "next/font/google";
 import "./globals.css";
 
 const assistant = Assistant({

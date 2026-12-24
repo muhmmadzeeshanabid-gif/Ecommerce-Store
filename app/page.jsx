@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {useMedia} from "./media";
 import {
   ArrowLeft,
@@ -493,20 +493,25 @@ function Product({ p, quick, add, liked, like }) {
   );
 }
 const suitTitles={};
-function Card({ p, save, saved }) {
+function Card({ p, save, saved, onOpen }) {
   const { i,name,rating,price,off }=p;
   const url=p.state||!slugify(name)?"#item-"+i:"#product/"+slugify(name);
   const title=suitTitles[i]||name;
+  const handleOpen = (e) => {
+    if (!onOpen || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    onOpen(p, url);
+  };
   return (
     <div>
       <div className="outfit">
-        <a href={url} aria-label={title}><Photo i={i}/></a>
+        <a href={url} aria-label={title} onClick={handleOpen}><Photo i={i}/></a>
         <button className="heart" aria-label={"Save " + name} onClick={save}>
           {saved ? "♥" : "♡"}
         </button>
         {p.stock===false?<span className="badge">Out of stock</span>:off && <span className="badge">Sale</span>}
       </div>
-      <h3><a href={url}>{title}</a></h3>
+      <h3><a href={url} onClick={handleOpen}>{title}</a></h3>
       <div className="itemKind">{rates[i]?"Unstitched":p.cat}</div>
       {rating>0&&<div className="itemScore" aria-label={rating+" out of 5"}>
         <span aria-hidden="true" style={{"--score":rating*20+"%"}}>★★★★★</span>{rating.toFixed(1)}
@@ -520,7 +525,7 @@ function Card({ p, save, saved }) {
   );
 }
 export default function Store() {
-  const revision=useCatalog();
+  const { revision, loaded: catalogLoaded } = useCatalog();
   const media=useMedia();
   const [orders,record]=useState([]);
   const [user,setUser]=useState(null);
@@ -683,25 +688,42 @@ export default function Store() {
         return;
       }
       const prodMatch = hash.match(/^#product\/([a-z0-9-]+)$/i);
-      let p = items[hash.match(/^#item-(\d+)$/)?.[1]];
+      const itemMatch = hash.match(/^#item-(\d+)$/);
+      let p = items[itemMatch?.[1]];
       if (!p && prodMatch) {
         p = items.find((x) => x.name && slugify(suitTitles[x.i] || x.name) === prodMatch[1].toLowerCase());
+      }
+      const isProductHash = Boolean(prodMatch || itemMatch);
+      if (isProductHash && !p && !catalogLoaded) {
+        setPage("");
+        setOpenNav("");
+        toggle(false);
+        open(null);
+        show("");
+        return;
       }
       const dest=["#bag","#wishlist","#catalog","#checkout","#confirmed","#track"].includes(hash)?hash.slice(1):"";
       setPage(dest);setOpenNav("");toggle(false);
       open(p?.name ? p : null);
       show("");
       setRouteReady(true);
-      if (p || dest || !hash || hash === "#top") {
-        window.scrollTo({ top: 0, behavior: "instant" });
-      } else {
+      if (!p && !dest && hash && hash !== "#top") {
         requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView());
       }
     }
     route();
     window.addEventListener("hashchange", route);
-    return () => window.removeEventListener("hashchange", route);
-  }, [revision]);
+    window.addEventListener("popstate", route);
+    return () => {
+      window.removeEventListener("hashchange", route);
+      window.removeEventListener("popstate", route);
+    };
+  }, [revision, catalogLoaded]);
+  useLayoutEffect(() => {
+    if (current || page) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }, [current?.i, page]);
   useEffect(() => {
     let title = "Nova Textile | Pakistani Unstitched Menswear, Watches & Fragrances";
     let desc = "Shop premium Pakistani unstitched menswear fabrics, luxury watches, fragrances, and cufflinks with nationwide delivery.";
@@ -817,10 +839,23 @@ export default function Store() {
     }
   }
   const matches=items.filter(p=>p.name && (p.name+" "+p.cat).toLowerCase().includes(query.trim().toLowerCase()));
+  const openProductDirect = (p, url) => {
+    setPage("");
+    setOpenNav("");
+    toggle(false);
+    setSearchOpen(false);
+    show("");
+    open(p);
+    setRouteReady(true);
+    if (typeof window !== "undefined" && window.location.hash !== url) {
+      window.history.pushState(null, "", url);
+    }
+  };
   const renderCard=(p) => (
                 <Card
                   key={p.i}
                   p={p}
+                  onOpen={openProductDirect}
                   saved={saved.includes(p.i)}
                   save={() =>
                     save(
@@ -970,17 +1005,17 @@ export default function Store() {
       <a className="whatsapp" href={`https://wa.me/${String(storeSettings.whatsapp||"923108289013").replace(/\D/g,"").replace(/^0/,"92")}?text=Salam%20Nova%20Textile!%20I%20would%20like%20to%20inquire%20about%20your%20collection.`} target="_blank" rel="noopener noreferrer" aria-label={`Chat on WhatsApp (${storeSettings.whatsapp})`} title={`WhatsApp: ${storeSettings.whatsapp}`}>
         <svg viewBox="0 0 32 32" width="34" fill="white"><path fill="none" stroke="white" strokeWidth="2" d="M4 28l1.8-6A12.5 12.5 0 1 1 10 26.5Z"/><path d="M11 9q-5 3 1 10t11 3q1-2 0-3l-4-2-2 2q-4-2-5-5l2-2-2-3Z"/></svg>
       </a>
-      {page==="checkout" ? <Checkout lines={rows} submit={confirmOrder} direct={direct} user={user} settings={storeSettings}/> :
-       page==="confirmed" ? <Confirmation order={orders[0]} settings={storeSettings}/> :
-       page==="track" ? <Tracking orders={orders.filter(o=>!isOrderReceived(o))} historyCount={historyOrders.length} settings={storeSettings} onMarkReceived={markOrderReceived} onOpenHistory={()=>show("history")} onTrackFound={(found)=>{const next=[found,...orders.filter(x=>x.id!==found.id)].slice(0,20);record(next);try{localStorage.setItem("nova-orders",JSON.stringify(next))}catch{}}}/> :
-       page==="catalog" ?           <div className="wrap" id="products"><a className="backShop" href="#products">← Back to store</a>
+      {page==="checkout" ? <div key="view-checkout"><Checkout lines={rows} submit={confirmOrder} direct={direct} user={user} settings={storeSettings}/></div> :
+       page==="confirmed" ? <div key="view-confirmed"><Confirmation order={orders[0]} settings={storeSettings}/></div> :
+       page==="track" ? <div key="view-track"><Tracking orders={orders.filter(o=>!isOrderReceived(o))} historyCount={historyOrders.length} settings={storeSettings} onMarkReceived={markOrderReceived} onOpenHistory={()=>show("history")} onTrackFound={(found)=>{const next=[found,...orders.filter(x=>x.id!==found.id)].slice(0,20);record(next);try{localStorage.setItem("nova-orders",JSON.stringify(next))}catch{}}}/></div> :
+       page==="catalog" ? <div key="view-catalog" className="wrap" id="products"><a className="backShop" href="#products">← Back to store</a>
             {filters}
             <div id="grid" className="productGrid">
               {list.map(renderCard)}
             </div>
             {!list.length && "Tap a heart to save a product."}
           </div>
- : page ? <div className="wrap shopping">
+ : page ? <div key={"view-"+page} className="wrap shopping">
        <h1>{page==="bag"?"Shopping bag":"My wishlist"}</h1>
        {page==="wishlist" ? saved.length ? <div className="productGrid">{saved.filter(id=>items[id]?.name).map(id=>renderCard(items[id]))}</div> : <p>Tap the heart on a product to save it here.</p>
        : cart.length ? <div className="basket"><div>{cart.map((l,j)=>{
@@ -996,15 +1031,15 @@ export default function Store() {
         <aside><h2>Order summary</h2><div className="row">Subtotal <b>{money(cart.reduce((sum,l)=>sum+l.price*l.q,0))}</b></div>
         <button className="cart" onClick={()=>checkout(null)}>Checkout</button></aside></div>:<p>Your bag is empty. Add items from the store to place a new order.</p>}
       </div> : current ? (
-        <>
+        <div key={"view-product-"+current.i}>
         <Product key={current.i+"-"+(current.version||current.name)} p={current} add={add} liked={saved.includes(current.i)} like={()=>save(saved.includes(current.i)?saved.filter(i=>i!==current.i):[...saved,current.i])}/>
         <section className="wrap relatedItems"><h2>You May Also Like</h2>
           <div className="productGrid">{items.filter(p=>p.name&&p.i!==current.i).sort((a,b)=>Number(b.cat===current.cat)-Number(a.cat===current.cat)).slice(0,4).map(renderCard)}</div>
-        </section></>
-      ) : !routeReady ? (
-        <div style={{ minHeight: "65vh" }} />
+        </section></div>
+      ) : (!routeReady || (typeof window !== "undefined" && /^#(item-\d+|product\/|collection\/|bag$|wishlist$|catalog$|checkout$|confirmed$|track$)/i.test(window.location.hash))) ? (
+        <div key="view-loading" style={{ minHeight: "65vh" }} />
       ) : (
-        <>
+        <div key="view-home">
           {media.hero.entries.length>0&&<Hero key={media.hero.revision||"initial"} slides={media.hero.entries}/>}
           <Categories go={go}/>
           <div className="wrap" id="products">
@@ -1024,7 +1059,7 @@ export default function Store() {
             </button>
           </div>
           <Reviews />
-        </>
+        </div>
       )}
       <StoreFooter show={show} go={go}/>
       <dialog id="drawer" ref={dialog} onCancel={() => show("")} onClick={(e) => { if (e.target === dialog.current) show(""); }}>

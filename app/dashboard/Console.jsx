@@ -1,6 +1,6 @@
 "use client";
 import {useState,useEffect} from "react";
-import { ArrowRight, ArrowUpRight, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, MapPin, MessageCircle, Phone, ShoppingBag, X } from "lucide-react";
 import Inventory from "./Inventory";
 import {Settings,Users,Tools,useControls,palette} from "./controls";
 import {items} from "../catalog";
@@ -136,6 +136,47 @@ export default function Console({preview,exitPreview}){
  const rangedOrders=allOrders.filter(o=>(Date.parse(o.created_at)||0)>=cutoff);
  const validOrders=rangedOrders.filter(o=>o.status!=="cancelled");
  const people=[...new Set(rangedOrders.map(r=>r.customer_name))];
+ const customerList=Array.from(rangedOrders.reduce((map,o)=>{
+  const phoneKey=String(o.phone||"").replace(/\D/g,"");
+  const key=phoneKey.length>=7?phoneKey:String(o.customer_name||"Guest").trim().toLowerCase();
+  const prev=map.get(key);
+  const amt=o.status==="cancelled"?0:Number(o.total||0);
+  const ts=Date.parse(o.created_at)||0;
+  if(!prev){
+   const parts=String(o.customer_name||"C").trim().split(/\s+/);
+   const initials=((parts[0]?.[0]||"")+(parts[1]?.[0]||parts[0]?.[1]||"")).toUpperCase()||"NT";
+   map.set(key,{
+    key,
+    name:o.customer_name||"Store Customer",
+    initials,
+    phone:o.phone&&o.phone!=="—"?o.phone:"",
+    email:o.email||"",
+    city:o.city&&o.city!=="—"?o.city:"",
+    address:o.address&&o.address!=="—"?o.address:"",
+    ordersCount:1,
+    totalSpent:amt,
+    lastOrderAt:o.created_at,
+    lastOrderTs:ts,
+    lastOrderId:o.id
+   });
+  }else{
+   prev.ordersCount+=1;
+   prev.totalSpent+=amt;
+   if(ts>prev.lastOrderTs){
+    prev.lastOrderTs=ts;
+    prev.lastOrderAt=o.created_at;
+    prev.lastOrderId=o.id;
+    if(o.city&&o.city!=="—")prev.city=o.city;
+    if(o.address&&o.address!=="—")prev.address=o.address;
+   }
+   if(!prev.email&&o.email)prev.email=o.email;
+   if(!prev.phone&&o.phone&&o.phone!=="—")prev.phone=o.phone;
+  }
+  return map;
+ },new Map()).values()).sort((a,b)=>b.lastOrderTs-a.lastOrderTs);
+ const shownCustomers=customerList.filter(c=>matches([c.name,c.phone,c.city,c.email,c.address].join(" ")));
+ const repeatCustomerCount=customerList.filter(c=>c.ordersCount>1).length;
+ const customerRevenue=customerList.reduce((s,c)=>s+c.totalSpent,0);
  const series=Array.from({length:days},(_,i)=>{
   const dayStart=new Date();dayStart.setHours(0,0,0,0);dayStart.setDate(dayStart.getDate()-(days-i-1));
   const startMs=dayStart.getTime(),endMs=startMs+86400000;
@@ -210,9 +251,40 @@ export default function Console({preview,exitPreview}){
  <svg viewBox="0 0 600 180" preserveAspectRatio="none"><defs><linearGradient id="teal" x2="0" y2="1"><stop stopColor={accent} stopOpacity=".25"/><stop offset="1" stopColor={accent} stopOpacity=".01"/></linearGradient></defs><path d={line+" L600 174 H0 Z"} fill="url(#teal)"/><path d={line} stroke={accent} strokeWidth="2.5" fill="none" vectorEffect="non-scaling-stroke"/>{points.map(([x,y],i)=><circle key={i} cx={x} cy={y} r="4" stroke="white" strokeWidth="2" fill={accent}><title>{date(days-i-1)} · {money(series[i])}</title></circle>)}</svg></div>
  <div className="nt-axis">{points.map((_,i)=>i%Math.ceil(days/7)===0?<small key={i}>{date(days-1-i)}</small>:null)}</div></div>
  <div className="nt-panel"><div className="nt-flex"><b>Top products</b><button onClick={()=>go("Products")}>View all ↗</button></div>{top.map(({p,count})=><a className="nt-rank" href={"/#item-"+p.i} key={p.i}><Thumb p={p}/><div>{p.family||p.name}<small>{p.shade||p.cat}</small></div><b>{count} sold</b></a>)}</div></div></>}
+ {customers&&<div className="nt-cust-summary">
+  <div className="nt-cust-kpi"><small>Total Customers</small><b>{customerList.length}</b></div>
+  <div className="nt-cust-kpi"><small>Repeat Buyers</small><b>{repeatCustomerCount}</b></div>
+  <div className="nt-cust-kpi"><small>Customer Spend</small><b>{money(customerRevenue)}</b></div>
+ </div>}
  <div className="nt-panel">
- {overview?<div className="nt-flex"><b>Recent orders</b><button onClick={()=>go("Orders")}>View all orders →</button></div>:<div className="nt-actions"><label><Icon name="Search"/><input placeholder={"Search "+page.toLowerCase()} value={query} onChange={e=>search(e.target.value)}/></label>{!customers&&!completedPage&&<select aria-label="Filter" value={filter} onChange={e=>pick(e.target.value)}>{["All",...(catalog?new Set(products.map(p=>p.cat)):pendingPage?LIVE_STAGES.slice(0,4).map(s=>s.label):LIVE_STAGES.map(s=>s.label))].map(s=><option key={s}>{s}</option>)}</select>}</div>}
- {catalog?products.filter(p=>matches(p.name)&&(filter==="All"||filter===p.cat)).map(p=><a key={p.i} className="nt-rank" href={"/#item-"+p.i}><Thumb p={p}/><div>{p.name}<small>{p.cat}</small></div><b>{money(p.price)}</b></a>):customers?people.filter(matches).map(n=> <button className="nt-rank" key={n} onClick={()=>{go("Orders");search(n)}}>{n}<b>{rangedOrders.filter(r=>r.customer_name===n).length} orders →</b></button>):<>
+ {overview?<div className="nt-flex"><b>Recent orders</b><button onClick={()=>go("Orders")}>View all orders →</button></div>:<div className="nt-actions"><label><Icon name="Search"/><input placeholder={customers?"Search by name, phone, city...":"Search "+page.toLowerCase()} value={query} onChange={e=>search(e.target.value)}/></label>{!customers&&!completedPage&&<select aria-label="Filter" value={filter} onChange={e=>pick(e.target.value)}>{["All",...(catalog?new Set(products.map(p=>p.cat)):pendingPage?LIVE_STAGES.slice(0,4).map(s=>s.label):LIVE_STAGES.map(s=>s.label))].map(s=><option key={s}>{s}</option>)}</select>}</div>}
+ {catalog?products.filter(p=>matches(p.name)&&(filter==="All"||filter===p.cat)).map(p=><a key={p.i} className="nt-rank" href={"/#item-"+p.i}><Thumb p={p}/><div>{p.name}<small>{p.cat}</small></div><b>{money(p.price)}</b></a>):customers?<>
+  {shownCustomers.length>0&&<div className="nt-cust-head"><span>Customer</span><span>Contact &amp; Location</span><span>Orders</span><span>Total Spent</span><span>Actions</span></div>}
+  {shownCustomers.map(c=><div className="nt-cust-row" key={c.key}>
+   <div className="nt-cust-person">
+    <span className="nt-cust-avatar" aria-hidden="true">{c.initials}</span>
+    <div className="nt-cust-name">
+     <b>{c.name}</b>
+     <small>{c.email||("Last order #"+c.lastOrderId)}</small>
+    </div>
+   </div>
+   <div className="nt-cust-contact">
+    {c.phone?<a className="nt-cust-meta" href={"tel:"+c.phone}><Phone size={13} strokeWidth={2} aria-hidden="true"/><span>{c.phone}</span></a>:<span className="nt-cust-meta nt-muted">—</span>}
+    {c.city&&<span className="nt-cust-meta"><MapPin size={13} strokeWidth={2} aria-hidden="true"/><span>{c.city}</span></span>}
+   </div>
+   <div className="nt-cust-orders">
+    <span className="nt-cust-pill"><ShoppingBag size={12} strokeWidth={2.2} aria-hidden="true"/>{c.ordersCount} {c.ordersCount===1?"order":"orders"}</span>
+   </div>
+   <div className="nt-cust-spend">
+    <b>{money(c.totalSpent)}</b>
+    <small>{fmtLiveDate(c.lastOrderAt)}</small>
+   </div>
+   <div className="nt-cust-actions">
+    {c.phone&&<a className="nt-cust-wa" target="_blank" rel="noopener noreferrer" title={"WhatsApp "+c.name} href={`https://wa.me/${waPhone(c.phone)}?text=${encodeURIComponent(`Salam ${c.name}, thank you for shopping with Nova Textile!`)}`}><MessageCircle size={15} strokeWidth={2.1} aria-hidden="true"/></a>}
+    <button type="button" className="nt-cust-view" onClick={()=>{go("Orders");search(c.phone||c.name)}}>Orders <ArrowRight size={14} strokeWidth={2.2} aria-hidden="true"/></button>
+   </div>
+  </div>)}
+ </>:<>
  <div className="nt-row nt-labels"><span>Order</span><span>Customer &amp; Contact</span><span>Date</span><span>Status</span><span>Amount</span></div>
  {shownOrders.slice(0,overview?8:shownOrders.length).map(o=>{const st=liveStageMeta(o.status);return <button className="nt-row" key={o.id} onClick={()=>{setStatusErr("");open(o)}}><b>#{o.id}</b><span>{o.customer_name}<small style={{display:"block"}}>{o.phone} · {o.city}</small></span><span>{fmtLiveDate(o.created_at)}</span><span className={"nt-tag "+st.cls}>{st.label}</span><span>{money(Number(o.total||0))}</span></button>})}</>}
  <div className="nt-empty">{pendingPage?"No pending orders right now":completedPage?"No completed orders yet":"No matching results"}</div></div></>}

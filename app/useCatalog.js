@@ -4,7 +4,7 @@ import {supabase} from "./supabase";
 import {apply} from "./products";
 import {items,rates} from "./catalog";
 export function useCatalog(){
- const [revision,bump]=useState(0);
+ const [state,setState]=useState({revision:0,loaded:!supabase});
  useEffect(()=>{
   if(!supabase)return;
   let done=false,busy=false,last="[]";
@@ -13,16 +13,25 @@ export function useCatalog(){
    busy=true;
    try{
     const {data,error}=await supabase.rpc("nova_storefront");
-    if(done||error||!Array.isArray(data))return;
+    if(done)return;
+    if(error||!Array.isArray(data)){
+     setState(s=>s.loaded?s:{...s,loaded:true});
+     return;
+    }
     const next=JSON.stringify(data);
-    if(next===last)return;
+    if(next===last){
+     setState(s=>s.loaded?s:{...s,loaded:true});
+     return;
+    }
     last=next;
     const {list,cuts}=apply(data);
     items.length=list.length;
     for(let i=0;i<list.length;i++)items[i]=list[i]||{i,name:""};
     for(const k of Object.keys(rates))delete rates[k];
     Object.assign(rates,cuts);
-    bump(v=>v+1);
+    setState(s=>({revision:s.revision+1,loaded:true}));
+   }catch{
+    if(!done)setState(s=>s.loaded?s:{...s,loaded:true});
    }finally{busy=false}
   }
   load();
@@ -32,5 +41,5 @@ export function useCatalog(){
   document.addEventListener("visibilitychange",load);
   return ()=>{done=true;clearInterval(timer);window.removeEventListener("focus",load);window.removeEventListener("storage",load);document.removeEventListener("visibilitychange",load)};
  },[]);
- return revision;
+ return state;
 }
