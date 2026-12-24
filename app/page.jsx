@@ -1,11 +1,14 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Coin from "./Coin";
+import AuthModal, { makeAvatarDataUrl } from "./AuthModal";
+import { supabase } from "./supabase";
 import {
   items,
   rates,
   lengths,
-
+  shades,
+  hues,
   reviews,
 
   slides,
@@ -22,13 +25,152 @@ const categories = [
   "Saved",
 ];
 const featured=[15,16,17,18,0,1,2,5,4,19,10,6];
-function Photo({ i, v = 0 }) {
-  const product = items[i];
-  if(product.photos) return <img className="fabricPhoto" loading="lazy" alt={product.name} src={product.photos[v] || product.photos[0]} />;
+const slugify = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const navMenus = [
+  {
+    label: "Fabrics",
+    cat: "Unstitched",
+    slug: "unstitched",
+    subs: [
+      { label: "All Unstitched Fabrics", cat: "Unstitched", sub: "", slug: "unstitched" },
+      { label: "Summer Linen & Cotton", cat: "Unstitched", sub: "summer", slug: "summer-linen-cotton" },
+      { label: "Winter Karandi & Khaddar", cat: "Unstitched", sub: "winter", slug: "winter-karandi-khaddar" },
+      { label: "Wash & Wear & Blended", cat: "Unstitched", sub: "blended", slug: "wash-wear-blended" },
+    ],
+  },
+  {
+    label: "Watches",
+    cat: "Watches",
+    slug: "watches",
+    subs: [
+      { label: "All Watches", cat: "Watches", sub: "", slug: "watches" },
+      { label: "Rolex", cat: "Watches", sub: "rolex", slug: "rolex-watches" },
+      { label: "Omega", cat: "Watches", sub: "omega", slug: "omega-watches" },
+      { label: "Tissot", cat: "Watches", sub: "tissot", slug: "tissot-watches" },
+      { label: "Seiko", cat: "Watches", sub: "seiko", slug: "seiko-watches" },
+    ],
+  },
+  {
+    label: "Fragrances",
+    cat: "Fragrances",
+    slug: "fragrances",
+    subs: [
+      { label: "All Fragrances", cat: "Fragrances", sub: "", slug: "fragrances" },
+      { label: "Oud & Evening Scents", cat: "Fragrances", sub: "oud", slug: "oud-fragrances" },
+      { label: "Fresh & Aquatic", cat: "Fragrances", sub: "fresh", slug: "fresh-fragrances" },
+    ],
+  },
+  {
+    label: "Accessories",
+    cat: "Cufflinks",
+    slug: "accessories",
+    subs: [
+      { label: "All Cufflinks", cat: "Cufflinks", sub: "", slug: "accessories" },
+      { label: "Onyx & Gold Finish", cat: "Cufflinks", sub: "gold", slug: "onyx-gold-cufflinks" },
+      { label: "Pearl & Silver Finish", cat: "Cufflinks", sub: "silver", slug: "pearl-silver-cufflinks" },
+    ],
+  },
+];
+const ORDER_STAGES = [
+  { label: "Confirmed", detail: "Order received & verified", pct: 20, offsetSec: 0 },
+  { label: "Processing", detail: "Fabric cut & quality check", pct: 40, offsetSec: 12 },
+  { label: "Dispatched", detail: "Packed & handed to courier", pct: 60, offsetSec: 25 },
+  { label: "Out for Delivery", detail: "Rider is on the way to your address", pct: 80, offsetSec: 40 },
+  { label: "Delivered", detail: "Order delivered successfully", pct: 100, offsetSec: 60 },
+];
+function getOrderStageIndex(order, now) {
+  if (!order?.createdAt) return 0;
+  const elapsed = Math.max(0, Math.floor((now - order.createdAt) / 1000));
+  if (elapsed >= 60) return 4;
+  if (elapsed >= 40) return 3;
+  if (elapsed >= 25) return 2;
+  if (elapsed >= 12) return 1;
+  return 0;
+}
+function isOrderReceived(order, now) {
+  if (!order) return false;
+  if (order.received) return true;
+  if (!order.createdAt) return true;
+  return now - order.createdAt >= 68000;
+}
+function formatStepTime(createdAt, offsetSec) {
+  if (!createdAt) return "";
+  return new Date(createdAt + offsetSec * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+function LiveStepper({ order, liveNow, onMarkReceived }) {
+  const sIdx = getOrderStageIndex(order, liveNow);
+  const st = ORDER_STAGES[sIdx];
+  const isDelivered = sIdx === ORDER_STAGES.length - 1;
+  return (
+    <div className="liveStepperWrap">
+      <div className="bagOrderLive">
+        <span className={isDelivered ? "liveDoneDot" : "livePulse"} aria-hidden="true" />
+        <span>
+          <b>{st.label}</b> — {st.detail}
+        </span>
+        <span className={"stagePct" + (isDelivered ? " done" : "")}>
+          {isDelivered ? "Completed" : st.pct + "%"}
+        </span>
+      </div>
+      <div className="bagOrderTrackBar" aria-hidden="true">
+        <span style={{ width: st.pct + "%" }} />
+      </div>
+      <ol className="fullSteps">
+        {ORDER_STAGES.map((step, idx) => {
+          const done = idx < sIdx || (isDelivered && idx === sIdx);
+          const active = idx === sIdx && !isDelivered;
+          return (
+            <li key={step.label} className={done ? "stepDone" : active ? "stepActive" : "stepPending"}>
+              <span className="stepCircle" aria-hidden="true">
+                {done ? "✓" : idx + 1}
+              </span>
+              <div className="stepBody">
+                <div className="stepRow">
+                  <b>{step.label}</b>
+                  <span className="stepTime">
+                    {done || active ? formatStepTime(order.createdAt, step.offsetSec) : "Pending"}
+                  </span>
+                </div>
+                <small>{step.detail}</small>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+      {sIdx >= 3 && onMarkReceived && (
+        <button type="button" className="confirmRecvBtn" onClick={() => onMarkReceived(order.id)}>
+          Confirm Order Received ✓ (Move to History &amp; Invoice)
+        </button>
+      )}
+    </div>
+  );
+}
+const colours=["Mocha","Black","Charcoal","Merlot"];
+const tone = (i) => (i === 6 || i === 12 ? 1 : i === 4 || i === 13 ? 2 : 0);
+function Photo({ i, c = tone(i), v = 0 }) {
   if(i>=15){
     const n=i-15;
     return <div className="editorial" style={{backgroundPosition:(n%3)*50+"% "+[0,48,100][Math.floor(n/3)]+"%",backgroundSize:"303% "+[328,282,306][Math.floor(n/3)]+"%",transform:"scale("+[1,1.32,1.65][v]+")",transformOrigin:v===1?"50% 24%":"50% 64%"}}/>;
   }
+  if (rates[i])
+    return v < 2 ? (
+      <div
+        className="model"
+        style={{
+          "--level": 0.2 + c * 49.8 + "%",
+          "--side": (v ? 99.8 : 0.2) + "%",
+          "--offset": (v ? 79.8 : 20.2) + "%",
+        }}
+      />
+    ) : (
+      <div
+        className="cloth"
+        style={{
+          "--a": 0.3 + (v - 2) * 49.7 + "%",
+          "--b": 0.3 + c * 49.7 + "%",
+        }}
+      />
+    );
   return (
     <div
       className="pic"
@@ -45,12 +187,21 @@ function Photo({ i, v = 0 }) {
 function Hero() {
   const [k, set] = useState(0),
     [paused, pause] = useState(false),
-    x = useRef(0);
+    [isMobile, setIsMobile] = useState(false),
+    touch = useRef({ x: 0, y: 0 });
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 740px)");
+    const sync = () => setIsMobile(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
   useEffect(() => {
     if (paused) return;
-    let id = setTimeout(() => set((i) => (i + 1) % slides.length), 5200);
+    const delay = isMobile ? 15000 : 10000;
+    let id = setTimeout(() => set((i) => (i + 1) % slides.length), delay);
     return () => clearTimeout(id);
-  }, [paused,k]);
+  }, [paused, k, isMobile]);
   return (
     <>
     <main
@@ -64,10 +215,12 @@ function Hero() {
           pause(!paused);
         }
       }}
-      onPointerDown={(e) => (x.current = e.clientX)}
+      onPointerDown={(e) => (touch.current = { x: e.clientX, y: e.clientY })}
       onPointerUp={(e) => {
-        if (Math.abs(e.clientX - x.current) > 30)
-          set((k + (x.current > e.clientX ? 1 : slides.length-1)) % slides.length);
+        const dx = e.clientX - touch.current.x;
+        const dy = e.clientY - touch.current.y;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy))
+          set((k + (dx < 0 ? 1 : slides.length - 1)) % slides.length);
       }}
     >
       {slides.map(([a, b, c], j) => (
@@ -136,12 +289,12 @@ function Reviews(){
 }
 function Product({ p, quick, add, liked, like }) {
   const { i, name } = p,
-
+    [c, color] = useState(tone(i)),
     [l, length] = useState(0),
     [q, quantity] = useState(1),
     [v, view] = useState(0),
     [zoom, change] = useState(false);
-  const colourName=p.shade;
+  const colourName=colours[i-15]||shades[c];
   const options = rates[i],
     price = options?.[l] ?? p.price,
     line = {
@@ -170,11 +323,11 @@ function Product({ p, quick, add, liked, like }) {
               onClick={() => change(!zoom)}
             >
               <div>
-                <Photo i={i} v={v} />
+                <Photo i={i} c={c} v={v} />
               </div>
             </div>
             <div className="photos" id="thumbs">
-              {(p.photos ? p.photos.map((_,index)=>index) : [0,1,2]).map((j,index) => (
+              {(options && i<15 ? [0,2,3,4] : [0,1,2]).map((j,index) => (
                 <button
                   key={j}
                   aria-label={"Photo " + (index + 1)}
@@ -184,7 +337,7 @@ function Product({ p, quick, add, liked, like }) {
                     change(false);
                   }}
                 >
-                  <Photo i={i} v={j} />
+                  <Photo i={i} c={c} v={j} />
                 </button>
               ))}
             </div>
@@ -203,11 +356,14 @@ function Product({ p, quick, add, liked, like }) {
             <>
               <p>Colour · {colourName}</p>
               <div className="opts">
-                {items.filter(item=>item.family===p.family).map(item=>(
-                  <button key={item.i} className={item.i===i?"selected":""}
-                    aria-pressed={item.i===i} onClick={()=>location.hash="item-"+item.i}>
-                    {item.shade}
-                  </button>
+                {hues.map((h, j) => i>=12 && j!==tone(i)?null:(
+                  <button
+                    key={h}
+                    aria-label={colours[i-15]||shades[j]}
+                    className={j===c?"selected":""} aria-pressed={j===c}
+
+                    onClick={() => color(j)}
+                  >{colours[i-15]||shades[j]}</button>
                 ))}
               </div>
               Fabric length
@@ -246,13 +402,18 @@ function Product({ p, quick, add, liked, like }) {
           {!quick&&<button className="wishText" onClick={like} aria-pressed={liked}><Icon name="wishlist"/>{liked?"Saved to wishlist":"Save to wishlist"}</button>}
           <div className="aboutItem">
             <h3>{options?"About this suit":"Product details"}</h3>
-            <p>{options ? p.family+" in "+p.shade+". Choose your cut length for a custom shalwar kameez." : ({
-
+            <p>{({
+             0:"A relaxed linen shalwar kameez with a clean band collar and a straight cut. For the look shown, ask your tailor for a short button placket and a loose shalwar.",
+             4:"A cotton suit suited to everyday wear. The simple neckline and straight sleeves keep the focus on the fabric. Pair it with a matching shalwar.",
+             6:"A classic blended fabric for a tailored shalwar kameez. Try a stand collar and neatly finished cuffs for a more formal look.",
              1:"A deep green dial and a steel bracelet pair well with ivory and navy cuffs.",
              2:"Noir Eau de Parfum comes in a 100 ml bottle with a dark, understated finish.",
              5:"Polished frames surround dark onyx centres. Designed for shirts and kameez with double cuffs.",
-             10:"Warm amber, smoky oud and soft woody notes in a 100 ml bottle.",
-
+             10:"Warm amber, smoky oud and soft woody notes in a 100 ml bottle."
+             ,15:"A warm brown wash-and-wear fabric for an everyday shalwar kameez. A band collar complements the deep mocha tone.",
+             16:"Black karandi with a textured finish. Keep the stitching tonal for a clean evening look.",
+             17:"A subtle woven pattern gives this charcoal fabric depth. Try a straight kameez with a narrow placket.",
+             18:"A rich wine shade for a winter khaddar suit. Pair a relaxed cut with simple cuffs.",
              19:"A deep blue chronograph dial framed by a polished steel bracelet.",
              20:"Brushed gold rectangular cufflinks to pair with ivory or dark cuffs.",
              21:"An ivory dial and brown leather strap for everyday wear.",
@@ -266,10 +427,19 @@ function Product({ p, quick, add, liked, like }) {
     </div>
   );
 }
+const suitTitles={
+  0:"Linen Fabric – Summer Suit – Sage",
+  4:"Ivory Cotton – Classic Suit – Ivory",
+  6:"Classic Blended Fabric – Midnight Navy",
+  15:"Wash & Wear – Classic Suit – Mocha",
+  16:"Karandi – Textured Winter Suit – Black",
+  17:"Dobby – Woven Suit – Charcoal Grey",
+  18:"Khaddar – Winter Suit – Merlot"
+};
 function Card({ p, save, saved }) {
   const { i,name,rating,price,off }=p;
-  const url="#item-"+i;
-  const title=name;
+  const url="#product/"+slugify(suitTitles[i]||name);
+  const title=suitTitles[i]||name;
   return (
     <div>
       <div className="outfit">
@@ -294,9 +464,11 @@ function Card({ p, save, saved }) {
 }
 export default function Store() {
   const [orders,record]=useState([]);
+  const [user,setUser]=useState(null);
   const [page,setPage]=useState(""),[ready,init]=useState(false);
   useEffect(()=>{
     try{
+     // Session is synced in real time via Supabase Auth below
      const recent=JSON.parse(localStorage.getItem("nova-orders")||"[]");
      if(Array.isArray(recent))record(recent);
      buy(JSON.parse(sessionStorage.getItem("nova-now")||"null"));
@@ -306,8 +478,61 @@ export default function Store() {
     }catch{}
     init(true);
   },[]);
+  useEffect(() => {
+    if (!supabase) return;
+    const mapUser = (u) => {
+      if (!u) return null;
+      const fallbackName = (u.email || "User").split("@")[0].replace(/[._-]+/g, " ");
+      const displayName = u.user_metadata?.full_name || fallbackName;
+      return {
+        id: u.id,
+        name: displayName,
+        email: u.email,
+        photo: u.user_metadata?.avatar_url || makeAvatarDataUrl(displayName),
+        provider: u.app_metadata?.provider || "email",
+      };
+    };
+    supabase.auth.getSession().then(({ data }) => {
+      setUser(mapUser(data?.session?.user));
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(mapUser(session?.user));
+    });
+    return () => listener?.subscription?.unsubscribe();
+  }, []);
+  function handleLogin(nextUser, closeAfter = true){setUser(nextUser);if(closeAfter)show("")}
+  async function handleLogout(){if(supabase)await supabase.auth.signOut();setUser(null)}
+  function markOrderReceived(orderId){
+    const nextOrders = orders.map((o) => o.id === orderId ? { ...o, received: true, receivedAt: Date.now() } : o);
+    record(nextOrders);
+    try { localStorage.setItem("nova-orders", JSON.stringify(nextOrders)); } catch {}
+  }
   function visit(name){show("");toggle(false);location.hash=name}
-  const [menu,toggle]=useState(false), [query,search]=useState("");
+  const [menu,toggle]=useState(false), [query,search]=useState(""), [searchOpen,setSearchOpen]=useState(false);
+  const searchWrap = useRef(null);
+  useEffect(() => {
+    if (!searchOpen) return;
+    const onDocClick = (e) => {
+      if (searchWrap.current && !searchWrap.current.contains(e.target)) setSearchOpen(false);
+    };
+    const onKey = (e) => { if (e.key === "Escape") setSearchOpen(false); };
+    document.addEventListener("mousedown", onDocClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [searchOpen]);
+  const [subFilter, setSubFilter] = useState(""),
+    [openNav, setOpenNav] = useState(""),
+    [bagOrderQuery, setBagOrderQuery] = useState(""),
+    [hideTracker, setHideTracker] = useState(false),
+    [liveNow, setLiveNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!orders.length) return;
+    const id = setInterval(() => setLiveNow(Date.now()), 3000);
+    return () => clearInterval(id);
+  }, [orders.length]);
   const [filter, set] = useState(categories[0]),
     [order, sort] = useState(0),
     [saved, save] = useState([]),
@@ -320,9 +545,39 @@ export default function Store() {
   useEffect(() => {
     function route() {
       let hash = location.hash;
-      const dest=["#bag","#wishlist","#catalog","#checkout","#confirmed","#track"].includes(hash)?hash.slice(1):"";
-      setPage(dest);toggle(false);
+      const colMatch = hash.match(/^#collection\/([a-z0-9-]+)$/i);
+      if (colMatch) {
+        const slug = colMatch[1].toLowerCase();
+        let matchedCat = "";
+        let matchedSub = "";
+        for (const m of navMenus) {
+          if (m.slug === slug) { matchedCat = m.cat; break; }
+          const sub = m.subs.find((s) => s.slug === slug);
+          if (sub) { matchedCat = sub.cat; matchedSub = sub.sub; break; }
+        }
+        if (!matchedCat) {
+          const directCat = categories.find((c) => slugify(c) === slug);
+          if (directCat) matchedCat = directCat;
+        }
+        if (matchedCat) {
+          set(matchedCat);
+          setSubFilter(matchedSub);
+        }
+        setPage("catalog");
+        setOpenNav("");
+        toggle(false);
+        open(null);
+        show("");
+        requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "instant" }));
+        return;
+      }
+      const prodMatch = hash.match(/^#product\/([a-z0-9-]+)$/i);
       let p = items[hash.match(/^#item-(\d+)$/)?.[1]];
+      if (!p && prodMatch) {
+        p = items.find((x) => x.name && slugify(suitTitles[x.i] || x.name) === prodMatch[1].toLowerCase());
+      }
+      const dest=["#bag","#wishlist","#catalog","#checkout","#confirmed","#track"].includes(hash)?hash.slice(1):"";
+      setPage(dest);setOpenNav("");toggle(false);
       open(p?.name ? p : null);
       show("");
       requestAnimationFrame(() => {
@@ -336,12 +591,38 @@ export default function Store() {
     return () => window.removeEventListener("hashchange", route);
   }, []);
   useEffect(() => {
+    let title = "Nova Textile | Pakistani Unstitched Menswear, Watches & Fragrances";
+    let desc = "Shop premium Pakistani unstitched menswear fabrics, luxury watches, fragrances, and cufflinks with nationwide delivery.";
+    if (current) {
+      const label = suitTitles[current.i] || current.name;
+      title = label + " | Nova Textile";
+      desc = "Buy " + label + " at Nova Textile — Rs. " + current.price.toLocaleString("en-US") + ". Cash on Delivery & Card Payment available across Pakistan.";
+    } else if (page === "catalog") {
+      title = filter + " Collection | Nova Textile";
+      desc = "Explore " + filter + " at Nova Textile. Premium menswear fabrics, watches, fragrances & accessories.";
+    } else if (page === "checkout") {
+      title = "Checkout | Nova Textile";
+    } else if (page === "track") {
+      title = "Track Your Order | Nova Textile";
+    } else if (page === "bag") {
+      title = "Shopping Bag | Nova Textile";
+    } else if (page === "wishlist") {
+      title = "My Wishlist | Nova Textile";
+    }
+    document.title = title;
+    const meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.setAttribute("content", desc);
+  }, [current, page, filter]);
+  useEffect(() => {
     if (modal !== "" && !dialog.current.open) dialog.current.showModal();
     if (modal === "") dialog.current.close();
   }, [modal]);
-  function go(t) {
+  function go(t, sub = "", slug = "") {
     set(t);
-    location.hash = "catalog";
+    setSubFilter(sub);
+    setOpenNav("");
+    toggle(false);
+    location.hash = "collection/" + (slug || slugify(t));
     window.scrollTo(0,0);
   }
   function checkout(line){
@@ -349,10 +630,20 @@ export default function Store() {
     try{sessionStorage.setItem("nova-now",JSON.stringify(line))}catch{}
     visit("checkout");
   }
-  function confirmOrder(){
-    const order={id:"NT-"+crypto.randomUUID().slice(0,8).toUpperCase(),date:new Date().toLocaleDateString("en-GB"),lines:rows};
+  function confirmOrder(meta = {}){
+    const order={
+      id:"NT-"+crypto.randomUUID().slice(0,8).toUpperCase(),
+      date:new Date().toLocaleDateString("en-GB"),
+      createdAt:Date.now(),
+      payment:meta.payment||"Cash on Delivery",
+      customer:meta.customer||"",
+      city:meta.city||"",
+      lines:rows
+    };
     const nextOrders=[order,...orders].slice(0,20);
     record(nextOrders);
+    setHideTracker(false);
+    setLiveNow(Date.now());
     try{localStorage.setItem("nova-orders",JSON.stringify(nextOrders));sessionStorage.removeItem("nova-now")}catch{}
     if(!direct)update([]);
     buy(null);
@@ -382,6 +673,8 @@ export default function Store() {
                   }
                 />
               );
+  const activeOrders = orders.filter((o) => !isOrderReceived(o, liveNow));
+  const historyOrders = orders.filter((o) => isOrderReceived(o, liveNow));
   const rows = direct ? [direct] : cart;
   const list = items
     .filter(
@@ -392,14 +685,26 @@ export default function Store() {
           (filter === "Unstitched" && rates[p.i]) ||
           (filter === "Accessories" && p.cat === "Cufflinks") ||
           (filter === "Sale" && p.off) ||
-          (filter === "Saved" && saved.includes(p.i))),
+          (filter === "Saved" && saved.includes(p.i))) &&
+        (!subFilter ||
+          (subFilter === "summer" && [0, 4].includes(p.i)) ||
+          (subFilter === "winter" && [16, 17, 18].includes(p.i)) ||
+          (subFilter === "blended" && [6, 15].includes(p.i)) ||
+          (subFilter === "rolex" && [1].includes(p.i)) ||
+          (subFilter === "omega" && [19].includes(p.i)) ||
+          (subFilter === "tissot" && [21].includes(p.i)) ||
+          (subFilter === "seiko" && [1, 19].includes(p.i)) ||
+          (subFilter === "oud" && [2, 10].includes(p.i)) ||
+          (subFilter === "fresh" && [22].includes(p.i)) ||
+          (subFilter === "gold" && [5, 20].includes(p.i)) ||
+          (subFilter === "silver" && [23].includes(p.i))),
     )
     .sort(
       (a, b) =>
         [0, a.price - b.price, b.price - a.price, b.rating - a.rating][order],
     );
   const filters=(<div className="row">
-              <h2>{page==="catalog"?filter:"All Products"}</h2>
+              <h2>{page==="catalog"?filter:"All Products"}{subFilter&&<button className="subChip" onClick={()=>{setSubFilter("");location.hash="collection/"+slugify(filter)}}>{subFilter} ×</button>}</h2>
               <div className="tools">
                 <select
                   aria-label="Category"
@@ -428,23 +733,88 @@ export default function Store() {
       <div className="notice">
         Complimentary shipping on orders above Rs. 5,000
       </div>
-      <header className={current||page?"siteHead":"siteHead floating"}>
+      <header className={current||page?"siteHead":"siteHead floating"} onMouseLeave={()=>setOpenNav("")}>
         <button className="hamb" aria-label="Menu" aria-expanded={menu} onClick={()=>toggle(!menu)}><Icon name="menu"/></button>
-        <div className="identity"><Coin/><a href="#top" onClick={()=>toggle(false)}><strong>Nova Textile</strong></a></div>
-        <nav className={menu?"expanded":""} onClick={()=>toggle(false)}>
-          {["Unstitched","Watches","Fragrances","Accessories"].map(t=><button key={t} onClick={()=>go(t)}>{t}</button>)}
-          <a href="#best">Best Sellers</a><a href="#looks">Looks</a><a href="#sale">Sale</a>
+        <div className="identity"><Coin/><a href="#top" onClick={()=>{toggle(false);setOpenNav("")}}><strong className="brandWord">Nova <span className="brandAccent">Textile</span></strong></a></div>
+        <nav className={menu?"expanded":""}>
+          {navMenus.map((m) => (
+            <div
+              key={m.label}
+              className={"navGroup" + (openNav === m.label ? " open" : "")}
+              onMouseEnter={() => setOpenNav(m.label)}
+            >
+              <button
+                type="button"
+                className="navTrigger"
+                aria-expanded={openNav === m.label}
+                onClick={() => {
+                  if (openNav === m.label) go(m.cat, "", m.slug);
+                  else setOpenNav(m.label);
+                }}
+              >
+                {m.label} <svg className="navCaret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div className="navDrop" role="menu">
+                {m.subs.map((s) => (
+                  <button
+                    key={s.slug}
+                    type="button"
+                    role="menuitem"
+                    onClick={() => go(s.cat, s.sub, s.slug)}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+          <a href="#best" onClick={()=>toggle(false)}>Best Sellers</a>
+          <a href="#looks" onClick={()=>toggle(false)}>Lookbook</a>
+          <button type="button" className="navSale" onClick={()=>go("Sale","","sale")}>Sale</button>
         </nav>
-        <div className="actions">
-          {["search","account","wishlist","bag"].map(t=><button key={t} aria-label={t} onClick={()=>{toggle(false);["bag","wishlist"].includes(t)?visit(t):show(t)}}><Icon name={t}/>{t==="wishlist"&&saved.length>0&&<sup>{saved.length}</sup>}{t==="bag"&&cart.length>0&&<sup>{cart.reduce((n,p)=>n+p.q,0)}</sup>}</button>)}
+        <div className="actions" ref={searchWrap}>
+          {["search","account","wishlist","bag"].map(t=><button key={t} aria-label={t==="account"&&user?user.name:t} aria-expanded={t==="search"?searchOpen:undefined} title={t==="account"&&user?user.name:undefined} onClick={()=>{toggle(false);if(t==="search"){show("");setSearchOpen(v=>!v)}else if(["bag","wishlist"].includes(t)){setSearchOpen(false);visit(t)}else{setSearchOpen(false);show(t)}}}>{t==="account"&&user?<img className="avatarImg avatarNav" src={user.photo||makeAvatarDataUrl(user.name)} alt={user.name}/>:<Icon name={t}/>}{t==="wishlist"&&saved.length>0&&<sup>{saved.length}</sup>}{t==="bag"&&cart.length>0&&<sup>{cart.reduce((n,p)=>n+p.q,0)}</sup>}</button>)}
+          {searchOpen && (
+            <div className="searchDrop" role="dialog" aria-label="Search products">
+              <div className="searchDropRow">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l7 7"/></svg>
+                <input
+                  autoFocus
+                  type="search"
+                  placeholder="Search fabrics, watches, perfume..."
+                  value={query}
+                  onChange={(e) => search(e.target.value)}
+                />
+                <button type="button" className="searchDropClose" aria-label="Close search" onClick={() => setSearchOpen(false)}>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+              </div>
+              <div className="searchDropList">
+                {matches.length ? matches.slice(0, 8).map((p) => (
+                  <a
+                    key={p.i}
+                    href={"#product/" + slugify(suitTitles[p.i] || p.name)}
+                    onClick={() => setSearchOpen(false)}
+                  >
+                    <div className="searchThumb"><Photo i={p.i} /></div>
+                    <div className="searchItemInfo">
+                      <span>{suitTitles[p.i] || p.name}</span>
+                      <small>{rates[p.i] ? "Unstitched" : p.cat}</small>
+                    </div>
+                    <b>{money(p.price)}</b>
+                  </a>
+                )) : <p className="searchDropEmpty">No matching products found.</p>}
+              </div>
+            </div>
+          )}
         </div>
       </header>
-      <span className="whatsapp" role="img" aria-label="WhatsApp coming soon" title="WhatsApp coming soon">
+      <a className="whatsapp" href="https://wa.me/923108289013?text=Salam%20Nova%20Textile!%20I%20would%20like%20to%20inquire%20about%20your%20collection." target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp (+92 310 8289013)" title="WhatsApp: 0310 8289013">
         <svg viewBox="0 0 32 32" width="34" fill="white"><path fill="none" stroke="white" strokeWidth="2" d="M4 28l1.8-6A12.5 12.5 0 1 1 10 26.5Z"/><path d="M11 9q-5 3 1 10t11 3q1-2 0-3l-4-2-2 2q-4-2-5-5l2-2-2-3Z"/></svg>
-      </span>
-      {page==="checkout" ? <Checkout lines={rows} submit={confirmOrder} direct={direct}/> :
-       page==="confirmed" ? <Confirmation order={orders[0]}/> :
-       page==="track" ? <Tracking orders={orders}/> :
+      </a>
+      {page==="checkout" ? <Checkout lines={rows} submit={confirmOrder} direct={direct} user={user}/> :
+       page==="confirmed" ? <Confirmation order={orders[0]} liveNow={liveNow}/> :
+       page==="track" ? <Tracking orders={activeOrders} historyCount={historyOrders.length} liveNow={liveNow} onMarkReceived={markOrderReceived} onOpenHistory={()=>show("history")}/> :
        page==="catalog" ?           <div className="wrap" id="products"><a className="backShop" href="#products">← Back to store</a>
             {filters}
             <div id="grid" className="productGrid">
@@ -460,13 +830,59 @@ export default function Store() {
         const p=items.find(x=>x.name===l.name);
         const adjust=n=>update(cart.map((x,k)=>k===j?{...x,q:Math.max(1,x.q+n)}:x));
         return <div className="bagLine" key={j}>
-         <a className="bagPhoto" href={"#item-"+p.i}><Photo i={p.i}/></a>
+         <a className="bagPhoto" href={"#item-"+p.i}><Photo i={p.i} c={Math.max(0,shades.findIndex(c=>l.variant.startsWith(c)))}/></a>
          <div><a href={"#item-"+p.i}>{p.name}</a><p>{l.variant}</p>
          <div className="qty"><button aria-label="Decrease quantity" disabled={l.q===1} onClick={()=>adjust(-1)}>−</button>{l.q}<button aria-label="Increase quantity" onClick={()=>adjust(1)}>+</button></div></div>
          <div>{money(l.price*l.q)}<button onClick={()=>update(cart.filter((_,k)=>k!==j))}>Remove</button></div>
         </div>})}</div>
         <aside><h2>Order summary</h2><div className="row">Subtotal <b>{money(cart.reduce((sum,l)=>sum+l.price*l.q,0))}</b></div>
-        <button className="cart" onClick={()=>checkout(null)}>Checkout</button></aside></div>:<p>Your bag is empty.</p>}
+        <button className="cart" onClick={()=>checkout(null)}>Checkout</button></aside></div>:<p>Your bag is empty. Add items from the store to place a new order.</p>}
+        {page==="bag" && activeOrders.length>0 && (
+          <section className="bagOrders" aria-label="Active orders live tracking">
+            <div className="bagOrdersHead">
+              <div>
+                <h2>Active Orders &amp; Live Tracking ({activeOrders.length})</h2>
+                <p>Live processing updates — once delivered &amp; received, your order moves to Account Order History with its invoice.</p>
+              </div>
+            </div>
+            <div className="bagOrderList">
+              {activeOrders.map((ord) => {
+                const subTotal = ord.lines.reduce((n, l) => n + l.price * l.q, 0);
+                const ship = subTotal > 5000 ? 0 : 250;
+                return (
+                  <div className="bagOrderCard" key={ord.id}>
+                    <div className="bagOrderTop">
+                      <div>
+                        <strong>{ord.id}</strong>
+                        <span className="bagOrderDate"> · {ord.date}</span>
+                      </div>
+                      <span className="bagOrderPay">{ord.payment || "Cash on Delivery"}</span>
+                    </div>
+                    <LiveStepper order={ord} liveNow={liveNow} onMarkReceived={markOrderReceived} />
+                    <div className="bagOrderItems">
+                      {ord.lines.map((l, k) => (
+                        <div className="bagOrderItemRow" key={k}>
+                          <span>{l.name} <small>({l.variant} × {l.q})</small></span>
+                          <b>{money(l.price * l.q)}</b>
+                        </div>
+                      ))}
+                      <div className="bagOrderTotal">
+                        <span>Total {ship ? "(incl. Rs. 250 delivery)" : "(Free delivery)"}</span>
+                        <b>{money(subTotal + ship)}</b>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+        {page==="bag" && historyOrders.length>0 && (
+          <div className="bagHistoryNotice">
+            <span>✓ {historyOrders.length} delivered {historyOrders.length===1?"order":"orders"} saved in your Order History.</span>
+            <button type="button" onClick={()=>show("history")}>View History &amp; Invoices →</button>
+          </div>
+        )}
       </div> : current ? (
         <>
         <Product key={current.i} p={current} add={add} liked={saved.includes(current.i)} like={()=>save(saved.includes(current.i)?saved.filter(i=>i!==current.i):[...saved,current.i])}/>
@@ -497,14 +913,16 @@ export default function Store() {
         </>
       )}
       <StoreFooter show={show} go={go}/>
-      <dialog id="drawer" ref={dialog} onCancel={() => show("")}>
-        <button style={{ float: "right" }} onClick={() => show("")}>
-          Close ×
+      <dialog id="drawer" ref={dialog} onCancel={() => show("")} onClick={(e) => { if (e.target === dialog.current) show(""); }}>
+        <button className="drawerClose" type="button" aria-label="Close" onClick={() => show("")}>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
         </button>
         {modal==="search"?<div className="find"><h2>Search</h2>
           <input autoFocus type="search" placeholder="Search products" value={query} onChange={e=>search(e.target.value)}/>
           {matches.length?matches.map(p=><a key={p.i} href={"#item-"+p.i} onClick={()=>show("")}>{p.name} ↗</a>):<p>No matching products</p>}
-        </div>:modal==="account"?<div className="find"><h2>My account</h2><p>Guest shopper</p><button onClick={()=>{show("");visit("wishlist")}}>Wishlist ({saved.length}) ↗</button><button onClick={()=>visit("bag")}>Shopping bag ↗</button></div>:null}
+        </div>:(modal==="account"||modal==="history")?<AuthModal key={modal} initialView={modal==="history"?"history":"main"} user={user} onLogin={handleLogin} onLogout={handleLogout} onClose={()=>show("")} onVisit={visit} savedCount={saved.length} bagCount={cart.reduce((n,p)=>n+p.q,0)} activeOrderCount={activeOrders.length} historyOrders={historyOrders}/>:null}
       </dialog>
     </>
   );
@@ -575,7 +993,7 @@ function Looks(){
    return ()=>document.removeEventListener("visibilitychange",sync);
  },[index,visible,count]);
  return <section id="looks" className="wrap">
-  <div className="row"><h2>Shop the Look</h2><div className="tools"><button className="ctrl" aria-label="Previous look" onClick={()=>next(-1)}>←</button><button className="ctrl" aria-label="Next look" onClick={()=>next(1)}>→</button></div></div>
+  <div className="row"><h2>Shop the Look</h2><div className="tools"><button className="ctrl" aria-label="Previous look" onClick={()=>next(-1)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><button className="ctrl" aria-label="Next look" onClick={()=>next(1)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></div></div>
   <div className="reels" ref={rail} onTouchStart={e=>start.current=e.touches[0].clientX} onTouchEnd={e=>{const dx=start.current-e.changedTouches[0].clientX;if(Math.abs(dx)>50)next(Math.sign(dx))}}>
    {reels.map(([key,num,id,backup],i)=>{
     const pos=(i-index+reels.length)%reels.length,active=pos<count;
@@ -653,14 +1071,14 @@ function StoreFooter({show,go}){
  <div className="footCols">
  <div className="contact"><b>Need help?</b>
  {[
- ["WhatsApp","+92 3XX XXXXXXX","M4 20l1-4a9 9 0 1 1 4 4l-5 1M9 8q-1 6 7 8"],
- ["Hours","Mon–Sat, 10am–5pm","M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2"],
- ["Phone","+92 3XX XXXXXXX","M3 4l4-1 3 5-2 2q2 4 6 6l2-2 5 3-1 4Q5 20 3 4Z"],
- ["Email","support@nova.example","M2 5h20v14H2zM2 6l10 8L22 6"]
- ].map(([label,value,path])=><div key={label}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d={path}/></svg><span><strong>{label}</strong> {value}</span></div>)}
+ ["WhatsApp","+92 310 8289013","M4 20l1-4a9 9 0 1 1 4 4l-5 1M9 8q-1 6 7 8","https://wa.me/923108289013"],
+ ["Hours","Mon–Sat, 10am–5pm","M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2",""],
+ ["Phone","+92 310 8289013","M3 4l4-1 3 5-2 2q2 4 6 6l2-2 5 3-1 4Q5 20 3 4Z","tel:+923108289013"],
+ ["Email","support@nova.example","M2 5h20v14H2zM2 6l10 8L22 6",""]
+ ].map(([label,value,path,href])=><div key={label}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d={path}/></svg><span><strong>{label}</strong> {href?<a href={href} target={href.startsWith("http")?"_blank":undefined} rel={href.startsWith("http")?"noopener noreferrer":undefined}>{value}</a>:value}</span></div>)}
  <button onClick={()=>toggle(true)}>Chat with Nova ↗</button></div>
  <div><b>Customer Service</b>{[["Privacy","Privacy Policy"],["Terms","Terms of Service"],["Delivery","Delivery Policy"],["Payment","Payment FAQs"],["Returns","Exchange & Return Policy"]].map(([key,label])=><button key={key} onClick={()=>ask(key)}>•　{label}</button>)}</div>
- <div><b>Quick links</b><button onClick={()=>show("search")}>Search</button><a href="#track" onClick={()=>toggle(false)}>Track Order</a><button onClick={()=>go("All Products")}>All Products</button><a href="#best">Best Sellers</a></div>
+ <div><b>Quick links</b><button onClick={()=>{window.scrollTo({top:0,behavior:"smooth"});show("search")}}>Search</button><a href="#track" onClick={()=>toggle(false)}>Track Order</a><button onClick={()=>go("All Products")}>All Products</button><a href="#best">Best Sellers</a></div>
  <div><b>Our Brand</b>Nova Textile brings together Pakistani unstitched menswear, watches, cufflinks and fragrances. Choose your fabric by the metre or the full thaan.</div>
  </div>
  <div className="subscribe"><b>Subscribe to our emails</b><div><input type="email" disabled placeholder="Email" aria-label="Email"/><span>→</span></div><span>Preview · Signups coming soon</span>
@@ -709,8 +1127,8 @@ function BestSellers({renderCard}){
  },[hold]);
  return <section id="best" className="wrap" onMouseEnter={()=>setHold(true)} onMouseLeave={()=>setHold(false)}>
    <div className="row"><h2>Best Sellers</h2><div className="tools">
-    <button className="ctrl" aria-label="Previous best seller" onClick={()=>slide(-1)}>←</button>
-    <button className="ctrl" aria-label="Next best seller" onClick={()=>slide(1)}>→</button>
+    <button className="ctrl" aria-label="Previous best seller" onClick={()=>slide(-1)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <button className="ctrl" aria-label="Next best seller" onClick={()=>slide(1)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
    </div></div>
    <div className="productGrid" ref={track} onTouchStart={()=>setHold(true)} onTouchEnd={()=>setHold(false)} onTouchCancel={()=>setHold(false)}>
    {[0,1,2,5,4,10,6].map(i=>renderCard(items[i]))}
@@ -718,26 +1136,40 @@ function BestSellers({renderCard}){
  </section>
 }
 
+const collectionCards=[
+  {label:"UNSTITCHED",cat:"Unstitched",i:15,v:0},
+  {label:"Winter Karandi",cat:"Unstitched",i:16,v:0},
+  {label:"WATCHES",cat:"Watches",i:1,v:0},
+  {label:"Fragrances",cat:"Fragrances",i:10,v:0},
+  {label:"Cufflinks",cat:"Cufflinks",i:5,v:0},
+  {label:"WINTER SALE",cat:"Sale",i:18,v:0}
+];
 function Categories({go}){
  const rail=useRef(null),[at,setAt]=useState(0);
  function jump(i){
    const el=rail.current;
+   if(!el?.children[i])return;
+   setAt(i);
    el.scrollTo({left:el.children[i].offsetLeft,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"instant":"smooth"});
  }
  return <section className="wrap categories">
-  <div className="row"><h2>Shop by Category</h2><div className="catNav">
-    <button aria-label="Previous category" onClick={()=>jump((at+3)%4)}>←</button>
-    <button aria-label="Next category" onClick={()=>jump((at+1)%4)}>→</button>
-  </div></div>
+  <div className="catHead">
+    <h2>Explore Our Collection</h2>
+    <p className="catSub">Find your perfect Unstitched Suits, Watches, Fragrances &amp; Accessories, all in one place</p>
+  </div>
   <div id="cats" ref={rail} onScroll={e=>{
     const el=e.currentTarget;
-    setAt(Math.min(3,Math.max(0,Math.round(el.scrollLeft/(el.children[1].offsetLeft||1)))));
+    const step=el.children[1]?.offsetLeft||1;
+    setAt(Math.min(collectionCards.length-1,Math.max(0,Math.round(el.scrollLeft/step))));
   }}>
-   {[0,1,10,5].map((i,j)=><button key={i} onClick={()=>go(categories[j+1])}>
-    <Photo i={i}/>{categories[j+1]}
+   {collectionCards.map((c,idx)=><button key={c.label} onClick={()=>go(c.cat)}>
+    <div className="catImg"><Photo i={c.i} v={c.v}/></div>
+    <span className="catLabel">{c.label} <span className="catArrow" aria-hidden="true">→</span></span>
    </button>)}
   </div>
-  <div className="catDots">{categories.slice(1,5).map((c,i)=><button key={c} aria-label={"Show "+c} aria-pressed={at===i} onClick={()=>jump(i)}/>)}</div>
+  <div className="catDots" role="group" aria-label="Collection slides">
+    {collectionCards.map((c,i)=><button key={c.label} aria-label={"Show "+c.label} aria-pressed={at===i} onClick={()=>jump(i)}/>)}
+  </div>
  </section>
 }
 
@@ -749,7 +1181,7 @@ function OrderSummary({lines}){
   {lines.map((l,j)=>{
     const product=items.find(p=>p.name===l.name);
     return <div className="receiptLine" key={j}>
-     {product&&<div className="receiptPhoto"><Photo i={product.i}/></div>}
+     {product&&<div className="receiptPhoto"><Photo i={product.i} c={Math.max(0,shades.findIndex(c=>l.variant.startsWith(c)))}/></div>}
      <div><b>{l.name}</b><p>{l.variant} · Qty {l.q}</p></div>
      <b>{money(l.price*l.q)}</b>
     </div>
@@ -759,15 +1191,43 @@ function OrderSummary({lines}){
   <div className="sum finalSum"><span>Due on delivery</span>{money(subtotal+shipping)}</div>
  </aside>
 }
-function Checkout({lines,submit,direct}){
+function Checkout({lines,submit,direct,user}){
  const [error,setError]=useState("");
+ const [method,setMethod]=useState("cod");
+ const [cardNum,setCardNum]=useState("");
+ const [cardExp,setCardExp]=useState("");
+ const [cardCvv,setCardCvv]=useState("");
+ const [cardName,setCardName]=useState(user?.name||"");
  if(!lines.length)return <EmptyOrder/>;
+ const digits = cardNum.replace(/\D/g, "");
+ const cardBrand = digits.startsWith("4") ? "Visa" : /^(5[1-5]|2[2-7])/.test(digits) ? "Mastercard" : "Card";
+ function formatCard(val){
+   const d=val.replace(/\D/g,"").slice(0,16);
+   return d.replace(/(.{4})/g,"$1 ").trim();
+ }
+ function formatExp(val){
+   const d=val.replace(/\D/g,"").slice(0,4);
+   return d.length>2?d.slice(0,2)+"/"+d.slice(2):d;
+ }
  function place(e){
    e.preventDefault();
+   setError("");
    const form=new FormData(e.currentTarget);
-   if(!/^(?:[+]92|0)3[0-9]{9}$/.test(form.get("phone").replace(/[ -]/g,"")))return setError("Enter a mobile number such as 0300 1234567.");
+   if(!/^(?:[+]92|0)3[0-9]{9}$/.test(form.get("phone").replace(/[ -]/g,"")))return setError("Enter a mobile number such as 0310 8289013.");
    if(["name","address","city"].some(k=>!form.get(k).trim()))return setError("Please complete your delivery details.");
-   submit();
+   let paymentLabel = "Cash on Delivery (COD)";
+   if (method === "card") {
+     if (cardName.trim().length < 2) return setError("Please enter the cardholder name.");
+     if (digits.length < 16) return setError("Please enter a valid 16-digit card number.");
+     if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(cardExp)) return setError("Enter card expiry in MM/YY format.");
+     if (!/^\d{3,4}$/.test(cardCvv)) return setError("Enter a valid 3 or 4 digit CVV.");
+     paymentLabel = cardBrand + " •••• " + digits.slice(-4);
+   }
+   submit({
+     payment: paymentLabel,
+     customer: String(form.get("name") || "").trim(),
+     city: String(form.get("city") || "").trim(),
+   });
  }
  return <section className="wrap orderPage">
   <a href={direct?"#item-"+items.find(p=>p.name===direct.name)?.i:"#bag"}>← {direct?"Back to product":"Shopping bag"}</a>
@@ -777,9 +1237,9 @@ function Checkout({lines,submit,direct}){
    <div className="delivery">
     <h2>Customer details</h2>
     <div className="fields">
-     <label>Full name<input name="name" required minLength={2} placeholder="First and last name"/></label>
-     <label>Mobile number<input name="phone" type="tel" required placeholder="03XX XXXXXXX"/></label>
-     <label className="wide">Email (optional)<input name="email" type="email" placeholder="you@example.com"/></label>
+     <label>Full name<input name="name" required minLength={2} defaultValue={user?.name||""} placeholder="First and last name"/></label>
+     <label>Mobile number<input name="phone" type="tel" required placeholder="0310 8289013"/></label>
+     <label className="wide">Email (optional)<input name="email" type="email" defaultValue={user?.email||""} placeholder="you@example.com"/></label>
     </div>
     <h2>Delivery address</h2>
     <div className="fields">
@@ -789,39 +1249,82 @@ function Checkout({lines,submit,direct}){
      <label>Postal code (optional)<input inputMode="numeric" pattern="[0-9]{5}" placeholder="5 digits"/></label>
      <label>Country<input value="Pakistan" readOnly/></label>
     </div>
-    <h2>Payment</h2>
-    <label className="codChoice"><input type="radio" name="payment" defaultChecked/> Cash on delivery <span>COD</span></label>
+    <h2>Payment Method</h2>
+    <div className="payOptions">
+      <label className={"codChoice" + (method==="cod"?" activePay":"")}>
+        <input type="radio" name="payment" value="cod" checked={method==="cod"} onChange={()=>setMethod("cod")}/>
+        Cash on Delivery
+        <span>COD</span>
+      </label>
+      <label className={"codChoice" + (method==="card"?" activePay":"")}>
+        <input type="radio" name="payment" value="card" checked={method==="card"} onChange={()=>setMethod("card")}/>
+        Credit / Debit Card
+        <span className="cardBadges">VISA · MC</span>
+      </label>
+    </div>
+    {method==="card" && (
+      <div className="cardPanel">
+        <div className="fields">
+          <label className="wide">Cardholder name
+            <input type="text" required value={cardName} onChange={e=>setCardName(e.target.value)} placeholder="Name on card"/>
+          </label>
+          <label className="wide">Card number {digits.length>0 && <small className="cardTypeTag">{cardBrand}</small>}
+            <input inputMode="numeric" required value={cardNum} onChange={e=>setCardNum(formatCard(e.target.value))} placeholder="4242 4242 4242 4242" maxLength={19}/>
+          </label>
+          <label>Expiry (MM/YY)
+            <input inputMode="numeric" required value={cardExp} onChange={e=>setCardExp(formatExp(e.target.value))} placeholder="08/28" maxLength={5}/>
+          </label>
+          <label>CVV
+            <input type="password" inputMode="numeric" required value={cardCvv} onChange={e=>setCardCvv(e.target.value.replace(/\D/g,"").slice(0,4))} placeholder="123" maxLength={4}/>
+          </label>
+        </div>
+        <p className="cardSafeNote">🔒 Encrypted payment preview — no real charge is made.</p>
+      </div>
+    )}
    </div>
-   <div><OrderSummary lines={lines}/>{error&&<p role="alert">{error}</p>}<button className="cart">Confirm demo order →</button></div>
+   <div><OrderSummary lines={lines}/>{error&&<p role="alert" className="authErr">{error}</p>}<button className="cart">{method==="card"?"Pay & Confirm Order →":"Confirm Order (COD) →"}</button></div>
   </form>
  </section>
 }
 function EmptyOrder(){
  return <section className="wrap orderPage"><h1>No items yet</h1><a href="#catalog">Browse the collection →</a></section>
 }
-function Confirmation({order}){
+function Confirmation({order,liveNow}){
  if(!order)return <EmptyOrder/>;
+ const stageIdx = getOrderStageIndex(order, liveNow);
+ const stage = ORDER_STAGES[stageIdx];
  return <section className="wrap orderPage compact">
-  <div className="checkMark">✓</div><h1>Demo order confirmed</h1>
-  <p>Order <b>{order.id}</b> · {order.date}</p>
-  <p>Saved in this browser only. No shipment has been booked.</p>
+  <div className="checkMark">✓</div><h1>Order Confirmed</h1>
+  <p>Order <b>{order.id}</b> · {order.date} · <b>{order.payment||"Cash on Delivery"}</b></p>
+  <p className="liveStatusNote"><span className="livePulse" aria-hidden="true"/> Live status: <b>{stage.label}</b> — {stage.detail}</p>
   <OrderSummary lines={order.lines}/>
-  <a className="cart" href="#track">Track order →</a><a href="#top">Continue shopping</a>
+  <a className="cart" href="#track">Track Live Progress →</a><a href="#top">Continue shopping</a>
  </section>
 }
-function Tracking({orders}){
- const [code,change]=useState(orders[0]?.id||""),[match,lookup]=useState(orders[0]);
- const [searched,mark]=useState(false);
- useEffect(()=>{change(orders[0]?.id||"");lookup(orders[0])},[orders]);
+function Tracking({orders,historyCount,liveNow,onMarkReceived,onOpenHistory}){
  return <section className="wrap orderPage compact">
-  <h1>Track your order</h1><p>Look up a demo order saved in this browser.</p>
-  <form className="lookup" onSubmit={e=>{e.preventDefault();lookup(orders.find(o=>o.id===code.trim().toUpperCase()));mark(true)}}>
-   <input required aria-label="Order number" placeholder="NT-XXXXXXXX" value={code} onChange={e=>change(e.target.value)}/><button className="cart">Track</button>
-  </form>
-  {match?<><b>{match.id} · {match.date}</b><ol className="timeline">
-   {["Confirmed","Processing","Dispatched","Delivered"].map((s,i)=><li key={s} aria-current={i===0?"step":undefined}>{s}</li>)}
-   </ol><p>Preview only · Courier tracking is not connected.</p>
-   <OrderSummary lines={match.lines}/></>:searched&&<p role="alert">No demo order found for that number on this device.</p>}
-  <a href="#catalog">Continue shopping →</a>
+  <h1>Active Order Tracking</h1>
+  <p>Live processing status for your in-progress Nova Textile orders.</p>
+  {orders.length ? (
+    <div className="bagOrderList" style={{margin:"22px 0 28px"}}>
+      {orders.map((ord) => (
+          <div className="bagOrderCard" key={ord.id}>
+            <div className="trackMeta">
+              <b>{ord.id} · {ord.date}</b>
+              <span>{ord.payment || "Cash on Delivery"}</span>
+            </div>
+            <LiveStepper order={ord} liveNow={liveNow} onMarkReceived={onMarkReceived} />
+            <OrderSummary lines={ord.lines}/>
+          </div>
+      ))}
+    </div>
+  ) : <p style={{margin:"18px 0"}}>No active orders in transit right now.</p>}
+  {historyCount > 0 && (
+    <div className="bagHistoryNotice" style={{marginBottom:"22px"}}>
+      <span>✓ {historyCount} delivered {historyCount===1?"order":"orders"} saved in your Order History.</span>
+      <button type="button" onClick={onOpenHistory}>View History &amp; Invoices →</button>
+    </div>
+  )}
+  <a href="#collection/all-products">Continue shopping →</a>
  </section>
 }
