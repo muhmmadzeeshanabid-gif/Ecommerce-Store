@@ -9,11 +9,13 @@ import {
   ClipboardCheck,
   Heart,
   Home,
+  Mail,
   MapPin,
   Menu,
   Package,
   Receipt,
   Search,
+  Send,
   ShoppingBag,
   Truck,
   User,
@@ -976,7 +978,6 @@ export default function Store() {
             {!list.length && "Tap a heart to save a product."}
           </div>
  : page ? <div className="wrap shopping">
-       <button onClick={()=>go("All Products")}>← Continue shopping</button>
        <h1>{page==="bag"?"Shopping bag":"My wishlist"}</h1>
        {page==="wishlist" ? saved.length ? <div className="productGrid">{saved.filter(id=>items[id]?.name).map(id=>renderCard(items[id]))}</div> : <p>Tap the heart on a product to save it here.</p>
        : cart.length ? <div className="basket"><div>{cart.map((l,j)=>{
@@ -991,12 +992,6 @@ export default function Store() {
         </div>})}</div>
         <aside><h2>Order summary</h2><div className="row">Subtotal <b>{money(cart.reduce((sum,l)=>sum+l.price*l.q,0))}</b></div>
         <button className="cart" onClick={()=>checkout(null)}>Checkout</button></aside></div>:<p>Your bag is empty. Add items from the store to place a new order.</p>}
-        {page==="bag" && historyOrders.length>0 && (
-          <div className="bagHistoryNotice">
-            <span>✓ {historyOrders.length} delivered {historyOrders.length===1?"order":"orders"} saved in your Order History.</span>
-            <button type="button" onClick={()=>show("history")}>View History &amp; Invoices →</button>
-          </div>
-        )}
       </div> : current ? (
         <>
         <Product key={current.i+"-"+(current.version||current.name)} p={current} add={add} liked={saved.includes(current.i)} like={()=>save(saved.includes(current.i)?saved.filter(i=>i!==current.i):[...saved,current.i])}/>
@@ -1149,6 +1144,29 @@ function reply(q){
 }
 function StoreFooter({show,go}){
  const [hint,showHint]=useState(true);
+ const [subEmail,setSubEmail]=useState(""),[subMsg,setSubMsg]=useState(""),[subErr,setSubErr]=useState("");
+ function handleSubscribe(e){
+   e.preventDefault();
+   setSubErr("");setSubMsg("");
+   const clean=subEmail.trim().toLowerCase();
+   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)){
+     setSubErr("Please enter a valid email address.");
+     return;
+   }
+   try{
+     const list=JSON.parse(localStorage.getItem("nova-subscribers")||"[]");
+     const arr=Array.isArray(list)?list:[];
+     if(arr.includes(clean)){
+       setSubMsg("You're already subscribed! We'll keep you updated with Nova Textile offers.");
+     }else{
+       localStorage.setItem("nova-subscribers",JSON.stringify([clean,...arr].slice(0,100)));
+       setSubMsg("Subscribed! Thank you for joining Nova Textile.");
+     }
+   }catch{
+     setSubMsg("Subscribed! Thank you for joining Nova Textile.");
+   }
+   setSubEmail("");
+ }
  const [open,toggle]=useState(false),[history,log]=useState([]),[draft,type]=useState(""),end=useRef(null);
  async function ask(q){
    if(!q.trim())return;
@@ -1187,7 +1205,18 @@ function StoreFooter({show,go}){
  <div><b>Quick links</b><button onClick={()=>{window.scrollTo({top:0,behavior:"smooth"});show("search")}}>Search</button><a href="#track" onClick={()=>toggle(false)}>Track Order</a><button onClick={()=>go("All Products")}>All Products</button><a href="#best">Best Sellers</a></div>
  <div><b>Our Brand</b>Nova Textile brings together Pakistani unstitched menswear, watches, cufflinks and fragrances. Choose your fabric by the metre or the full thaan.</div>
  </div>
- <div className="subscribe"><b>Subscribe to our emails</b><div><input type="email" disabled placeholder="Email" aria-label="Email"/><span>→</span></div><span>Preview · Signups coming soon</span>
+ <div className="subscribe">
+  <b>Subscribe to our emails</b>
+  <p className="subscribeSub">Get exclusive seasonal drops, unstitched collections &amp; sale alerts.</p>
+  <form className="subscribeForm" onSubmit={handleSubscribe}>
+   <div className="subscribeInputWrap">
+    <Mail size={16} strokeWidth={1.9} className="subscribeIco" aria-hidden="true"/>
+    <input type="email" required value={subEmail} onChange={e=>{setSubEmail(e.target.value);if(subErr)setSubErr("")}} placeholder="Enter your email address" aria-label="Email address"/>
+   </div>
+   <button type="submit" className="subscribeBtn"><span>Subscribe</span><Send size={14} strokeWidth={2.2} aria-hidden="true"/></button>
+  </form>
+  {subMsg&&<div className="subscribeOk" role="status"><CheckCircle2 size={15} strokeWidth={2.2} aria-hidden="true"/><span>{subMsg}</span></div>}
+  {subErr&&<div className="subscribeErr" role="alert">{subErr}</div>}
  <div className="socials" aria-label="Social channels coming soon" title="Social channels coming soon">
  {[
  ["Facebook","M14 22V13h3l.5-4H14V7q0-2 2-2h2V2h-3q-5 0-5 5v2H7v4h3v9Z"],
@@ -1477,14 +1506,5 @@ function Tracking({orders,historyCount,settings=DEFAULT_STORE_SETTINGS,onMarkRec
       ))}
     </div>
   ) : <p style={{margin:"24px 0",textAlign:"center"}}>No active orders right now. Enter your Tracking ID above to track an order.</p>}
-  {historyCount > 0 && (
-    <div className="bagHistoryNotice trackHistoryBar">
-      <span className="trackHistoryText"><CheckCircle2 size={18} strokeWidth={2} aria-hidden="true"/> {historyCount} delivered {historyCount===1?"order":"orders"} saved in your Order History.</span>
-      <button type="button" className="trackHistoryBtn" onClick={onOpenHistory}><Receipt size={16} strokeWidth={2} aria-hidden="true"/> View History &amp; Invoices <ArrowRight size={15} strokeWidth={2.2} aria-hidden="true"/></button>
-    </div>
-  )}
-  <div style={{textAlign:"center",marginTop:"14px"}}>
-   <a className="trackBackLink" href="#collection/all-products"><ArrowLeft size={16} strokeWidth={2} aria-hidden="true"/> Continue shopping</a>
-  </div>
  </section>
 }
