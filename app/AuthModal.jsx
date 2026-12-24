@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useState } from "react";
 import { supabase } from "./supabase";
 
@@ -668,16 +668,6 @@ export default function AuthModal({
           >
             Sign in with Email Link instead →
           </button>
-
-          {historyOrders.length > 0 && (
-            <button
-              type="button"
-              className="historyShortcutBtn"
-              onClick={() => setView("history")}
-            >
-              Order History &amp; Invoices ({historyOrders.length}) →
-            </button>
-          )}
         </>
       )}
     </div>
