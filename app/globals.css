@@ -3906,3 +3906,42 @@ img.fabricPhoto {
 .wishText svg{fill:transparent;stroke:currentColor;transition:fill .25s ease,stroke .25s ease,transform .22s cubic-bezier(.22,1,.36,1)}
 .wishText:hover svg{fill:#e11d48;stroke:#e11d48;transform:scale(1.12)}
 .wishText[aria-pressed="true"] svg{fill:#e11d48;stroke:#e11d48;animation:ntHeartPop .36s cubic-bezier(.22,1,.36,1)}
+
+/* === Customer Service Policy Pages === */
+.policyPage{max-width:980px;margin:0 auto;padding-top:28px;padding-bottom:68px}
+.policyTabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.policyTabs button{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:999px;border:1px solid #e4e2dc;background:#fff;color:#4a4a44;font-size:13.5px;font-weight:600;transition:all .16s ease}
+.policyTabs button:hover{border-color:#171715;color:#171715;opacity:1}
+.policyTabs button.active{background:#171715;border-color:#171715;color:#fff}
+.policyCard{background:#fff;border:1px solid #e7e5df;border-radius:20px;padding:clamp(22px,3.6vw,42px);box-shadow:0 4px 20px rgba(0,0,0,.03)}
+.policyHead{padding-bottom:22px;border-bottom:1px solid #efede7;margin-bottom:24px}
+.policyHead small{display:inline-block;padding:4px 11px;border-radius:999px;background:#f5f4f0;color:#666;font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:none;margin-bottom:10px}
+.policyHead h1{margin:0 0 8px;font-size:clamp(26px,3.2vw,40px);letter-spacing:-.02em}
+.policyHead p{margin:0;font-size:15.5px;color:#5c5c56;max-width:62ch}
+.policyHighlights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:26px}
+.policyHighlightBox{padding:16px 18px;border-radius:14px;background:#faf9f6;border:1px solid #eceae4}
+.policyHighlightBox small{display:block;font-size:12px;color:#6b6b64;text-transform:none;letter-spacing:0;font-weight:500;margin-bottom:4px}
+.policyHighlightBox b{font-size:18px;color:#171715}
+.policySections{display:flex;flex-direction:column;gap:22px}
+.policySection h2{font-size:18px!important;font-weight:700!important;margin:0 0 8px!important;letter-spacing:-.01em!important;color:#171715}
+.policySection p{margin:0;font-size:15px;line-height:1.7;color:#3d3d38;max-width:none}
+.policySection ul{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:8px;color:#3d3d38;font-size:15px;line-height:1.65}
+.policyFaqs{display:flex;flex-direction:column;gap:10px}
+.policyFaqs details{border:1px solid #e7e5df!important;border-radius:14px;padding:2px 18px;background:#faf9f6}
+.policyFaqs details[open]{background:#fff;border-color:#d4d1c7!important}
+.policyFaqs summary{font-weight:600;font-size:15.5px;color:#171715;padding:15px 0;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.policyFaqs summary::-webkit-details-marker{display:none}
+.policyFaqs summary:after{content:"+";font-size:20px;font-weight:400;color:#666;line-height:1}
+.policyFaqs details[open] summary:after{content:"−"}
+.policyFaqs details p{margin:0 0 16px;font-size:14.5px;line-height:1.68;color:#4a4a44;max-width:none}
+.policyHelpBar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:32px;padding:20px 22px;border-radius:16px;background:#faf9f6;border:1px solid #e7e5df}
+.policyHelpBar b{display:block;font-size:15.5px;color:#171715;margin-bottom:3px}
+.policyHelpBar p{margin:0;font-size:13.5px;color:#5c5c56;max-width:none}
+.policyWaBtn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;background:#16a34a;color:#fff!important;font-size:13.5px;font-weight:600;white-space:nowrap;transition:opacity .15s}
+.policyWaBtn:hover{opacity:.9}
+@media(max-width:720px){
+ .policyTabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+ .policyTabs::-webkit-scrollbar{display:none}
+ .policyTabs button{flex:0 0 auto;padding:8px 14px;font-size:13px}
+ .policyHighlights{grid-template-columns:1fr}
+}

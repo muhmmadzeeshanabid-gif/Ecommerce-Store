@@ -29,6 +29,7 @@ import {useCatalog} from "./useCatalog";
 import {defaults} from "./products";
 import Coin from "./Coin";
 import AuthModal, { InvoiceView, makeAvatarDataUrl } from "./AuthModal";
+import PolicyPage, { POLICY_SLUGS } from "./PolicyPage";
 import { supabase } from "./supabase";
 import {
   items,
@@ -717,7 +718,7 @@ export default function Store() {
         show("");
         return;
       }
-      const dest=["#bag","#wishlist","#catalog","#checkout","#confirmed","#track","#history"].includes(hash)?hash.slice(1):"";
+      const dest=["#bag","#wishlist","#catalog","#checkout","#confirmed","#track","#history",...POLICY_SLUGS.map(s=>"#"+s)].includes(hash)?hash.slice(1):"";
       setPage(dest);setOpenNav("");toggle(false);
       open(p?.name ? p : null);
       show("");
@@ -755,6 +756,15 @@ export default function Store() {
       title = "Track Your Order | Nova Textile";
     } else if (page === "history") {
       title = "Order History & Invoices | Nova Textile";
+    } else if (POLICY_SLUGS.includes(page)) {
+      const titles = {
+        "privacy-policy": "Privacy Policy | Nova Textile",
+        "terms-of-service": "Terms of Service | Nova Textile",
+        "delivery-policy": "Delivery Policy | Nova Textile",
+        "payment-faqs": "Payment FAQs | Nova Textile",
+        "exchange-return-policy": "Exchange & Return Policy | Nova Textile",
+      };
+      title = titles[page] || "Customer Service | Nova Textile";
     } else if (page === "bag") {
       title = "Shopping Bag | Nova Textile";
     } else if (page === "wishlist") {
@@ -1051,6 +1061,7 @@ export default function Store() {
        page==="confirmed" ? <div key="view-confirmed"><Confirmation order={orders[0]} settings={storeSettings}/></div> :
        page==="track" ? <div key="view-track"><Tracking orders={orders.filter(o=>!isOrderReceived(o))} historyCount={historyOrders.length} settings={storeSettings} onMarkReceived={markOrderReceived} onOpenHistory={()=>visit("history")} onTrackFound={(found)=>{const next=[found,...orders.filter(x=>x.id!==found.id)].slice(0,20);record(next);try{localStorage.setItem("nova-orders",JSON.stringify(next))}catch{}}}/></div> :
        page==="history" ? <div key="view-history"><OrderHistoryPage orders={historyOrders} user={user}/></div> :
+       POLICY_SLUGS.includes(page) ? <div key={"view-"+page}><PolicyPage slug={page} settings={storeSettings} onNavigate={(s)=>visit(s)}/></div> :
        page==="catalog" ? <div key="view-catalog" className="wrap" id="products"><a className="backShop" href="#products">← Back to store</a>
             {filters}
             <div id="grid" className="productGrid">
@@ -1079,7 +1090,7 @@ export default function Store() {
         <section className="wrap relatedItems"><h2>You May Also Like</h2>
           <div className="productGrid">{items.filter(p=>p.name&&p.i!==current.i).sort((a,b)=>Number(b.cat===current.cat)-Number(a.cat===current.cat)).slice(0,4).map(renderCard)}</div>
         </section></div>
-      ) : (!routeReady || (typeof window !== "undefined" && /^#(item-\d+|product\/|collection\/|bag$|wishlist$|catalog$|checkout$|confirmed$|track$|history$)/i.test(window.location.hash))) ? (
+      ) : (!routeReady || (typeof window !== "undefined" && /^#(item-\d+|product\/|collection\/|bag$|wishlist$|catalog$|checkout$|confirmed$|track$|history$|privacy-policy$|terms-of-service$|delivery-policy$|payment-faqs$|exchange-return-policy$)/i.test(window.location.hash))) ? (
         <div key="view-loading" style={{ minHeight: "65vh" }} />
       ) : (
         <div key="view-home">
@@ -1302,7 +1313,7 @@ function StoreFooter({show,go,user}){
  ["Email","support@nova.example","M2 5h20v14H2zM2 6l10 8L22 6",""]
  ].map(([label,value,path,href])=><div key={label}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d={path}/></svg><span><strong>{label}</strong> {href?<a href={href} target={href.startsWith("http")?"_blank":undefined} rel={href.startsWith("http")?"noopener noreferrer":undefined}>{value}</a>:value}</span></div>)}
  <button onClick={()=>toggle(true)}>Chat with Nova ↗</button></div>
- <div><b>Customer Service</b>{[["Privacy","Privacy Policy"],["Terms","Terms of Service"],["Delivery","Delivery Policy"],["Payment","Payment FAQs"],["Returns","Exchange & Return Policy"]].map(([key,label])=><button key={key} onClick={()=>ask(key)}>•　{label}</button>)}</div>
+ <div><b>Customer Service</b>{[["privacy-policy","Privacy Policy"],["terms-of-service","Terms of Service"],["delivery-policy","Delivery Policy"],["payment-faqs","Payment FAQs"],["exchange-return-policy","Exchange & Return Policy"]].map(([slug,label])=><a key={slug} href={"#"+slug}>•　{label}</a>)}</div>
  <div><b>Quick links</b><button onClick={()=>{window.scrollTo({top:0,behavior:"smooth"});show("search")}}>Search</button><a href="#track" onClick={()=>toggle(false)}>Track Order</a><button onClick={()=>go("All Products")}>All Products</button><a href="#best">Best Sellers</a></div>
  <div><b>Our Brand</b>Nova Textile brings together Pakistani unstitched menswear, watches, cufflinks and fragrances. Choose your fabric by the metre or the full thaan.</div>
  </div>
