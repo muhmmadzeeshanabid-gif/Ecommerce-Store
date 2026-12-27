@@ -1064,7 +1064,7 @@ export default function Store() {
        page==="confirmed" ? <div key="view-confirmed"><Confirmation order={orders[0]} settings={storeSettings}/></div> :
        page==="track" ? <div key="view-track"><Tracking orders={orders.filter(o=>!isOrderReceived(o))} historyCount={historyOrders.length} settings={storeSettings} onMarkReceived={markOrderReceived} onOpenHistory={()=>visit("history")} onTrackFound={(found)=>{const next=[found,...orders.filter(x=>x.id!==found.id)].slice(0,20);record(next);try{localStorage.setItem("nova-orders",JSON.stringify(next))}catch{}}}/></div> :
        page==="history" ? <div key="view-history"><OrderHistoryPage orders={historyOrders} user={user}/></div> :
-       page==="search" ? <div key="view-search"><SearchPage renderCard={renderCard}/></div> :
+       page==="search" ? <div key="view-search"><SearchPage onOpenProduct={openProductDirect} onVisit={visit}/></div> :
        POLICY_SLUGS.includes(page) ? <div key={"view-"+page}><PolicyPage slug={page} settings={storeSettings}/></div> :
        page==="catalog" ? <div key="view-catalog" className="wrap" id="products"><a className="backShop" href="#products">← Back to store</a>
             {filters}
@@ -1710,56 +1710,86 @@ function Tracking({orders,historyCount,settings=DEFAULT_STORE_SETTINGS,onMarkRec
   ) : <p style={{margin:"24px 0",textAlign:"center"}}>No active orders right now. Enter your Tracking ID above to track an order.</p>}
  </section>
 }
-function SearchPage({renderCard}){
+function SearchPage({onOpenProduct,onVisit}){
  const [q,setQ]=useState("");
- const [cat,setCat]=useState("All");
  const clean=q.trim().toLowerCase();
- const results=items.filter((p)=>{
+ const prodResults=clean?items.filter((p)=>{
   if(!p?.name)return false;
-  const catOk=cat==="All"||(cat==="Unstitched"?Boolean(rates[p.i]):cat==="Sale"?Boolean(p.off):p.cat===cat);
-  if(!catOk)return false;
-  if(!clean)return true;
   const hay=[p.name,p.cat,p.shade,p.description,rates[p.i]?"unstitched fabric suit shalwar kameez":"",String(p.price||"")].filter(Boolean).join(" ").toLowerCase();
   return clean.split(/\s+/).every((word)=>hay.includes(word));
- });
+ }):[];
+ const storePages=[
+  {slug:"track",title:"Track Your Order",keywords:"track order status parcel delivery shipping"},
+  {slug:"history",title:"Order History & Invoices",keywords:"order history invoice receipt completed"},
+  {slug:"delivery-policy",title:"Delivery Policy",keywords:"delivery shipping charges free days pakistan"},
+  {slug:"payment-faqs",title:"Payment FAQs",keywords:"payment cod cash jazzcash faq invoice"},
+  {slug:"exchange-return-policy",title:"Exchange & Return Policy",keywords:"exchange return refund replace policy"},
+  {slug:"privacy-policy",title:"Privacy Policy",keywords:"privacy data policy"},
+  {slug:"terms-of-service",title:"Terms of Service",keywords:"terms service conditions policy"},
+  {slug:"bag",title:"Shopping Bag",keywords:"bag cart checkout"},
+  {slug:"wishlist",title:"My Wishlist",keywords:"wishlist saved heart favorites"},
+ ];
+ const pageResults=clean?storePages.filter((pg)=>clean.split(/\s+/).every((w)=>(pg.title+" "+pg.keywords).toLowerCase().includes(w))):[];
  return <section className="wrap searchPage">
   <div className="searchPageHead">
    <h1>Search</h1>
-   <p>Search unstitched fabrics, watches, fragrances, cufflinks, colours, or prices.</p>
-   <div className="searchPageBar">
-    <Search size={19} strokeWidth={2.1} className="searchPageIco" aria-hidden="true"/>
-    <input
-     autoFocus
-     type="search"
-     value={q}
-     onChange={(e)=>setQ(e.target.value)}
-     placeholder="Search Boski, Cotton, Karandi, Watches, Oud, Black..."
-     aria-label="Search products"
-    />
-    {q&&<button type="button" className="searchPageClear" aria-label="Clear search" onClick={()=>setQ("")}><X size={16} strokeWidth={2.2} aria-hidden="true"/></button>}
-   </div>
-   <div className="searchPageFilters">
-    {["All","Unstitched","Watches","Fragrances","Cufflinks","Sale"].map((c)=>(
-     <button key={c} type="button" className={cat===c?"active":""} onClick={()=>setCat(c)}>{c}</button>
-    ))}
-   </div>
   </div>
-  <div className="searchPageMeta">
-   <span>{clean?`Showing ${results.length} result${results.length===1?"":"s"} for "${q.trim()}"`:`Showing ${results.length} product${results.length===1?"":"s"}`}</span>
-   {!clean&&<div className="searchQuickTags">
-    <span>Try:</span>
-    {["Boski","Cotton","Karandi","Watch","Oud"].map((t)=><button key={t} type="button" onClick={()=>setQ(t)}>{t}</button>)}
-   </div>}
-  </div>
-  {results.length ? (
-   <div className="productGrid">{results.map(renderCard)}</div>
-  ) : (
-   <div className="historyEmptyBox">
-    <Search size={30} strokeWidth={1.6} aria-hidden="true"/>
-    <b>No products found</b>
-    <p>Try searching with a different fabric name, colour, or category.</p>
+  <div className="spBoxWrap">
+   <div className="spInputBox">
+    <div className="spField">
+     <span className="spFloatLabel">Search</span>
+     <input
+      autoFocus
+      type="text"
+      value={q}
+      onChange={(e)=>setQ(e.target.value)}
+      placeholder="Search products, fabrics, watches, policies..."
+      aria-label="Search"
+     />
+    </div>
+    {q&&<button type="button" className="spClearBtn" aria-label="Clear search" onClick={()=>setQ("")}><X size={14} strokeWidth={2.2} aria-hidden="true"/></button>}
+    <span className="spDivider" aria-hidden="true"/>
+    <span className="spSearchIcon" aria-hidden="true"><Search size={19} strokeWidth={1.9}/></span>
    </div>
-  )}
+   {clean&&(
+    <div className="spResultsPanel" role="region" aria-label="Search results">
+     {prodResults.length>0&&(
+      <div className="spGroup">
+       <div className="spGroupLabel">PRODUCTS</div>
+       <div className="spList">
+        {prodResults.map((p)=>{
+         const title=suitTitles[p.i]||p.name;
+         const url=p.state||!slugify(p.name)?"#item-"+p.i:"#product/"+slugify(p.name);
+         return <a key={p.i} href={url} className="spRow" onClick={(e)=>{e.preventDefault();onOpenProduct(p,url)}}>
+          <div className="spThumb"><Photo i={p.i}/></div>
+          <div className="spRowText">
+           <b>{title}</b>
+           <small>{rates[p.i]?"Unstitched":p.cat}{p.shade?" · "+p.shade:""}</small>
+          </div>
+          <span className="spRowPrice">{money(p.price)}</span>
+         </a>;
+        })}
+       </div>
+      </div>
+     )}
+     {pageResults.length>0&&(
+      <div className="spGroup">
+       <div className="spGroupLabel">PAGES</div>
+       <div className="spList">
+        {pageResults.map((pg)=>(
+         <a key={pg.slug} href={"#"+pg.slug} className="spPageRow" onClick={(e)=>{e.preventDefault();onVisit(pg.slug)}}>
+          <b>{pg.title}</b>
+         </a>
+        ))}
+       </div>
+      </div>
+     )}
+     {prodResults.length===0&&pageResults.length===0&&(
+      <div className="spEmpty">No results found for “{q.trim()}”. Try another keyword.</div>
+     )}
+    </div>
+   )}
+  </div>
  </section>;
 }
 function downloadReceiptInvoice(order, user) {
