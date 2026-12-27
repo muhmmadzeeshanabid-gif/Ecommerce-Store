@@ -20,6 +20,7 @@ import {
   ReceiptText,
   Search,
   Send,
+  Share2,
   ShoppingBag,
   Truck,
   User,
@@ -365,7 +366,8 @@ function Product({ p, quick, add, liked, like }) {
     [l, length] = useState(0),
     [q, quantity] = useState(1),
     [v, view] = useState(0),
-    [zoom, change] = useState(false);
+    [zoom, change] = useState(false),
+    [shared, setShared] = useState(false);
   const colourName=p.shade||colours[i-15]||shades[c];
   const options = rates[i],
     price = options?.[l] ?? p.price,
@@ -379,11 +381,53 @@ function Product({ p, quick, add, liked, like }) {
           ? "100 ml"
           : "One size",
     };
+  const lowerName=String(name||"").toLowerCase();
+  const fabricType=/boski/.test(lowerName)?"Premium Boski":/karandi/.test(lowerName)?"Winter Karandi":/khaddar/.test(lowerName)?"Winter Khaddar":/wool|lawrencepur/.test(lowerName)?"Premium Wool":/linen/.test(lowerName)?"Pure Linen":/cotton/.test(lowerName)?"Egyptian Cotton":/suiting|gravity|gpt/.test(lowerName)?"Wrinkle-Free Wash & Wear":"Premium Wash & Wear";
+  const seasonLabel=/karandi|khaddar|wool|lawrencepur/.test(lowerName)?"Winter":/linen|cotton/.test(lowerName)?"Summer":"For All Seasons";
+  const detailRows=options?[
+    ["Color",colourName],
+    ["Fabric",fabricType],
+    ["Fabric Length",lengths[l].replace(" m"," meter")],
+    ["Wear Type","Formal & Everyday"],
+    ["Fit Type","Unstitched (Tailor to Fit)"],
+    ["Product Category","Unstitched Kameez Shalwar"],
+    ["Season",seasonLabel],
+  ]:p.cat==="Watches"?[
+    ["Color / Finish",colourName||"Steel"],
+    ["Category","Luxury Mens Watch"],
+    ["Movement","Precision Quartz"],
+    ["Packaging","Signature Nova Textile Box"],
+    ["Season","For All Seasons"],
+  ]:p.cat==="Fragrances"?[
+    ["Volume","100 ml Eau de Parfum"],
+    ["Category","Luxury Fragrance"],
+    ["Longevity","Long-Lasting Formula"],
+    ["Packaging","Signature Gift Box"],
+    ["Season","For All Seasons"],
+  ]:[
+    ["Finish",colourName||"Polished Metallic"],
+    ["Category","Mens Cufflinks"],
+    ["Wear Type","Formal & Festive"],
+    ["Packaging","Signature Presentation Box"],
+    ["Season","For All Seasons"],
+  ];
+  async function handleShare(){
+    const shareUrl=typeof window!=="undefined"?window.location.href:"https://nova-textile.vercel.app";
+    try{
+      if(navigator.share){
+        await navigator.share({title:name+" | Nova Textile",text:`Check out ${name} at Nova Textile — ${money(price)}`,url:shareUrl});
+        return;
+      }
+      await navigator.clipboard?.writeText(shareUrl);
+      setShared(true);
+      setTimeout(()=>setShared(false),2500);
+    }catch{}
+  }
   return (
     <div id="product">
       <div className={quick ? "" : "layout"}>
         {!quick && (
-          <div>
+          <div className="pdpMediaCol">
             <div
               className={"large " + (zoom ? "zoom" : "")}
               onClick={() => change(!zoom)}
@@ -414,7 +458,7 @@ function Product({ p, quick, add, liked, like }) {
             )}
           </div>
         )}
-        <div>
+        <div className="pdpInfoCol">
           <h1>{name}</h1>
           <span className="stars">★★★★★</span> {p.rating} / 5
           <h3 aria-live="polite">{money(price)}</h3>
@@ -466,27 +510,44 @@ function Product({ p, quick, add, liked, like }) {
             )}
           </div>}
           {!quick&&<button className="wishText" onClick={like} aria-pressed={liked}><Icon name="wishlist"/>{liked?"Saved to wishlist":"Save to wishlist"}</button>}
-          <div className="aboutItem">
-            <h3>{options?"About this suit":"Product details"}</h3>
-            <p>{p.description || (p.photos?.length ? name : "") || ({
-             0:"A relaxed linen shalwar kameez with a clean band collar and a straight cut. For the look shown, ask your tailor for a short button placket and a loose shalwar.",
-             4:"A cotton suit suited to everyday wear. The simple neckline and straight sleeves keep the focus on the fabric. Pair it with a matching shalwar.",
-             6:"A classic blended fabric for a tailored shalwar kameez. Try a stand collar and neatly finished cuffs for a more formal look.",
-             1:"A deep green dial and a steel bracelet pair well with ivory and navy cuffs.",
-             2:"Noir Eau de Parfum comes in a 100 ml bottle with a dark, understated finish.",
-             5:"Polished frames surround dark onyx centres. Designed for shirts and kameez with double cuffs.",
-             10:"Warm amber, smoky oud and soft woody notes in a 100 ml bottle."
-             ,15:"A warm brown wash-and-wear fabric for an everyday shalwar kameez. A band collar complements the deep mocha tone.",
-             16:"Black karandi with a textured finish. Keep the stitching tonal for a clean evening look.",
-             17:"A subtle woven pattern gives this charcoal fabric depth. Try a straight kameez with a narrow placket.",
-             18:"A rich wine shade for a winter khaddar suit. Pair a relaxed cut with simple cuffs.",
-             19:"A deep blue chronograph dial framed by a polished steel bracelet.",
-             20:"Brushed gold rectangular cufflinks to pair with ivory or dark cuffs.",
-             21:"An ivory dial and brown leather strap for everyday wear.",
-             22:"Azure Eau de Parfum in a cobalt blue 100 ml bottle.",
-             23:"Round pearl-tone cufflinks with a silver finish for formal occasions."
-            })[i]}</p>
-            {options&&<p>Unstitched fabric only · {colourName} · {lengths[l]}. Stitching and accessories are not included.</p>}
+          <div className="pdpDetailsBlock">
+            <p className="pdpLead">
+              {options
+                ? `Crafted for refined Pakistani menswear, this ${name} reflects Nova Textile's signature attention to weave, fall, and everyday elegance—designed to make you stand out at every gathering.`
+                : `Curated by Nova Textile with timeless craftsmanship and modern finishing, ${name} brings understated elegance to every formal and everyday look.`}
+            </p>
+            <p className="pdpDesc">
+              {p.description || ({
+                0:"A relaxed linen shalwar kameez fabric with a breathable weave and crisp drape. Ideal for a clean band collar, short button placket, and a classic straight cut.",
+                4:"A soft, refined cotton fabric tailored for all-day comfort. Its smooth finish pairs effortlessly with a simple neckline, straight sleeves, and a matching shalwar.",
+                6:"A classic blended fabric woven for structure and crease resistance. Pairs well with a stand collar, neatly finished cuffs, and formal tailoring.",
+                1:"A deep green dial framed by a polished stainless steel bracelet that pairs effortlessly with ivory, black, and navy attire.",
+                2:"Noir Eau de Parfum comes in a 100 ml flacon with a dark, understated finish and rich evening notes.",
+                5:"Polished metallic frames surrounding dark onyx centres, designed for formal shirts and kameez with double cuffs.",
+                10:"Warm amber, smoky oud, and soft woody notes blended in a long-lasting 100 ml Eau de Parfum.",
+                15:"A warm mocha wash-and-wear fabric with an effortless drape for everyday shalwar kameez. Complements a crisp band collar and tonal buttons.",
+                16:"Black karandi with a rich textured finish tailored for cooler evenings. Keep the stitching tonal for a refined winter silhouette.",
+                17:"A subtle woven charcoal pattern that lends depth and poise. Works beautifully with a straight kameez and narrow placket.",
+                18:"A deep merlot winter khaddar fabric offering warmth with a structured fall. Pair with a relaxed cut and clean cuffs.",
+                19:"A deep blue chronograph dial framed by a brushed and polished steel bracelet for everyday sophistication.",
+                20:"Brushed gold rectangular cufflinks crafted to elevate ivory, charcoal, or dark formal cuffs.",
+                21:"An ivory dial paired with a stitched brown leather strap for timeless daily wear.",
+                22:"Azure Eau de Parfum in a cobalt blue 100 ml bottle with crisp aquatic and citrus accords.",
+                23:"Round pearl-tone cufflinks with a sleek silver finish crafted for formal occasions."
+              })[i] || (options ? `Woven from ${fabricType.toLowerCase()} in a rich ${colourName.toLowerCase()} tone, offering a graceful fall and lasting comfort. Stitched look is shown for reference; only unstitched fabric (${lengths[l]}) is included.` : `Crafted to Nova Textile quality standards with premium materials and signature presentation packaging.`)}
+            </p>
+            <div className="pdpSpecs">
+              <h4>Product Details:</h4>
+              <ul>
+                {detailRows.map(([k,val])=><li key={k}><b>{k}:</b> <span>{val}</span></li>)}
+              </ul>
+            </div>
+            {!quick&&(
+              <button type="button" className="pdpShareBtn" onClick={handleShare}>
+                <Share2 size={16} strokeWidth={2} aria-hidden="true"/>
+                <span>{shared?"Link copied ✓":"Share"}</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
