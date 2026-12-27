@@ -1343,16 +1343,25 @@ function StoreFooter({show,go,user}){
  ].map(([name,d])=><svg key={name} role="img" aria-label={name} viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" strokeWidth="1.8"><path d={d}/></svg>)}</div>
  <div className="payments" title="Payment preview"><span className="mc"><i/>Mastercard</span><span className="cod">CASH ON<br/>DELIVERY</span><span className="bank">BANK<br/>TRANSFER</span><span className="visa">VISA</span></div>© 2026 Nova Textile · Pakistan · PKR</div>
  </footer>
- {hint&&!open&&<div className="chatHelloWrap">
-   <button type="button" className="chatHelloPill" onClick={()=>ask("Hello")}>
-     <span>Hello! 👋</span>
-   </button>
-   <button type="button" className="chatHelloDismiss" onClick={()=>showHint(false)} aria-label="Dismiss hello greeting">
-     <X size={12} strokeWidth={2.4} aria-hidden="true"/>
-   </button>
+ {hint&&!open&&<div className="chatPromptStack">
+   <div className="chatGreetCard">
+     <span>👋 Hi! How can we help?</span>
+     <button type="button" className="chatGreetClose" onClick={()=>showHint(false)} aria-label="Dismiss greeting">
+       <X size={13} strokeWidth={2.4} aria-hidden="true"/>
+     </button>
+   </div>
+   <div className="chatQuickList">
+     {[
+       ["I have a question","Hello"],
+       ["Delivery & charges","Delivery"],
+       ["Track my order","Track order"],
+       ["Explore fabrics & sale","Sale"],
+     ].map(([label,q])=><button type="button" key={label} className="chatQuickChip" onClick={()=>ask(q)}>{label}</button>)}
+   </div>
  </div>}
  <button type="button" className="novaChat" aria-label="Chat with Nova" aria-expanded={open} onClick={()=>{showHint(false);toggle(!open)}}>
    <MessageCircle size={25} strokeWidth={2} aria-hidden="true"/>
+   {hint&&!open&&<span className="chatUnreadDot" aria-hidden="true">1</span>}
  </button>
  {open&&<aside className="chatBox">
   <div className="chatHead">
