@@ -4033,8 +4033,8 @@ footer.novaFoot .footChatLink:hover{color:#000!important;font-weight:600!importa
 .searchPageHead{margin:0 0 22px;text-align:center}
 .searchPageHead h1{margin:0}
 .spBoxWrap{width:100%}
-.spInputBox{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #171715;padding:8px 14px 8px 18px;transition:box-shadow .15s}
-.spInputBox:focus-within{box-shadow:0 6px 24px rgba(0,0,0,.08)}
+.spInputBox{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #171715;border-radius:16px;padding:10px 16px 10px 20px;box-shadow:0 4px 18px rgba(0,0,0,.04);transition:box-shadow .15s}
+.spInputBox:focus-within{box-shadow:0 6px 24px rgba(0,0,0,.09)}
 .spField{display:flex;flex-direction:column;flex:1;min-width:0}
 .spFloatLabel{font-size:11px;font-weight:500;color:#6b6b64;line-height:1.1;margin-bottom:2px}
 .spField input{border:0!important;background:transparent!important;padding:2px 0!important;font-size:16px!important;color:#171715!important;outline:none!important;width:100%}
@@ -4042,7 +4042,7 @@ footer.novaFoot .footChatLink:hover{color:#000!important;font-weight:600!importa
 .spClearBtn:hover{background:#f3f2ee;color:#000}
 .spDivider{width:1px;height:26px;background:#dcdad3;flex:none}
 .spSearchIcon{display:grid;place-items:center;color:#171715;padding:0 4px;flex:none}
-.spResultsPanel{background:#fff;border:1px solid #e2e0da;border-top:0;box-shadow:0 16px 40px rgba(0,0,0,.08);max-height:540px;overflow-y:auto}
+.spResultsPanel{background:#fff;border:1px solid #e2e0da;border-radius:16px;margin-top:10px;box-shadow:0 16px 40px rgba(0,0,0,.08);max-height:540px;overflow-y:auto}
 .spGroup{padding:14px 20px 10px}
 .spGroup+.spGroup{border-top:1px solid #efede7}
 .spGroupLabel{font-size:11.5px;font-weight:600;letter-spacing:.12em;color:#73736b;padding-bottom:10px;border-bottom:1px solid #efede7;margin-bottom:6px}

@@ -381,12 +381,6 @@ function Product({ p, quick, add, liked, like }) {
     };
   return (
     <div id="product">
-      {!quick && (
-        <div className="path">
-          <a href="#catalog">← All Products</a> /{" "}
-          {options ? "Unstitched" : p.cat}
-        </div>
-      )}
       <div className={quick ? "" : "layout"}>
         {!quick && (
           <div>
@@ -1066,7 +1060,7 @@ export default function Store() {
        page==="history" ? <div key="view-history"><OrderHistoryPage orders={historyOrders} user={user}/></div> :
        page==="search" ? <div key="view-search"><SearchPage onOpenProduct={openProductDirect} onVisit={visit}/></div> :
        POLICY_SLUGS.includes(page) ? <div key={"view-"+page}><PolicyPage slug={page} settings={storeSettings}/></div> :
-       page==="catalog" ? <div key="view-catalog" className="wrap" id="products"><a className="backShop" href="#products">← Back to store</a>
+       page==="catalog" ? <div key="view-catalog" className="wrap" id="products">
             {filters}
             <div id="grid" className="productGrid">
               {list.map(renderCard)}
@@ -1560,7 +1554,6 @@ function Checkout({lines,submit,direct,user,settings=DEFAULT_STORE_SETTINGS}){
    });
  }
  return <section className="wrap orderPage">
-  <a href={direct?"#item-"+items.find(p=>p.name===direct.name)?.i:"#bag"}>← {direct?"Back to product":"Shopping bag"}</a>
   <h1>Checkout</h1>
   <p className="previewNote">Estimated delivery: {settings.delivery_eta || "3 to 7 working days"} across Pakistan once accepted by {settings.store_name || "Nova Textile"}.</p>
   <form className="orderGrid" onSubmit={place} autoComplete="off" noValidate>
