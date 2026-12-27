@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import {items,lengths} from "../catalog";
 import {apply,seed} from "../products";
 import {supabase} from "../supabase";
@@ -74,9 +74,9 @@ export default function Inventory({ui}){
     if(!name||list.some(p=>p.i!==f.i&&p.name.toLowerCase()===name.toLowerCase()))throw Error("Choose a unique product name.");
     if(base.some(n=>!Number.isSafeInteger(n)||n<1)||!Number.isInteger(off)||off<0||off>99)throw Error("Check all prices and the discount.");
     const photos=f.photos.slice();
-    if(photos.length+f.files.length>8)throw Error("Choose up to eight photos.");
     if(!photos.length&&!f.files.length&&(f.i==null||items[f.i]?.photos?.length||f.i>=1000))throw Error("Add at least one product photo.");
-    for(const file of f.files){
+    for(const item of f.files){
+     const file=item?.file||item;
      if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5242880)throw Error("Choose JPG, PNG or WebP files up to 5 MB each.");
      const bucket=supabase.storage.from("nova-products"),path=crypto.randomUUID()+"."+file.type.split("/")[1];
      const {error}=await bucket.upload(path,file);
@@ -132,8 +132,22 @@ export default function Inventory({ui}){
  <div className="nt-pair"><label>Category<select value={form.cat} onChange={e=>patch("cat",e.target.value)}>{cats.map(c=><option key={c}>{c}</option>)}</select></label>
  <label>Colour<input required={form.cat==="Clothing"} value={form.shade} onChange={e=>patch("shade",e.target.value)}/></label></div>
  <label>Description<textarea rows="3" maxLength={3000} value={form.description} onChange={e=>patch("description",e.target.value)}/></label>
- <div className="nt-gallery">{form.photos.map((url,i)=><button type="button" key={url} aria-label={"Remove photo "+(i+1)} onClick={()=>patch("photos",form.photos.filter((_,j)=>i!==j))}><img alt="" src={url}/>×</button>)}</div>
- <label>Photos · JPG, PNG, WebP · 5 MB each<input type="file" accept="image/png,image/webp,image/jpeg" multiple onChange={e=>patch("files",Array.from(e.target.files))}/></label>
+ <div className="nt-gallery">
+  {form.photos.map((url,i)=><button type="button" key={"saved-"+url+"-"+i} aria-label={"Remove photo "+(i+1)} onClick={()=>patch("photos",form.photos.filter((_,j)=>i!==j))}><img alt="" src={url}/>×</button>)}
+  {form.files.map((item,i)=><button type="button" key={"new-"+item.id} aria-label={"Remove new photo "+(i+1)} onClick={()=>{try{URL.revokeObjectURL(item.preview)}catch{}patch("files",form.files.filter((_,j)=>i!==j))}}><img alt="" src={item.preview}/>×</button>)}
+ </div>
+ <div className="nt-photo-upload-box">
+  <label className="nt-photo-add-btn">
+   <Plus size={15} strokeWidth={2.2} aria-hidden="true"/>
+   <span>Add Photos ({form.photos.length + form.files.length} added)</span>
+   <input type="file" hidden accept="image/png,image/webp,image/jpeg" multiple onChange={e=>{
+    const picked=Array.from(e.target.files||[]).map(file=>({id:crypto.randomUUID(),file,preview:URL.createObjectURL(file)}));
+    e.target.value="";
+    if(picked.length)edit(old=>({...old,files:[...(old.files||[]),...picked]}));
+   }}/>
+  </label>
+  <small>Select multiple images or click again to add more · JPG, PNG, WebP · 5 MB each (No limit)</small>
+ </div>
  <div className="nt-pair">{(form.cat==="Clothing"?lengths:["Regular price"]).map((label,i)=>{
  const cloth=form.cat==="Clothing",value=cloth?form.base[i]:form.original;
  return <label key={label}>{label} · PKR<input type="number" min="1" required value={value??""} onChange={e=>{if(!cloth)return patch("original",e.target.value);const next=form.base.slice();next[i]=e.target.value;patch("base",next)}}/>{value&&+form.off>0?<small>Sale {money(price(+value,form.off))}</small>:null}</label>

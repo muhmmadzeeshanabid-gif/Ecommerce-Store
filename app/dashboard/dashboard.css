@@ -457,3 +457,7 @@
  #ntdesk .mini .nt-view-store-btn{padding:11px 0!important}
  #ntdesk .mini .nt-view-store-ext{display:none!important}
 }
+
+#ntdesk .nt-photo-upload-box{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+#ntdesk .nt-photo-add-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;width:fit-content!important;height:38px!important;padding:0 14px!important;margin:0!important;border-radius:9px!important;border:1px dashed var(--accent)!important;background:var(--tint)!important;color:var(--ink)!important;font-size:13px!important;font-weight:600!important;cursor:pointer;transition:opacity .15s}
+#ntdesk .nt-photo-add-btn:hover{opacity:.88}

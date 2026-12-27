@@ -511,8 +511,8 @@ function Card({ p, save, saved, onOpen }) {
     <div>
       <div className="outfit">
         <a href={url} aria-label={title} onClick={handleOpen}><Photo i={i}/></a>
-        <button className="heart" aria-label={"Save " + name} onClick={save}>
-          {saved ? "♥" : "♡"}
+        <button type="button" className={"heart" + (saved ? " saved" : "")} aria-label={saved ? "Remove " + name + " from wishlist" : "Save " + name} aria-pressed={saved} onClick={save}>
+          <Heart size={18} strokeWidth={2} aria-hidden="true" />
         </button>
         {p.stock===false?<span className="badge">Out of stock</span>:off && <span className="badge">Sale</span>}
       </div>

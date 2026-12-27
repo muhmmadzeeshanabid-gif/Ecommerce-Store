@@ -3889,3 +3889,20 @@ img.fabricPhoto {
 .chatSendBtn{width:40px!important;height:40px!important;border-radius:50%!important;background:#171715!important;color:#fff!important;display:grid!important;place-items:center!important;padding:0!important;flex:none;transition:opacity .15s,transform .12s}
 .chatSendBtn:disabled{opacity:.38;cursor:not-allowed}
 .chatSendBtn:hover:not(:disabled){opacity:.9;transform:scale(1.04)}
+
+/* === Heart / Wishlist Fill & Pop Animation === */
+@keyframes ntHeartPop{
+ 0%{transform:scale(1)}
+ 38%{transform:scale(1.28)}
+ 70%{transform:scale(.92)}
+ 100%{transform:scale(1)}
+}
+.outfit .heart{display:grid!important;place-items:center!important;width:36px!important;height:36px!important;padding:0!important;border-radius:50%!important;background:rgba(255,255,255,.92)!important;color:#171715!important;box-shadow:0 2px 10px rgba(0,0,0,.1);transition:transform .22s cubic-bezier(.22,1,.36,1),background .2s,box-shadow .2s!important}
+.outfit .heart svg{fill:transparent;stroke:currentColor;transition:fill .25s ease,stroke .25s ease,transform .22s cubic-bezier(.22,1,.36,1)}
+.outfit .heart:hover{background:#fff!important;transform:scale(1.1);box-shadow:0 4px 14px rgba(225,29,72,.22);opacity:1!important}
+.outfit .heart:hover svg{fill:#e11d48;stroke:#e11d48;transform:scale(1.06)}
+.outfit .heart.saved{background:#fff!important;color:#e11d48!important}
+.outfit .heart.saved svg{fill:#e11d48;stroke:#e11d48;animation:ntHeartPop .36s cubic-bezier(.22,1,.36,1)}
+.wishText svg{fill:transparent;stroke:currentColor;transition:fill .25s ease,stroke .25s ease,transform .22s cubic-bezier(.22,1,.36,1)}
+.wishText:hover svg{fill:#e11d48;stroke:#e11d48;transform:scale(1.12)}
+.wishText[aria-pressed="true"] svg{fill:#e11d48;stroke:#e11d48;animation:ntHeartPop .36s cubic-bezier(.22,1,.36,1)}
