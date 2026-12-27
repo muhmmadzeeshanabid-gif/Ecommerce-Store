@@ -4020,3 +4020,30 @@ footer.novaFoot .footChatLink:hover{color:#000!important;font-weight:600!importa
 .siteHead.floating nav.expanded .navDrop button{color:#171715!important;text-shadow:none!important}
 .siteHead.floating nav.expanded .navSale{color:#b80022!important;text-shadow:none!important}
 .siteHead nav.expanded{box-shadow:0 14px 34px rgba(0,0,0,.14);border-top:1px solid #eceae4}
+
+/* === Bold Unified Page Headings & Dedicated #search Page === */
+.policyHead h1,
+.shopping h1,
+.orderPage h1,
+.historyPageHead h1,
+.trackPageHead h1,
+.searchPageHead h1{font-family:var(--font-heading),"Poppins",sans-serif!important;font-size:clamp(34px,4.2vw,52px)!important;font-weight:800!important;letter-spacing:-.025em!important;line-height:1.12!important;color:#121212!important}
+
+.searchPage{max-width:1320px;margin:0 auto;padding-top:34px;padding-bottom:72px}
+.searchPageHead{max-width:720px;margin:0 auto 30px;text-align:center}
+.searchPageHead h1{margin:0 0 8px}
+.searchPageHead p{margin:0 auto 22px;font-size:15.5px;color:#5c5c56;max-width:52ch}
+.searchPageBar{position:relative;display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #d9d7d0;border-radius:999px;padding:6px 14px 6px 18px;box-shadow:0 4px 18px rgba(0,0,0,.04);transition:border-color .15s,box-shadow .15s}
+.searchPageBar:focus-within{border-color:#171715;box-shadow:0 6px 22px rgba(0,0,0,.08)}
+.searchPageIco{color:#666;flex:none}
+.searchPageBar input{flex:1;min-width:0;border:0!important;background:transparent!important;padding:8px 0!important;font-size:16px!important;color:#171715!important;outline:none!important}
+.searchPageClear{width:30px;height:30px;border-radius:50%;background:#f3f2ee;color:#333;display:grid;place-items:center;padding:0;flex:none}
+.searchPageClear:hover{background:#e5e3dc;color:#000}
+.searchPageFilters{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:16px}
+.searchPageFilters button{padding:7px 16px;border-radius:999px;border:1px solid #e2e0da;background:#fff;color:#444;font-size:13.5px;font-weight:600;transition:all .15s}
+.searchPageFilters button:hover{border-color:#171715;color:#171715;opacity:1}
+.searchPageFilters button.active{background:#171715;border-color:#171715;color:#fff}
+.searchPageMeta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid #eceae4;font-size:14px;color:#5c5c56}
+.searchQuickTags{display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap}
+.searchQuickTags button{padding:4px 11px;border-radius:999px;background:#f5f4f0;color:#262624;font-size:12.5px;font-weight:600;border:1px solid #e6e4de}
+.searchQuickTags button:hover{background:#171715;color:#fff;border-color:#171715;opacity:1}

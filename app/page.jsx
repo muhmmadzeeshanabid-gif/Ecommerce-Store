@@ -719,7 +719,7 @@ export default function Store() {
         show("");
         return;
       }
-      const dest=["#bag","#wishlist","#catalog","#checkout","#confirmed","#track","#history",...POLICY_SLUGS.map(s=>"#"+s)].includes(hash)?hash.slice(1):"";
+      const dest=["#bag","#wishlist","#catalog","#checkout","#confirmed","#track","#history","#search",...POLICY_SLUGS.map(s=>"#"+s)].includes(hash)?hash.slice(1):"";
       setPage(dest);setOpenNav("");toggle(false);
       open(p?.name ? p : null);
       show("");
@@ -757,6 +757,8 @@ export default function Store() {
       title = "Track Your Order | Nova Textile";
     } else if (page === "history") {
       title = "Order History & Invoices | Nova Textile";
+    } else if (page === "search") {
+      title = "Search Products | Nova Textile";
     } else if (POLICY_SLUGS.includes(page)) {
       const titles = {
         "privacy-policy": "Privacy Policy | Nova Textile",
@@ -1062,6 +1064,7 @@ export default function Store() {
        page==="confirmed" ? <div key="view-confirmed"><Confirmation order={orders[0]} settings={storeSettings}/></div> :
        page==="track" ? <div key="view-track"><Tracking orders={orders.filter(o=>!isOrderReceived(o))} historyCount={historyOrders.length} settings={storeSettings} onMarkReceived={markOrderReceived} onOpenHistory={()=>visit("history")} onTrackFound={(found)=>{const next=[found,...orders.filter(x=>x.id!==found.id)].slice(0,20);record(next);try{localStorage.setItem("nova-orders",JSON.stringify(next))}catch{}}}/></div> :
        page==="history" ? <div key="view-history"><OrderHistoryPage orders={historyOrders} user={user}/></div> :
+       page==="search" ? <div key="view-search"><SearchPage renderCard={renderCard}/></div> :
        POLICY_SLUGS.includes(page) ? <div key={"view-"+page}><PolicyPage slug={page} settings={storeSettings}/></div> :
        page==="catalog" ? <div key="view-catalog" className="wrap" id="products"><a className="backShop" href="#products">← Back to store</a>
             {filters}
@@ -1091,7 +1094,7 @@ export default function Store() {
         <section className="wrap relatedItems"><h2>You May Also Like</h2>
           <div className="productGrid">{items.filter(p=>p.name&&p.i!==current.i).sort((a,b)=>Number(b.cat===current.cat)-Number(a.cat===current.cat)).slice(0,4).map(renderCard)}</div>
         </section></div>
-      ) : (!routeReady || (typeof window !== "undefined" && /^#(item-\d+|product\/|collection\/|bag$|wishlist$|catalog$|checkout$|confirmed$|track$|history$|privacy-policy$|terms-of-service$|delivery-policy$|payment-faqs$|exchange-return-policy$)/i.test(window.location.hash))) ? (
+      ) : (!routeReady || (typeof window !== "undefined" && /^#(item-\d+|product\/|collection\/|bag$|wishlist$|catalog$|checkout$|confirmed$|track$|history$|search$|privacy-policy$|terms-of-service$|delivery-policy$|payment-faqs$|exchange-return-policy$)/i.test(window.location.hash))) ? (
         <div key="view-loading" style={{ minHeight: "65vh" }} />
       ) : (
         <div key="view-home">
@@ -1319,7 +1322,7 @@ function StoreFooter({show,go,user,openSearch}){
  ].map(([label,value,path,href])=><div className="contactRow" key={label}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d={path}/></svg><span><strong>{label}</strong> {href?<a className="footUnderline" href={href} target={href.startsWith("http")?"_blank":undefined} rel={href.startsWith("http")?"noopener noreferrer":undefined}>{value}</a>:<span className="contactVal">{value}</span>}</span></div>)}
  <button type="button" className="footChatLink" onClick={()=>toggle(true)}>Chat with Nova</button></div>
  <div className="footPolicyCol"><b>Customer Service</b><ul>{[["privacy-policy","Privacy Policy"],["terms-of-service","Terms of Service"],["delivery-policy","Delivery Policy"],["payment-faqs","Payment FAQs"],["exchange-return-policy","Exchange & Return Policy"]].map(([slug,label])=><li key={slug}><a className="footUnderline" href={"#"+slug}>{label}</a></li>)}</ul></div>
- <div><b>Quick links</b><button onClick={()=>{if(openSearch)openSearch();else{window.scrollTo({top:0,behavior:"smooth"});show("search")}}}>Search</button><a href="#track" onClick={()=>toggle(false)}>Track Order</a><button onClick={()=>go("All Products")}>All Products</button><a href="#best">Best Sellers</a></div>
+ <div><b>Quick links</b><a href="#search" onClick={()=>toggle(false)}>Search</a><a href="#track" onClick={()=>toggle(false)}>Track Order</a><button onClick={()=>go("All Products")}>All Products</button><a href="#best">Best Sellers</a></div>
  <div><b>Our Brand</b>Nova Textile brings together Pakistani unstitched menswear, watches, cufflinks and fragrances. Choose your fabric by the metre or the full thaan.</div>
  </div>
  <div className="subscribe">
@@ -1706,6 +1709,58 @@ function Tracking({orders,historyCount,settings=DEFAULT_STORE_SETTINGS,onMarkRec
     </div>
   ) : <p style={{margin:"24px 0",textAlign:"center"}}>No active orders right now. Enter your Tracking ID above to track an order.</p>}
  </section>
+}
+function SearchPage({renderCard}){
+ const [q,setQ]=useState("");
+ const [cat,setCat]=useState("All");
+ const clean=q.trim().toLowerCase();
+ const results=items.filter((p)=>{
+  if(!p?.name)return false;
+  const catOk=cat==="All"||(cat==="Unstitched"?Boolean(rates[p.i]):cat==="Sale"?Boolean(p.off):p.cat===cat);
+  if(!catOk)return false;
+  if(!clean)return true;
+  const hay=[p.name,p.cat,p.shade,p.description,rates[p.i]?"unstitched fabric suit shalwar kameez":"",String(p.price||"")].filter(Boolean).join(" ").toLowerCase();
+  return clean.split(/\s+/).every((word)=>hay.includes(word));
+ });
+ return <section className="wrap searchPage">
+  <div className="searchPageHead">
+   <h1>Search</h1>
+   <p>Search unstitched fabrics, watches, fragrances, cufflinks, colours, or prices.</p>
+   <div className="searchPageBar">
+    <Search size={19} strokeWidth={2.1} className="searchPageIco" aria-hidden="true"/>
+    <input
+     autoFocus
+     type="search"
+     value={q}
+     onChange={(e)=>setQ(e.target.value)}
+     placeholder="Search Boski, Cotton, Karandi, Watches, Oud, Black..."
+     aria-label="Search products"
+    />
+    {q&&<button type="button" className="searchPageClear" aria-label="Clear search" onClick={()=>setQ("")}><X size={16} strokeWidth={2.2} aria-hidden="true"/></button>}
+   </div>
+   <div className="searchPageFilters">
+    {["All","Unstitched","Watches","Fragrances","Cufflinks","Sale"].map((c)=>(
+     <button key={c} type="button" className={cat===c?"active":""} onClick={()=>setCat(c)}>{c}</button>
+    ))}
+   </div>
+  </div>
+  <div className="searchPageMeta">
+   <span>{clean?`Showing ${results.length} result${results.length===1?"":"s"} for "${q.trim()}"`:`Showing ${results.length} product${results.length===1?"":"s"}`}</span>
+   {!clean&&<div className="searchQuickTags">
+    <span>Try:</span>
+    {["Boski","Cotton","Karandi","Watch","Oud"].map((t)=><button key={t} type="button" onClick={()=>setQ(t)}>{t}</button>)}
+   </div>}
+  </div>
+  {results.length ? (
+   <div className="productGrid">{results.map(renderCard)}</div>
+  ) : (
+   <div className="historyEmptyBox">
+    <Search size={30} strokeWidth={1.6} aria-hidden="true"/>
+    <b>No products found</b>
+    <p>Try searching with a different fabric name, colour, or category.</p>
+   </div>
+  )}
+ </section>;
 }
 function downloadReceiptInvoice(order, user) {
   const subtotal = order.lines.reduce((s, l) => s + l.price * l.q, 0);
