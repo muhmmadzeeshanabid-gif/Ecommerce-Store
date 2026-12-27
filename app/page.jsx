@@ -14,6 +14,7 @@ import {
   Mail,
   MapPin,
   Menu,
+  MessageCircle,
   Package,
   Receipt,
   ReceiptText,
@@ -1218,6 +1219,7 @@ function Looks({reels}){
 }
 
 const help={
+ "Hello":"Salam! Welcome to Nova Textile 👋 How can I help you today? Ask about fabrics, watches, perfumes, delivery, payment, or order tracking!\n\nاردو: السلام علیکم! نووا ٹیکسٹائل میں خوش آمدید — کپڑے، گھڑیاں، پرفیوم، ڈلیوری یا آرڈر کے بارے میں کچھ بھی پوچھیں!",
  "Delivery":"• Nationwide delivery across Pakistan in 3–7 working days.\n• Free delivery on orders above Rs. 5,000 (Rs. 250 standard fee below Rs. 5,000).\n\nاردو: پورے پاکستان میں 3 سے 7 ورکنگ دن میں ڈلیوری۔ Rs. 5,000 سے زائد آرڈر پر ڈلیوری بالکل مفت ہے۔",
  "Track order":"• Every order gets a unique Tracking ID (e.g. NT-XXXX-XXXX).\n• Open Track Order from the top bar to see live status: Accepted → Processing → Dispatched → Out for Delivery → Delivered.\n\nاردو: ہر آرڈر کی الگ ٹریکنگ آئی ڈی ملتی ہے۔ اوپر Track Order آئیکن سے اپنا آرڈر لائیو ٹریک کریں۔",
  "Returns":"• Easy 7-day Exchange & Return policy on unused, uncut fabrics & sealed items.\n• Damaged or wrong item? Nova Textile covers 100% return shipping. WhatsApp: +92 310 8289013.\n\nاردو: 7 دن کے اندر آسان تبدیلی اور واپسی کی سہولت (ان سلا کپڑا غیر کٹا اور اصل پیکنگ میں ہونا ضروری ہے)۔",
@@ -1226,6 +1228,7 @@ const help={
  "Terms":"• All prices are in PKR. Stitched photos are for styling reference; unstitched suits include fabric only.\n\nاردو: تمام قیمتیں PKR میں ہیں۔ سلے ہوئے سوٹ کی تصاویر صرف ریفرنس کے لیے ہیں، آرڈر میں ان سلا کپڑا شامل ہوتا ہے۔"
 };
 const topics=[
+ ["Hello","hello hi hey salam assalam salaam aoa سلام"],
  ["Delivery","shipping delivery parcel courier charges free kitny din kab milega pohanchay ڈلیوری"],
  ["Track order","tracking status track order kahan mera ٹریک"],
  ["Payment","payment cod cash pay paisay invoice ادائیگی پیسے"],
@@ -1307,15 +1310,15 @@ function StoreFooter({show,go,user}){
  ["Cash on Delivery","Preview checkout","M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3"]
  ].map(([a,b,d])=><div key={a}><svg viewBox="0 0 24 24"><path d={d}/></svg><div><b>{a}</b><br/>{b}</div></div>)}</div>
  <div className="footCols">
- <div className="contact"><b>Need help?</b>
+ <div className="contact"><b>Need help</b>
  {[
- ["WhatsApp","+92 310 8289013","M4 20l1-4a9 9 0 1 1 4 4l-5 1M9 8q-1 6 7 8","https://wa.me/923108289013"],
- ["Hours","Mon–Sat, 10am–5pm","M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2",""],
- ["Phone","+92 310 8289013","M3 4l4-1 3 5-2 2q2 4 6 6l2-2 5 3-1 4Q5 20 3 4Z","tel:+923108289013"],
- ["Email","support@nova.example","M2 5h20v14H2zM2 6l10 8L22 6",""]
- ].map(([label,value,path,href])=><div key={label}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d={path}/></svg><span><strong>{label}</strong> {href?<a href={href} target={href.startsWith("http")?"_blank":undefined} rel={href.startsWith("http")?"noopener noreferrer":undefined}>{value}</a>:value}</span></div>)}
- <button onClick={()=>toggle(true)}>Chat with Nova ↗</button></div>
- <div><b>Customer Service</b>{[["privacy-policy","Privacy Policy"],["terms-of-service","Terms of Service"],["delivery-policy","Delivery Policy"],["payment-faqs","Payment FAQs"],["exchange-return-policy","Exchange & Return Policy"]].map(([slug,label])=><a key={slug} href={"#"+slug}>•　{label}</a>)}</div>
+ ["WhatsApp:","+92 310 8289013","M4 20l1-4a9 9 0 1 1 4 4l-5 1M9 8q-1 6 7 8","https://wa.me/923108289013"],
+ ["Days:","(Mon–Sat, 10am–5pm)","M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2",""],
+ ["Phone:","+92 310 8289013","M3 4l4-1 3 5-2 2q2 4 6 6l2-2 5 3-1 4Q5 20 3 4Z","tel:+923108289013"],
+ ["Email:","support@novatextile.pk","M2 5h20v14H2zM2 6l10 8L22 6","mailto:support@novatextile.pk"]
+ ].map(([label,value,path,href])=><div className="contactRow" key={label}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d={path}/></svg><span><strong>{label}</strong> {href?<a className="footUnderline" href={href} target={href.startsWith("http")?"_blank":undefined} rel={href.startsWith("http")?"noopener noreferrer":undefined}>{value}</a>:<span className="contactVal">{value}</span>}</span></div>)}
+ <button type="button" className="footChatLink" onClick={()=>toggle(true)}>Chat with Nova</button></div>
+ <div className="footPolicyCol"><b>Customer Service</b><ul>{[["privacy-policy","Privacy Policy"],["terms-of-service","Terms of Service"],["delivery-policy","Delivery Policy"],["payment-faqs","Payment FAQs"],["exchange-return-policy","Exchange & Return Policy"]].map(([slug,label])=><li key={slug}><a className="footUnderline" href={"#"+slug}>{label}</a></li>)}</ul></div>
  <div><b>Quick links</b><button onClick={()=>{window.scrollTo({top:0,behavior:"smooth"});show("search")}}>Search</button><a href="#track" onClick={()=>toggle(false)}>Track Order</a><button onClick={()=>go("All Products")}>All Products</button><a href="#best">Best Sellers</a></div>
  <div><b>Our Brand</b>Nova Textile brings together Pakistani unstitched menswear, watches, cufflinks and fragrances. Choose your fabric by the metre or the full thaan.</div>
  </div>
@@ -1340,15 +1343,17 @@ function StoreFooter({show,go,user}){
  ].map(([name,d])=><svg key={name} role="img" aria-label={name} viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" strokeWidth="1.8"><path d={d}/></svg>)}</div>
  <div className="payments" title="Payment preview"><span className="mc"><i/>Mastercard</span><span className="cod">CASH ON<br/>DELIVERY</span><span className="bank">BANK<br/>TRANSFER</span><span className="visa">VISA</span></div>© 2026 Nova Textile · Pakistan · PKR</div>
  </footer>
- {hint&&!open&&<div className="chatHint">
-   <button onClick={()=>showHint(false)} aria-label="Dismiss chat greeting">×</button>
-   <svg aria-hidden="true" viewBox="0 0 142 94">
-    <defs><path id="helloCurve" d="M20 81 A60 60 0 0 1 130 47"/></defs>
-    <text><textPath href="#helloCurve" startOffset="50%" textAnchor="middle">We Are Here!</textPath></text>
-    <text x="1" y="91" fontSize="22">👋</text>
-   </svg>
+ {hint&&!open&&<div className="chatHelloWrap">
+   <button type="button" className="chatHelloPill" onClick={()=>ask("Hello")}>
+     <span>Hello! 👋</span>
+   </button>
+   <button type="button" className="chatHelloDismiss" onClick={()=>showHint(false)} aria-label="Dismiss hello greeting">
+     <X size={12} strokeWidth={2.4} aria-hidden="true"/>
+   </button>
  </div>}
- <button className="novaChat" aria-label="Chat with Nova" aria-expanded={open} onClick={()=>{showHint(false);toggle(!open)}}><svg width="31" viewBox="0 0 32 32" fill="white"><path d="M16 3a13 12 0 1 1-6 23L4 29l1-8A13 12 0 0 1 16 3"/><path d="M10 18q6 6 12 0" fill="none" stroke="#967026" strokeWidth="2"/></svg></button>
+ <button type="button" className="novaChat" aria-label="Chat with Nova" aria-expanded={open} onClick={()=>{showHint(false);toggle(!open)}}>
+   <MessageCircle size={25} strokeWidth={2} aria-hidden="true"/>
+ </button>
  {open&&<aside className="chatBox">
   <div className="chatHead">
    <div className="chatHeadLeft">

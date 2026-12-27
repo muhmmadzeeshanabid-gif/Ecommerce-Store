@@ -3955,3 +3955,40 @@ footer.novaFoot .subscribe{font-size:14px!important;color:#4a4a44!important}
 footer.novaFoot .subscribeSub{font-size:15px!important;color:#4a4a44!important}
 .chatBox{font-family:var(--font-body),"Assistant",sans-serif!important}
 .chatHeadLeft b{font-family:var(--font-heading),"Poppins",sans-serif!important}
+
+/* === Footer Inline Contact, Permanent Bold-on-Hover Underlines, New Chat Button, Hello Pill & WhatsApp Pulse === */
+footer.novaFoot .contactRow{display:flex!important;align-items:center!important;gap:9px!important;margin:11px 0!important}
+footer.novaFoot .contactRow svg{flex:none;color:#262624}
+footer.novaFoot .contactRow>span{display:inline-flex!important;align-items:baseline;flex-wrap:wrap;gap:6px;line-height:1.5!important}
+footer.novaFoot .contactRow a{display:inline!important;padding:0!important}
+footer.novaFoot .footPolicyCol ul{list-style:disc;margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px}
+footer.novaFoot .footPolicyCol li{color:#4a4a44}
+footer.novaFoot .footPolicyCol li a{display:inline!important;padding:0!important}
+footer.novaFoot a.footUnderline{color:#3c3c37!important;text-decoration:underline!important;text-underline-offset:4px!important;text-decoration-thickness:1px!important;text-decoration-color:#777!important;transition:color .15s ease,text-decoration-thickness .15s ease,text-decoration-color .15s ease,font-weight .15s ease}
+footer.novaFoot a.footUnderline:hover{color:#000!important;font-weight:600!important;text-decoration-thickness:2.2px!important;text-decoration-color:#000!important}
+footer.novaFoot .footChatLink{margin-top:8px;text-decoration:underline!important;text-underline-offset:4px!important;text-decoration-thickness:1px!important;color:#262624!important}
+footer.novaFoot .footChatLink:hover{color:#000!important;font-weight:600!important;text-decoration-thickness:2.2px!important}
+
+@keyframes ntWaPulse{
+ 0%{box-shadow:0 0 0 0 rgba(22,188,89,.55),0 6px 20px rgba(0,0,0,.2)}
+ 70%{box-shadow:0 0 0 14px rgba(22,188,89,0),0 6px 20px rgba(0,0,0,.2)}
+ 100%{box-shadow:0 0 0 0 rgba(22,188,89,0),0 6px 20px rgba(0,0,0,.2)}
+}
+@keyframes ntFloatGentle{
+ 0%,100%{transform:translateY(0)}
+ 50%{transform:translateY(-4px)}
+}
+.whatsapp{animation:ntWaPulse 2.4s infinite,ntFloatGentle 3.2s ease-in-out infinite;transition:transform .2s ease,background .2s ease}
+.whatsapp:hover{transform:scale(1.1)!important;background:#12a84e!important;animation-play-state:paused}
+
+.novaChat{display:grid!important;place-items:center!important;width:56px!important;height:56px!important;padding:0!important;border-radius:50%!important;background:linear-gradient(135deg,#171715 0%,#2d2b26 100%)!important;color:#fff!important;border:2px solid rgba(212,175,90,.65)!important;box-shadow:0 8px 24px rgba(0,0,0,.24)!important;transition:transform .2s ease,box-shadow .2s ease!important}
+.novaChat:hover{transform:scale(1.08)!important;box-shadow:0 12px 28px rgba(0,0,0,.32)!important;opacity:1!important}
+.chatHelloWrap{position:fixed;right:19px;bottom:84px;z-index:25;display:inline-flex;align-items:center;gap:6px;animation:ntFloatGentle 2.8s ease-in-out infinite}
+.chatHelloPill{display:inline-flex;align-items:center;gap:6px;padding:8px 16px!important;border-radius:999px;background:#171715;color:#fff;font-family:var(--font-heading),"Poppins",sans-serif;font-size:13.5px;font-weight:600;box-shadow:0 8px 22px rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.14);transition:transform .16s ease,background .16s ease}
+.chatHelloPill:hover{background:#000;transform:scale(1.04);opacity:1!important}
+.chatHelloDismiss{width:22px;height:22px;padding:0!important;border-radius:50%;background:#fff;color:#444;border:1px solid #e2e0da;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.chatHelloDismiss:hover{background:#f3f2ee;color:#000}
+@media(max-width:760px){
+ .novaChat{width:50px!important;height:50px!important;bottom:14px!important;right:14px!important}
+ .chatHelloWrap{right:14px;bottom:72px}
+}
