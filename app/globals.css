@@ -3942,3 +3942,16 @@ img.fabricPhoto {
 @media(max-width:720px){
  .policyHighlights{grid-template-columns:1fr}
 }
+
+/* === Footer & Chat Typography Matched to Storefront (Poppins + Assistant) === */
+footer.novaFoot{font-family:var(--font-body),"Assistant",sans-serif!important;font-size:15.5px!important;line-height:1.75!important;color:#3a3a36!important;letter-spacing:0!important}
+footer.novaFoot .novaFoot b,footer.novaFoot .footCols>div>b,footer.novaFoot .benefits b,footer.novaFoot .subscribe>b{font-family:var(--font-heading),"Poppins",sans-serif!important;font-size:16.5px!important;font-weight:600!important;color:#121212!important;letter-spacing:-.01em!important}
+footer.novaFoot .benefits{font-size:14.5px!important;color:#4a4a44!important}
+footer.novaFoot .footCols a,footer.novaFoot .footCols button{font-family:var(--font-body),"Assistant",sans-serif!important;font-size:15.5px!important;font-weight:500!important;color:#262624!important;padding:5px 0!important;transition:color .15s ease,transform .15s ease}
+footer.novaFoot .footCols a:hover,footer.novaFoot .footCols button:hover{color:#000!important;text-decoration:underline;text-underline-offset:4px;opacity:1!important}
+footer.novaFoot .contact strong{font-family:var(--font-body),"Assistant",sans-serif!important;font-size:15px!important;font-weight:700!important;color:#121212!important;letter-spacing:0!important}
+footer.novaFoot .contact span{font-size:15px!important;color:#2e2e2a!important}
+footer.novaFoot .subscribe{font-size:14px!important;color:#4a4a44!important}
+footer.novaFoot .subscribeSub{font-size:15px!important;color:#4a4a44!important}
+.chatBox{font-family:var(--font-body),"Assistant",sans-serif!important}
+.chatHeadLeft b{font-family:var(--font-heading),"Poppins",sans-serif!important}
