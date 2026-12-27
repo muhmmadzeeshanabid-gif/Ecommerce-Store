@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
-import { ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Link2, Plus, X } from "lucide-react";
 import {items,lengths} from "../catalog";
 import {apply,seed} from "../products";
 import {supabase} from "../supabase";
@@ -12,7 +12,7 @@ const empty={name:"",cat:"Clothing",photos:[],description:"",shade:"",stock:true
 
 export default function Inventory({ui}){
  const [rows,set]=useState([]),[status,access]=useState("Checking permissions…"),[filter,choose]=useState("All"),[q,search]=useState(""),[curPage,setCurPage]=useState(1);
- const [form,edit]=useState(null),[busy,wait]=useState(false),[message,say]=useState(""),[error,fail]=useState("");
+ const [form,edit]=useState(null),[busy,wait]=useState(false),[message,say]=useState(""),[error,fail]=useState(""),[photoUrl,setPhotoUrl]=useState("");
  const PAGE_SIZE=12;
  const admin=status==="Admin",list=apply(rows,true).list.filter(p=>p?.name);
  const shown=list.filter(p=>(filter==="All"||filter===p.cat||filter===(p.state||"published")||(filter==="unavailable"&&p.stock===false))&&p.name.toLowerCase().includes(q.toLowerCase())).sort((a,b)=>b.i-a.i);
@@ -59,7 +59,15 @@ export default function Inventory({ui}){
   const data=p?{...seed(p),...p}:empty;
   const base=data.prices?.map(n=>Math.round(n/(1-(data.off||0)/100)))||[];
   edit({...data,base:data.base||base,off:data.off||0,state:p?.state|| (p?"published":"draft"),files:[]});
-  fail("");say("");
+  setPhotoUrl("");fail("");say("");
+ }
+ function addPhotoUrl(){
+  const clean=photoUrl.trim();
+  if(!clean)return;
+  if(!/^(https?:\/\/|\/)/i.test(clean))return fail("Enter a valid image URL starting with https:// or /");
+  fail("");
+  edit(old=>({...old,photos:[...(old.photos||[]),clean]}));
+  setPhotoUrl("");
  }
  function patch(k,v){edit(old=>({...old,[k]:v}))}
  async function save(deleting=false){
@@ -137,16 +145,29 @@ export default function Inventory({ui}){
   {form.files.map((item,i)=><button type="button" key={"new-"+item.id} aria-label={"Remove new photo "+(i+1)} onClick={()=>{try{URL.revokeObjectURL(item.preview)}catch{}patch("files",form.files.filter((_,j)=>i!==j))}}><img alt="" src={item.preview}/>×</button>)}
  </div>
  <div className="nt-photo-upload-box">
-  <label className="nt-photo-add-btn">
-   <Plus size={15} strokeWidth={2.2} aria-hidden="true"/>
-   <span>Add Photos ({form.photos.length + form.files.length} added)</span>
-   <input type="file" hidden accept="image/png,image/webp,image/jpeg" multiple onChange={e=>{
-    const picked=Array.from(e.target.files||[]).map(file=>({id:crypto.randomUUID(),file,preview:URL.createObjectURL(file)}));
-    e.target.value="";
-    if(picked.length)edit(old=>({...old,files:[...(old.files||[]),...picked]}));
-   }}/>
-  </label>
-  <small>Select multiple images or click again to add more · JPG, PNG, WebP · 5 MB each (No limit)</small>
+  <div className="nt-photo-url-row">
+   <div className="nt-photo-url-input">
+    <Link2 size={15} strokeWidth={2} aria-hidden="true"/>
+    <input
+     type="url"
+     value={photoUrl}
+     onChange={e=>setPhotoUrl(e.target.value)}
+     onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();addPhotoUrl()}}}
+     placeholder="Paste image URL (https://...)"
+    />
+   </div>
+   <button type="button" className="nt-photo-url-btn" onClick={addPhotoUrl}>Add URL</button>
+   <label className="nt-photo-add-btn">
+    <Plus size={15} strokeWidth={2.2} aria-hidden="true"/>
+    <span>Upload ({form.photos.length + form.files.length})</span>
+    <input type="file" hidden accept="image/png,image/webp,image/jpeg" multiple onChange={e=>{
+     const picked=Array.from(e.target.files||[]).map(file=>({id:crypto.randomUUID(),file,preview:URL.createObjectURL(file)}));
+     e.target.value="";
+     if(picked.length)edit(old=>({...old,files:[...(old.files||[]),...picked]}));
+    }}/>
+   </label>
+  </div>
+  <small>Paste an image link or upload multiple files · JPG, PNG, WebP · 5 MB each (No limit)</small>
  </div>
  <div className="nt-pair">{(form.cat==="Clothing"?lengths:["Regular price"]).map((label,i)=>{
  const cloth=form.cat==="Clothing",value=cloth?form.base[i]:form.original;

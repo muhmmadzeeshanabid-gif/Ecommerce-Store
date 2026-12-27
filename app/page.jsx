@@ -1061,7 +1061,7 @@ export default function Store() {
        page==="confirmed" ? <div key="view-confirmed"><Confirmation order={orders[0]} settings={storeSettings}/></div> :
        page==="track" ? <div key="view-track"><Tracking orders={orders.filter(o=>!isOrderReceived(o))} historyCount={historyOrders.length} settings={storeSettings} onMarkReceived={markOrderReceived} onOpenHistory={()=>visit("history")} onTrackFound={(found)=>{const next=[found,...orders.filter(x=>x.id!==found.id)].slice(0,20);record(next);try{localStorage.setItem("nova-orders",JSON.stringify(next))}catch{}}}/></div> :
        page==="history" ? <div key="view-history"><OrderHistoryPage orders={historyOrders} user={user}/></div> :
-       POLICY_SLUGS.includes(page) ? <div key={"view-"+page}><PolicyPage slug={page} settings={storeSettings} onNavigate={(s)=>visit(s)}/></div> :
+       POLICY_SLUGS.includes(page) ? <div key={"view-"+page}><PolicyPage slug={page} settings={storeSettings}/></div> :
        page==="catalog" ? <div key="view-catalog" className="wrap" id="products"><a className="backShop" href="#products">← Back to store</a>
             {filters}
             <div id="grid" className="productGrid">
@@ -1218,27 +1218,29 @@ function Looks({reels}){
 }
 
 const help={
- "Delivery":"Free shipping on orders over Rs. 5,000. Delivery dates are not available in this preview.",
- "Track order":"This is a preview store. No orders have been dispatched.",
- "Returns":"Exchange and return terms will be available before orders open.",
- "Payment":"Cash on delivery is shown for preview. No payment is collected.",
- "Privacy":"The shopping assistant works in your browser. Please do not enter private details.",
- "Terms":"Preview store only. Prices and reviews are samples. Checkout does not send orders."
+ "Delivery":"• Nationwide delivery across Pakistan in 3–7 working days.\n• Free delivery on orders above Rs. 5,000 (Rs. 250 standard fee below Rs. 5,000).\n\nاردو: پورے پاکستان میں 3 سے 7 ورکنگ دن میں ڈلیوری۔ Rs. 5,000 سے زائد آرڈر پر ڈلیوری بالکل مفت ہے۔",
+ "Track order":"• Every order gets a unique Tracking ID (e.g. NT-XXXX-XXXX).\n• Open Track Order from the top bar to see live status: Accepted → Processing → Dispatched → Out for Delivery → Delivered.\n\nاردو: ہر آرڈر کی الگ ٹریکنگ آئی ڈی ملتی ہے۔ اوپر Track Order آئیکن سے اپنا آرڈر لائیو ٹریک کریں۔",
+ "Returns":"• Easy 7-day Exchange & Return policy on unused, uncut fabrics & sealed items.\n• Damaged or wrong item? Nova Textile covers 100% return shipping. WhatsApp: +92 310 8289013.\n\nاردو: 7 دن کے اندر آسان تبدیلی اور واپسی کی سہولت (ان سلا کپڑا غیر کٹا اور اصل پیکنگ میں ہونا ضروری ہے)۔",
+ "Payment":"• Cash on Delivery (COD) available nationwide with zero hidden charges.\n• Completed orders include a downloadable PDF invoice in Order History.\n\nاردو: پورے پاکستان میں کیش آن ڈلیوری (COD) کی سہولت دستیاب ہے، کوئی اضافی چارجز نہیں۔",
+ "Privacy":"• We only collect your name, phone & address to deliver your parcel safely.\n• Your data is never sold or shared with third parties.\n\nاردو: آپ کی ذاتی معلومات مکمل محفوظ ہیں اور صرف پارسل کی ترسیل کے لیے استعمال ہوتی ہیں۔",
+ "Terms":"• All prices are in PKR. Stitched photos are for styling reference; unstitched suits include fabric only.\n\nاردو: تمام قیمتیں PKR میں ہیں۔ سلے ہوئے سوٹ کی تصاویر صرف ریفرنس کے لیے ہیں، آرڈر میں ان سلا کپڑا شامل ہوتا ہے۔"
 };
 const topics=[
- ["Delivery","shipping delivery parcel courier charges free kitny din kab milega pohanchay"],
- ["Track order","tracking status track order kahan mera"],
- ["Payment","payment cod cash pay paisay"],
- ["Returns","return exchange refund replace change wapis"],
- ["Fabric","fabric fabrics cotton linen kapra kapray suit shalwar unstitched meter metres thaan tan kurta blended"],
- ["Fragrances","fragrance perfume perfumes oud noir khushbu scent attar"],
- ["Watches","watch watches time ghari ghadi regent"],
+ ["Delivery","shipping delivery parcel courier charges free kitny din kab milega pohanchay ڈلیوری"],
+ ["Track order","tracking status track order kahan mera ٹریک"],
+ ["Payment","payment cod cash pay paisay invoice ادائیگی پیسے"],
+ ["Returns","return exchange refund replace change wapis تبدیلی واپسی"],
+ ["Privacy","privacy data safe private security پرائیویسی"],
+ ["Terms","terms conditions policy rules شرائط پالیسی"],
+ ["Fabric","fabric fabrics cotton linen kapra kapray suit shalwar unstitched meter metres thaan tan kurta blended کپڑا"],
+ ["Fragrances","fragrance perfume perfumes oud noir khushbu scent attar پرفیوم"],
+ ["Watches","watch watches time ghari ghadi regent گھڑی"],
  ["Cufflinks","cufflinks cufflink onyx cuff buttons"],
- ["Sale","sale discount deals offers off sasta"]
+ ["Sale","sale discount deals offers off sasta سیل"]
 ];
 function reply(q){
  if(help[q])return [help[q]];
- const words=q.toLowerCase().match(/[a-z0-9]+/g)||[];
+ const words=(q.toLowerCase().match(/[a-z0-9\u0600-\u06FF]+/g)||[]);
  const scores=topics.map(([name,examples])=>[name,words.reduce((n,w)=>n+(examples.split(" ").includes(w)?1:0),0)]).sort((a,b)=>b[1]-a[1]);
  const tag=scores[0][1]?scores[0][0]:"";
  if(help[tag])return [help[tag]];
