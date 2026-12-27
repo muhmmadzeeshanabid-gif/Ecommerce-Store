@@ -1116,7 +1116,7 @@ export default function Store() {
           <Reviews />
         </div>
       )}
-      <StoreFooter show={show} go={go} user={user}/>
+      <StoreFooter show={show} go={go} user={user} openSearch={()=>{window.scrollTo({top:0,behavior:"smooth"});show("");setProfileOpen(false);setSearchOpen(true)}}/>
       {confirmLogout && (
         <div className="ntCenterOverlay" role="alertdialog" aria-modal="true" aria-label="Confirm logout" onClick={(e)=>{if(e.target===e.currentTarget)setConfirmLogout(false)}}>
           <div className="ntLogoutModal">
@@ -1254,7 +1254,7 @@ function reply(q){
  .map(p=>({id:p.i,text:p.name+(rates[p.i]?" · "+lengths[cut]:""),price:rates[p.i]?.[cut]??p.price})).filter(p=>!limit||p.price<=limit).sort((a,b)=>a.price-b.price);
  return results.length?["Explore these options",results]:[limit?"No matching items within that budget.":"Ask about fabrics, watches, perfume, delivery or sale prices. Try “5 meter linen”."];
 }
-function StoreFooter({show,go,user}){
+function StoreFooter({show,go,user,openSearch}){
  const [hint,showHint]=useState(true);
  const [subEmail,setSubEmail]=useState(""),[subMsg,setSubMsg]=useState(""),[subErr,setSubErr]=useState("");
  useEffect(()=>{
@@ -1319,7 +1319,7 @@ function StoreFooter({show,go,user}){
  ].map(([label,value,path,href])=><div className="contactRow" key={label}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d={path}/></svg><span><strong>{label}</strong> {href?<a className="footUnderline" href={href} target={href.startsWith("http")?"_blank":undefined} rel={href.startsWith("http")?"noopener noreferrer":undefined}>{value}</a>:<span className="contactVal">{value}</span>}</span></div>)}
  <button type="button" className="footChatLink" onClick={()=>toggle(true)}>Chat with Nova</button></div>
  <div className="footPolicyCol"><b>Customer Service</b><ul>{[["privacy-policy","Privacy Policy"],["terms-of-service","Terms of Service"],["delivery-policy","Delivery Policy"],["payment-faqs","Payment FAQs"],["exchange-return-policy","Exchange & Return Policy"]].map(([slug,label])=><li key={slug}><a className="footUnderline" href={"#"+slug}>{label}</a></li>)}</ul></div>
- <div><b>Quick links</b><button onClick={()=>{window.scrollTo({top:0,behavior:"smooth"});show("search")}}>Search</button><a href="#track" onClick={()=>toggle(false)}>Track Order</a><button onClick={()=>go("All Products")}>All Products</button><a href="#best">Best Sellers</a></div>
+ <div><b>Quick links</b><button onClick={()=>{if(openSearch)openSearch();else{window.scrollTo({top:0,behavior:"smooth"});show("search")}}}>Search</button><a href="#track" onClick={()=>toggle(false)}>Track Order</a><button onClick={()=>go("All Products")}>All Products</button><a href="#best">Best Sellers</a></div>
  <div><b>Our Brand</b>Nova Textile brings together Pakistani unstitched menswear, watches, cufflinks and fragrances. Choose your fabric by the metre or the full thaan.</div>
  </div>
  <div className="subscribe">
@@ -1353,9 +1353,7 @@ function StoreFooter({show,go,user}){
    <div className="chatQuickList">
      {[
        ["I have a question","Hello"],
-       ["Delivery & charges","Delivery"],
-       ["Track my order","Track order"],
-       ["Explore fabrics & sale","Sale"],
+       ["Delivery & Track Order","Delivery"],
      ].map(([label,q])=><button type="button" key={label} className="chatQuickChip" onClick={()=>ask(q)}>{label}</button>)}
    </div>
  </div>}

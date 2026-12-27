@@ -4011,3 +4011,12 @@ footer.novaFoot .footChatLink:hover{color:#000!important;font-weight:600!importa
  .chatGreetCard{padding:11px 13px;font-size:14px}
  .chatQuickChip{padding:7px 13px!important;font-size:13px}
 }
+
+/* === Fix Mobile Expanded Nav Text Contrast Over Floating Header === */
+.siteHead.floating nav.expanded,
+.siteHead.floating nav.expanded a,
+.siteHead.floating nav.expanded button,
+.siteHead.floating nav.expanded .navTrigger,
+.siteHead.floating nav.expanded .navDrop button{color:#171715!important;text-shadow:none!important}
+.siteHead.floating nav.expanded .navSale{color:#b80022!important;text-shadow:none!important}
+.siteHead nav.expanded{box-shadow:0 14px 34px rgba(0,0,0,.14);border-top:1px solid #eceae4}
