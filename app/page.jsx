@@ -20,7 +20,6 @@ import {
   ReceiptText,
   Search,
   Send,
-  Share2,
   ShoppingBag,
   Truck,
   User,
@@ -367,7 +366,7 @@ function Product({ p, quick, add, liked, like }) {
     [q, quantity] = useState(1),
     [v, view] = useState(0),
     [zoom, change] = useState(false),
-    [shared, setShared] = useState(false);
+    [showAllSpecs, setShowAllSpecs] = useState(false);
   const colourName=p.shade||colours[i-15]||shades[c];
   const options = rates[i],
     price = options?.[l] ?? p.price,
@@ -411,18 +410,8 @@ function Product({ p, quick, add, liked, like }) {
     ["Packaging","Signature Presentation Box"],
     ["Season","For All Seasons"],
   ];
-  async function handleShare(){
-    const shareUrl=typeof window!=="undefined"?window.location.href:"https://nova-textile.vercel.app";
-    try{
-      if(navigator.share){
-        await navigator.share({title:name+" | Nova Textile",text:`Check out ${name} at Nova Textile — ${money(price)}`,url:shareUrl});
-        return;
-      }
-      await navigator.clipboard?.writeText(shareUrl);
-      setShared(true);
-      setTimeout(()=>setShared(false),2500);
-    }catch{}
-  }
+  const halfSpecCount = Math.ceil(detailRows.length / 2);
+  const visibleSpecs = showAllSpecs ? detailRows : detailRows.slice(0, halfSpecCount);
   return (
     <div id="product">
       <div className={quick ? "" : "layout"}>
@@ -539,15 +528,19 @@ function Product({ p, quick, add, liked, like }) {
             <div className="pdpSpecs">
               <h4>Product Details:</h4>
               <ul>
-                {detailRows.map(([k,val])=><li key={k}><b>{k}:</b> <span>{val}</span></li>)}
+                {visibleSpecs.map(([k,val])=><li key={k}><b>{k}:</b> <span>{val}</span></li>)}
               </ul>
+              {detailRows.length > halfSpecCount && (
+                <button
+                  type="button"
+                  className="pdpSeeMoreBtn"
+                  aria-expanded={showAllSpecs}
+                  onClick={() => setShowAllSpecs((v) => !v)}
+                >
+                  {showAllSpecs ? "See less" : "See more"}
+                </button>
+              )}
             </div>
-            {!quick&&(
-              <button type="button" className="pdpShareBtn" onClick={handleShare}>
-                <Share2 size={16} strokeWidth={2} aria-hidden="true"/>
-                <span>{shared?"Link copied ✓":"Share"}</span>
-              </button>
-            )}
           </div>
         </div>
       </div>
