@@ -4073,3 +4073,6 @@ footer.novaFoot .footChatLink:hover{color:#000!important;font-weight:600!importa
 .pdpSpecs li b{color:#121212;font-weight:700}
 .pdpSeeMoreBtn{display:inline-flex!important;align-items:center;margin-top:10px;padding:4px 0!important;font-size:14.5px;font-weight:700;color:#171715;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px;transition:opacity .15s}
 .pdpSeeMoreBtn:hover{opacity:.72}
+
+/* === Core Web Vitals: Defer Below-the-Fold Layout & Paint === */
+#best,#looks,#sale,#reviews,footer.novaFoot{content-visibility:auto;contain-intrinsic-size:1px 650px}

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import {useMedia} from "./media";
 import {
   ArrowLeft,
@@ -30,7 +31,8 @@ import {useCatalog} from "./useCatalog";
 import {defaults} from "./products";
 import Coin from "./Coin";
 import AuthModal, { InvoiceView, makeAvatarDataUrl } from "./AuthModal";
-import PolicyPage, { POLICY_SLUGS } from "./PolicyPage";
+import { POLICY_SLUGS } from "./PolicyPage";
+const PolicyPage = dynamic(() => import("./PolicyPage"), { ssr: false });
 import { supabase } from "./supabase";
 import {
   items,
@@ -219,7 +221,7 @@ const colours=["Mocha","Black","Charcoal","Merlot"];
 const tone = (i) => (i === 6 || i === 12 ? 1 : i === 4 || i === 13 ? 2 : 0);
 function Photo({ i, c = tone(i), v = 0 }) {
   const product=items[i];
-  if(product?.photos?.length)return <img className="fabricPhoto" alt={product.name} src={product.photos[v]||product.photos[0]} loading="lazy"/>;
+  if(product?.photos?.length)return <img className="fabricPhoto" alt={product.name} src={product.photos[v]||product.photos[0]} loading="lazy" decoding="async"/>;
   if(i>=15){
     const n=i-15;
     return <div className="editorial" style={{backgroundPosition:(n%3)*50+"% "+[0,48,100][Math.floor(n/3)]+"%",backgroundSize:"303% "+[328,282,306][Math.floor(n/3)]+"%",transform:"scale("+[1,1.32,1.65][v]+")",transformOrigin:v===1?"50% 24%":"50% 64%"}}/>;
@@ -297,7 +299,7 @@ function Hero({slides}) {
     >
       {slides.map(({label:a,title:b,body:c,key,src}, j) => (
         <section key={key} aria-hidden={j !== k} className={j === k ? "current" : ""}>
-          <img src={src} alt={a} draggable={false} />
+          <img src={src} alt={a||b} draggable={false} loading={j===0?"eager":"lazy"} fetchPriority={j===0?"high":"low"} decoding="async" />
           <article>
             <small>{a}</small>
             <h1>{b}</h1>
@@ -1258,7 +1260,7 @@ function Looks({reels}){
    {reels.map(({key,product:id,backup,src,title},i)=>{
     const pos=(i-index+reels.length)%reels.length,active=pos<count;
     return <div key={key} aria-hidden={!active} inert={!active} className={"lookCard slot"+pos} style={{"--pos":pos===reels.length-1&&pos>=count?-1:pos}}>
-     <video muted playsInline preload="auto" aria-label={"Look "+(i+1)}
+     <video muted playsInline preload={active?"metadata":"none"} aria-label={"Look "+(i+1)}
       style={{objectPosition:key==="fabric"?"68% center":key==="perfume"?"61% center":"center"}}
       src={src}
       onEnded={()=>finish(i)} onClick={e=>{const v=e.currentTarget;if(v.paused){done.current.delete(i);v.play().catch(()=>{})}else v.pause()}}
